@@ -32,6 +32,7 @@ export const OUTCOME: Record<string, [string, Tone]> = {
   refunded: ["Refunded", "good"],
   replaced: ["Replaced", "good"],
   answered: ["Answered", "good"],
+  declined: ["Declined", "stop"],
   escalated: ["With a person", "hold"],
   failed: ["Stopped", "stop"],
 };

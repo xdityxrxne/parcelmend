@@ -39,7 +39,7 @@ async def record(scenario: dict[str, str]) -> dict[str, Any]:
 
     sid, today = uuid.uuid4(), datetime.now(UTC).date()
     async with db.tx() as s:
-        s.add(Session(id=sid, as_of=today, ip_hash="recording"))
+        s.add(Session(id=sid, as_of=today))
         await s.flush()
         await seed_store(s, sid, today)
         run = Run(id=uuid.uuid4(), session_id=sid, customer_id=scenario["customer_id"], scenario=scenario["id"],

@@ -4,7 +4,7 @@ import json
 import httpx
 import pytest
 import uvicorn
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select, text, update
 
 from parcelmend import main, replay
 from parcelmend.db import tx
@@ -25,11 +25,17 @@ async def app():
 
 @pytest.fixture
 def visit(app, settings):
-    settings.sessions_per_hour_ip = 1000
+    settings.sessions_per_hour_ip = settings.runs_per_hour_ip = 1000
+    settings.proxy_secret = "test-secret"
     clients = []
 
     def new(ip="203.0.113.5"):
-        c = httpx.AsyncClient(base_url=app, trust_env=False, timeout=20, headers={"x-forwarded-for": ip})
+        c = httpx.AsyncClient(
+            base_url=app,
+            trust_env=False,
+            timeout=20,
+            headers={"x-parcelmend-proxy": "test-secret", "x-parcelmend-ip": ip},
+        )
         clients.append(c)
         return c
 
@@ -61,7 +67,7 @@ async def start(client, **body):
         ("late", "refunded"),
         ("damaged", "replaced"),
         ("angry", "refunded"),
-        ("injection", "answered"),
+        ("injection", "declined"),
     ],
 )
 async def test_scenarios_finish_in_one_click(visit, scenario, outcome):
@@ -136,22 +142,97 @@ async def test_unusual_text_is_handled(visit):
     assert (await asyncio.wait_for(watch(c, run_id), 20))[-1]["kind"] in ("reply", "escalation")
 
 
-async def test_rate_limits_count_the_real_ip(visit, settings):
+async def test_requests_that_skip_the_web_tier_are_refused(app, visit):
+    """Otherwise a visitor could call the API directly and claim any address."""
+    visit()
+    async with httpx.AsyncClient(base_url=app, trust_env=False) as direct:
+        assert (await direct.get("/api/shop", headers={"x-parcelmend-ip": "6.6.6.6"})).status_code == 403
+        assert (await direct.get("/api/health")).status_code == 200
+
+
+async def test_reset_does_not_clear_the_run_limit(visit, settings):
+    """Found in review: the limit used to count runs, and a reset deletes them."""
     settings.runs_per_hour_ip = 2
     c = visit("198.51.100.7")
-    await c.get("/api/shop")
     for _ in range(2):
         await start(c, scenario="injection")
-    # A forged left-hand entry must not reset the counter: our proxy appends the real address on the right
-    r = await c.post("/api/runs", json={"scenario": "injection"}, headers={"x-forwarded-for": "1.2.3.4, 198.51.100.7"})
+        await c.post("/api/shop/reset")
+    r = await c.post("/api/runs", json={"scenario": "injection"}, headers={"x-forwarded-for": "1.2.3.4"})
     assert r.status_code == 429
 
 
-async def test_new_session_limit(visit, settings):
-    settings.sessions_per_hour_ip = 1
-    ip = "198.51.100.99"
-    assert (await visit(ip).get("/api/shop")).status_code == 200
-    assert (await visit(ip).get("/api/shop")).status_code == 429
+async def test_limits_hold_when_requests_arrive_together(visit, settings):
+    settings.sessions_per_hour_ip = 5
+    c = visit("198.51.100.99")
+    codes = [
+        r.status_code for r in await asyncio.gather(*(c.get("/api/shop", headers={"cookie": ""}) for _ in range(25)))
+    ]
+    assert codes.count(200) == 5 and codes.count(429) == 20
+
+
+async def test_concurrent_starts_respect_the_run_slots(visit, settings, monkeypatch):
+    settings.max_concurrent_runs = 3
+
+    async def slow(*a, **k):
+        await asyncio.sleep(1)
+
+    monkeypatch.setattr(main.runner, "execute", slow)
+    c = visit("198.51.100.44")
+    await c.get("/api/shop")
+    replies = await asyncio.gather(
+        *(c.post("/api/runs", json={"customer_id": "maya", "message": "hello there"}) for _ in range(15))
+    )
+    assert [r.status_code for r in replies].count(201) == 3
+    await main.runner.idle()
+
+
+async def test_large_bodies_are_cut_off(visit):
+    c = visit()
+    assert (await c.post("/api/runs", content=b"x" * 40_000)).status_code == 413
+
+    async def chunks():
+        for _ in range(50):
+            yield b"x" * 1000
+
+    assert (await c.post("/api/runs", content=chunks())).status_code == 413
+
+
+async def test_stream_ends_when_reconnecting_after_the_last_event(visit):
+    c = visit()
+    run_id = await start(c, scenario="late")
+    events = await asyncio.wait_for(watch(c, run_id), 20)
+    assert await asyncio.wait_for(watch(c, run_id, since=events[-1]["seq"]), 5) == []
+
+
+async def test_open_streams_are_limited_and_released(visit, monkeypatch):
+    monkeypatch.setattr(main, "MAX_STREAMS_PER_VISITOR", 1)
+    c = visit()
+    run_id = await start(c, scenario="over_limit")
+    async with c.stream("GET", f"/api/runs/{run_id}/events") as r:
+        lines = r.aiter_lines()  # keep a reference, or the connection closes at once
+        await anext(lines)
+        assert (await c.get(f"/api/runs/{run_id}/events")).status_code == 429
+    async with asyncio.timeout(5):
+        while main.open_streams:  # noqa: ASYNC110
+            await asyncio.sleep(0.05)
+
+
+async def test_reset_while_a_run_is_working_leaves_nothing_behind(visit):
+    from datetime import UTC, datetime, timedelta
+
+    c = visit()
+    for _ in range(4):
+        run_id = await start(c, scenario="late")
+        assert (await c.post("/api/shop/reset")).status_code == 200
+        assert (await c.get(f"/api/runs/{run_id}")).status_code == 404
+    await main.runner.idle()
+    await main.purge_sessions(datetime.now(UTC) - timedelta(days=30))
+    async with tx() as s:
+        orphans = await s.scalar(
+            text("SELECT count(*) FROM checkpoints WHERE thread_id NOT IN (SELECT id::text FROM runs)")
+        )
+    assert orphans == 0
+    assert await start(c, scenario="late")  # and the shop still works
 
 
 async def test_spent_cap_serves_a_labelled_replay(visit, settings, monkeypatch):

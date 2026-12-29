@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useData } from "@/lib/useData";
 
@@ -15,6 +16,7 @@ const PAGES = [
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { data: status } = useData(api.status);
+  const waiting = useWaiting(path);
   return (
     <div className="mx-auto flex min-h-dvh max-w-[1240px] flex-col px-4 sm:px-6">
       <a href="#main" className="sr-only focus:not-sr-only focus:py-2">Skip to content</a>
@@ -31,6 +33,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 className={`flex min-h-11 items-center px-2 font-semibold whitespace-nowrap sm:px-3 ${here ? "bg-ink text-label" : "hover:bg-mail-deep"}`}
               >
                 {name}
+                {href === "/approvals" && waiting > 0 && (
+                  <span className="ml-1.5 border-2 border-ink bg-sticker px-1.5 leading-tight text-ink" aria-label={`${waiting} waiting`}>{waiting}</span>
+                )}
               </Link>
             );
           })}
@@ -45,4 +50,20 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </footer>
     </div>
   );
+}
+
+/** How many approvals wait. Checked on every page change and whenever a decision or a pause is announced. */
+function useWaiting(path: string) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let on = true;
+    const check = () => api.shop().then((s) => on && setCount(s.waiting_approvals), () => {});
+    void check();
+    window.addEventListener("approvals-changed", check);
+    return () => {
+      on = false;
+      window.removeEventListener("approvals-changed", check);
+    };
+  }, [path]);
+  return count;
 }

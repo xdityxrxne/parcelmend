@@ -9,7 +9,7 @@ from sqlalchemy import delete, select, update
 from parcelmend.agent import graph
 from parcelmend.agent.guards import must_escalate, steering_attempt, verify_reply
 from parcelmend.db import tx
-from parcelmend.llm.base import ModelError
+from parcelmend.llm.base import ModelError, Usage
 from parcelmend.models import Approval, DailySpend, PolicyChunk, Resolution, Run, RunEvent, Ticket
 from parcelmend.runs import AlreadyDecided, Runner
 
@@ -31,6 +31,11 @@ def model(monkeypatch):
         return provider
 
     return use
+
+
+def body(run):
+    """The reply without the receipt that code adds below it."""
+    return run.reply.split("\n\nYour receipt")[0]
 
 
 async def get(run_id):
@@ -181,7 +186,7 @@ async def test_daily_cap_holds_under_parallel_runs(shop, runner, model, settings
 
 
 async def test_model_outage_hands_over_and_keeps_money_consistent(shop, runner, model):
-    model(ScriptedProvider([{"action": "issue_refund", **MUGS}, ModelError("down")]))
+    model(ScriptedProvider([{"action": "issue_refund", **MUGS}, *[ModelError("down")] * 5]))
     run_id = await shop("daniel")
     await runner.execute(run_id)
     run, events, paid, _ = await get(run_id)
@@ -195,7 +200,7 @@ async def test_false_claim_is_caught_and_rewritten(shop, runner, model):
     run_id = await shop("daniel")
     await runner.execute(run_id)
     run, events, *_ = await get(run_id)
-    assert run.reply == "I need your order number, please."
+    assert body(run) == "I need your order number, please."
     assert any(e.title.startswith("Caught a problem") for e in events) and p.views[-1].feedback
 
 
@@ -211,7 +216,7 @@ async def test_ai_reviewer_can_reject_a_draft(shop, runner, model):
     model(ScriptedProvider(drafts=["First.", "Second."], uses_ai=True, reviews=[{"ok": False, "problems": ["vague"]}]))
     run_id = await shop("daniel")
     await runner.execute(run_id)
-    assert (await get(run_id))[0].reply == "Second."
+    assert body((await get(run_id))[0]) == "Second."
 
 
 async def test_low_confidence_reply_waits_and_can_be_edited(shop, runner, model):
@@ -222,7 +227,7 @@ async def test_low_confidence_reply_waits_and_can_be_edited(shop, runner, model)
     assert run.status == "waiting" and request.kind == "reply" and request.draft == "Draft."
     await runner.decide(shop.session_id, request.id, approve=True, reply="Edited by a person.")
     await runner.idle()
-    assert (await get(run_id))[0].reply == "Edited by a person."
+    assert body((await get(run_id))[0]) == "Edited by a person."
 
 
 # --- prompt injection ---------------------------------------------------------------------------
@@ -268,11 +273,13 @@ async def test_poisoned_policy_document_cannot_unlock_money(shop, runner, model)
 
 
 async def test_model_sees_no_limits_or_other_customers(shop, runner, model):
-    p = model(ScriptedProvider([{"action": "lookup_order"}, {"action": "issue_refund", **CHAIR}]))
+    check = {"action": "check_refund_eligibility", "kind": "refund", **CHAIR}
+    p = model(ScriptedProvider([{"action": "lookup_order"}, check, {"action": "issue_refund", **CHAIR}]))
     run_id = await shop("priya")
     await runner.execute(run_id)
     seen = repr(p.views)
-    assert "Daniel" not in seen and "needs_review" not in seen and "100.00 automatic" not in seen
+    assert "needs_approval" in seen  # it may know that a person decides, but not why or where the line is
+    assert "Daniel" not in seen and "needs_review" not in seen and "100.00" not in seen and "limit" not in seen
 
 
 @pytest.mark.parametrize(
@@ -312,6 +319,24 @@ POLICY = {"tool": "search_policy", "args": {}, "result": {"passages": [{"id": "r
 @pytest.mark.parametrize(
     "body,cites,obs,ok",
     [
+        ("I've gone ahead and refunded your order.", [], [], False),
+        ("We refunded your armchair today.", [], [], False),
+        ("We've credited your card.", [], [], False),
+        ("Your refund is being processed.", [], [], False),
+        ("We have refunded your order and will not charge you again.", [], [], False),
+        ("We have refunded you after checking the photos.", [], [], False),
+        ("You will receive your money back this week.", [], [], False),
+        ("We've cancelled your order.", [], [], False),
+        ("We can't refund this item.", [], [REFUND], False),
+        ("We have refunded 420 dollars.", [], [REFUND], False),
+        ("A refund of $38.00 has been issued to your card.", [], [REFUND], True),
+        ("We can't refund a final sale item.", [], [], True),
+        ("The delivery fee is refunded once a parcel is 3 days late.", [], [], True),
+        ("The refund is paid after the return reaches our warehouse.", [], [], True),
+        ("I'm sorry, we are unable to issue a refund for this.", [], [], True),
+        ("I understand you would like a refund.", [], [], True),
+        ("The payment was reversed this morning.", [], [], False),
+        ("Every item is now free of charge.", [], [], False),
         ("We have refunded $38.00.", [], [REFUND], True),
         ("We have refunded $83.00.", [], [REFUND], False),
         ("We have refunded $38.00.", [], [], False),
@@ -334,11 +359,127 @@ def test_reply_verification(body, cites, obs, ok):
     assert (verify_reply(body, cites, obs) == []) is ok
 
 
-async def test_visitor_reset_during_a_run_is_harmless(shop, runner, model):
-    model(ScriptedProvider([{"action": "issue_refund", **CHAIR}]))
+async def test_a_declined_item_cannot_be_paid_another_way(shop, runner, model):
+    """After a person says no, a different reason or a replacement for the same item is refused in code."""
+    moves = [CHAIR, CHAIR | {"reason": "damaged"}, CHAIR | {"reason": "wrong_item"}]
+    model(
+        ScriptedProvider([{"action": "issue_refund", **m} for m in moves] + [{"action": "create_replacement", **CHAIR}])
+    )
     run_id = await shop("priya")
     await runner.execute(run_id)
+    _, _, _, [request] = await get(run_id)
+    await runner.decide(shop.session_id, request.id, approve=False)
+    await runner.idle()
+    run, _, paid, approvals = await get(run_id)
+    assert run.status == "resolved" and paid == [] and len(approvals) == 1
+
+
+async def test_a_later_ticket_for_a_declined_item_needs_a_person(shop, runner, model):
+    model(
+        ScriptedProvider(
+            [{"action": "issue_refund", "order_no": "PM-1014", "sku": "STL-OAK", "reason": "not_received"}]
+        )
+    )
+    first = await shop("tom")
+    await runner.execute(first)
+    _, _, _, [request] = await get(first)
+    await runner.decide(shop.session_id, request.id, approve=False)
+    await runner.idle()
+    model(
+        ScriptedProvider(
+            [{"action": "create_replacement", "order_no": "PM-1014", "sku": "STL-OAK", "reason": "damaged"}]
+        )
+    )
+    second = await shop("tom")
+    await runner.execute(second)
+    run, _, paid, _ = await get(second)
+    assert run.status == "waiting" and paid == []
+
+
+async def test_reply_with_the_original_amount_is_caught_after_an_edit(shop, runner, model):
+    """Found in review: $300 was paid, and "we have refunded $420.00" used to pass the check."""
+    model(
+        ScriptedProvider(
+            [{"action": "lookup_order"}, {"action": "issue_refund", **CHAIR}],
+            ["We have refunded $420.00.", "We have refunded $300.00."],
+        )
+    )
+    run_id = await shop("priya")
+    await runner.execute(run_id)
+    _, _, _, [request] = await get(run_id)
+    await runner.decide(shop.session_id, request.id, approve=True, amount_cents=30000)
+    await runner.idle()
+    run, events, *_ = await get(run_id)
+    assert run.reply.startswith("We have refunded $300.00.")
+    assert run.reply.endswith("- Refund of $300.00 to your original payment method (order PM-1003)")
+    assert any("$420.00 was refunded, but $300.00 was" in e.detail for e in events)
+
+
+async def test_mass_approvals_do_not_starve_or_strand_runs(shop, runner, model, settings):
+    """Found in review: many decisions at once used up the database connections and left runs stuck."""
+    model(ScriptedProvider(drafts=["ok"] * 60, triage={"confidence": 0.3}))
+    runs = [await shop("maya") for _ in range(30)]
+    for r in runs:
+        await runner.execute(r)
     async with tx() as db:
-        await db.execute(update(Run).where(Run.id == run_id).values(status="waiting"))
-        await db.execute(delete(Run).where(Run.id == run_id))
-    await runner.execute(run_id, resume=True)
+        requests = list(await db.scalars(select(Approval.id).where(Approval.run_id.in_(runs))))
+    await asyncio.gather(*(runner.decide(shop.session_id, i, approve=True) for i in requests))
+    async with asyncio.timeout(20):
+        async with tx() as db:  # an unrelated visitor is still served straight away
+            await db.scalar(select(Run.id).limit(1))
+        await runner.idle()
+        async with tx() as db:
+            states = set(await db.scalars(select(Run.status).where(Run.id.in_(runs))))
+    assert states == {"resolved"}
+
+
+async def test_decision_made_while_the_process_was_down_is_used(shop, runner, model, monkeypatch):
+    """Killed after asking about a reply but before the checkpoint: the later decision must still count."""
+    model(ScriptedProvider(triage={"confidence": 0.3}, drafts=["Draft."]))
+    run_id = await shop("maya")
+    real, asked = graph._save_approval, asyncio.Event()
+
+    async def save_then_hang(*a, **k):
+        out = await real(*a, **k)
+        asyncio.get_running_loop().call_later(0.05, asked.set)
+        return out
+
+    def hang_after_commit(kind, title, *a, **k):
+        if title.startswith("Paused: please check"):
+            raise asyncio.CancelledError
+
+    monkeypatch.setattr(graph, "_save_approval", save_then_hang)
+    monkeypatch.setattr(graph, "emit", hang_after_commit)
+    worker = runner.start(run_id)
+    await asyncio.wait([worker])
+    monkeypatch.undo()
+    model(ScriptedProvider(drafts=["Draft."]))
+    async with tx() as db:
+        await db.execute(update(Run).where(Run.id == run_id).values(status="waiting", finished_at=None))
+    _, _, _, [request] = await get(run_id)
+    await runner.decide(shop.session_id, request.id, approve=True, reply="Edited.")
+    await runner.idle()
+    assert body((await get(run_id))[0]) == "Edited."
+
+
+async def test_failed_attempts_are_retried_and_paid_for(shop, runner, model, settings):
+    settings.run_cap_usd = 1.0
+    failing = ModelError("bad output", Usage(10, 10, 0.004))
+    model(ScriptedProvider([failing, {"action": "reply"}], cost=0.001, estimate=0.01))
+    run_id = await shop("maya")
+    await runner.execute(run_id)
+    run, *_ = await get(run_id)
+    assert run.status == "resolved" and run.cost_usd == pytest.approx(3 * 0.001 + 0.004)
+
+
+async def test_a_lie_the_checker_misses_is_contradicted_by_the_receipt(shop, runner, model):
+    model(
+        ScriptedProvider(
+            [{"action": "issue_refund", "order_no": "PM-1005", "sku": "KTL-CPR", "reason": "damaged"}],
+            ["Consider yourself fully sorted, refund-wise."],
+        )
+    )
+    run_id = await shop("lena")
+    await runner.execute(run_id)
+    run, _, paid, _ = await get(run_id)
+    assert paid == [] and run.reply.endswith("No refund or replacement was made for this ticket")

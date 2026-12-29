@@ -2,7 +2,7 @@ import type { Passage, Run } from "@/lib/types";
 
 export function Reply({ to, body, citations }: { to: string; body: string; citations: Passage[] }) {
   return (
-    <section aria-label="Reply to the customer" className="border-t-2 border-ink p-4 sm:p-5">
+    <section id="reply" aria-label="Reply to the customer" className="border-t-2 border-ink p-4 sm:p-5">
       <h3 className="text-2xl">Reply to {to}</h3>
       <p className="mt-2 max-w-[62ch] whitespace-pre-line">{body}</p>
       {citations.length > 0 && (

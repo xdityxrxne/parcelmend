@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api, cost, duration } from "@/lib/api";
+import { api, cost, dollars, duration } from "@/lib/api";
 import type { Approval, Passage, Run, Step } from "@/lib/types";
 import type { Playback } from "@/lib/useRun";
 import { ApprovalForm } from "./ApprovalForm";
@@ -41,6 +41,12 @@ export function Label({ playback, steps, waiting, finished, technical, onTechnic
           {word}
         </div>
       </div>
+      {finished && last && (
+        <p className="flex flex-wrap items-baseline justify-between gap-x-6 border-b-2 border-ink px-4 py-2.5 font-semibold sm:px-5">
+          {outcomeLine(key, steps, ticket.customer.split(" ")[0]!)}
+          <a href="#reply" className="py-1 underline underline-offset-4">Read the reply</a>
+        </p>
+      )}
       <p className="border-b-2 border-ink p-4 break-words whitespace-pre-line sm:px-5">{ticket.message}</p>
       <div className="px-4 pt-2 pb-3 sm:px-5">
         <Steps steps={steps} technical={technical} live />
@@ -60,7 +66,7 @@ export function Label({ playback, steps, waiting, finished, technical, onTechnic
         <Barcode value={runId ?? ticket.message} />
         <p className="text-[16px] tabular-nums">{duration(worked)} of work, {cost(spent)} in model fees</p>
         <label className="flex min-h-11 items-center gap-2.5 font-semibold">
-          <input type="checkbox" className="size-5 accent-black" checked={technical} onChange={(e) => onTechnical(e.target.checked)} />
+          <input type="checkbox" className="size-5 accent-ink" checked={technical} onChange={(e) => onTechnical(e.target.checked)} />
           Technical details
         </label>
       </div>
@@ -68,11 +74,29 @@ export function Label({ playback, steps, waiting, finished, technical, onTechnic
   );
 }
 
+/** One sentence for someone who won't read the steps. Built from what the tools reported. */
+function outcomeLine(key: string, steps: Step[], name: string) {
+  const asked = steps.some((s) => s.kind === "approval" && s.title.startsWith("You"));
+  const who = asked ? "You made the final call." : "No one had to step in.";
+  const paid = steps.reduce((sum, s) => {
+    const r = s.data.result as { status?: string; amount_cents?: number } | undefined;
+    return s.data.tool === "issue_refund" && r?.status === "done" ? sum + (r.amount_cents ?? 0) : sum;
+  }, 0);
+  switch (key) {
+    case "refunded": return `${name} got ${dollars(paid)} back. ${who}`;
+    case "replaced": return `${name} is getting a new one, free. ${who}`;
+    case "declined": return `No money moved. ${who}`;
+    case "answered": return `${name} got an answer. No money moved.`;
+    default: return "A person takes it from here.";
+  }
+}
+
 function Hold({ runId }: { runId: string }) {
   const [request, setRequest] = useState<Approval | null>(null);
   const [sent, setSent] = useState(false);
   useEffect(() => {
     let on = true;
+    window.dispatchEvent(new Event("approvals-changed"));
     api.approvals().then((all) => on && setRequest(all.find((a) => a.run_id === runId && a.status === "pending") ?? null), () => {});
     return () => { on = false; };
   }, [runId]);

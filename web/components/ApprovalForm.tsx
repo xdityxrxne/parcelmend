@@ -28,6 +28,7 @@ export function ApprovalForm({ request, onDecided }: { request: Approval; onDeci
         ...(decision === "approve" && editing && request.kind === "refund" ? { amount_cents: cents } : {}),
         ...(decision === "approve" && editing && request.kind === "reply" ? { reply } : {}),
       });
+      window.dispatchEvent(new Event("approvals-changed"));
       onDecided();
     } catch (e) {
       setError((e as Error).message);

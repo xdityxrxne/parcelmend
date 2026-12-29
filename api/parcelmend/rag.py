@@ -2,7 +2,7 @@
 
 The default embedding is a local feature-hashing vector (words plus character
 trigrams). It is lexical, not semantic, but needs no key or model download and is
-enough for a 22-section handbook. Set EMBEDDING_MODEL to use a hosted model.
+enough for a 25-section handbook. Set EMBEDDING_MODEL to use a hosted model.
 """
 
 import asyncio

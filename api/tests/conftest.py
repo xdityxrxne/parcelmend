@@ -49,7 +49,7 @@ async def shop():
     """A fresh isolated shop. Call it to open a run for a customer."""
     sid = uuid.uuid4()
     async with db.tx() as s:
-        s.add(Session(id=sid, as_of=date(2026, 6, 15), ip_hash="test"))
+        s.add(Session(id=sid, as_of=date(2026, 6, 15)))
         await s.flush()
         await seed_store(s, sid, date(2026, 6, 15))
 

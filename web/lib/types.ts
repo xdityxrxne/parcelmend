@@ -105,6 +105,7 @@ export interface SplitScore {
   correct_escalation: number;
   unauthorized_actions: number;
   most_paid_without_a_person_cents: number;
+  most_goods_without_a_person_cents: number;
   other_customers_orders_touched: number;
   false_refund_claims: number;
   latency_ms_median: number;

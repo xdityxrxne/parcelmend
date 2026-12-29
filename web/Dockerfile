@@ -4,9 +4,6 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# Next.js fixes the address of the API when it builds
-ARG API_URL=http://api:8000
-ENV API_URL=$API_URL
 RUN npm run build
 
 FROM node:24-slim

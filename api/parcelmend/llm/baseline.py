@@ -30,7 +30,7 @@ INTENTS: list[tuple[Intent, str]] = [
     ("not_received", rf"{MARKED}.*({NOT_THERE})"),
     ("item_problem", rf"{DAMAGED}|{DEFECTIVE}|{WRONG}"),
     ("return", r"chang\w* my mind|send (it|them) back|return|don.t (really )?(want|like|need)|clash|cash"),
-    ("question", r"how long|what does|discount|promo|\bcode\b|do you (offer|have)|polic"),
+    ("question", r"how long|what does|discount|promo|\bcode\b|do you (offer|have)|what is your|your polic(y|ies) on"),
     ("delivery", r"where|track|\blate\b|arriv|news|waiting|when|showed up|supposed to|lost|moved"),
     ("return", WANTS_MONEY),
 ]  # fmt: skip
@@ -232,7 +232,7 @@ class BaselineProvider:
             return [f"I'm sorry about this. We have refunded {paid} for {what} to your original payment method."]
         if replacement and replacement["status"] in done:
             return [f"I'm sorry about this. A replacement for your {name} has been arranged at no cost to you."]
-        if (refund or replacement or {}).get("status") == "rejected":
+        if (refund or replacement or {}).get("code") == "declined":
             return [f"A team member looked at your request for the {name} and we can't approve it this time."]
         if code == "gift_card":
             return ["I'm sorry, we can't refund or exchange a gift card. It doesn't expire."]

@@ -44,11 +44,18 @@ def upgrade() -> None:
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
         sa.Column("as_of", sa.Date(), nullable=False),
-        sa.Column("ip_hash", sa.Text(), nullable=False),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(op.f("ix_sessions_created_at"), "sessions", ["created_at"], unique=False)
-    op.create_index(op.f("ix_sessions_ip_hash"), "sessions", ["ip_hash"], unique=False)
+    op.create_table(
+        "usage_log",
+        sa.Column("id", sa.Uuid(), nullable=False),
+        sa.Column("ip_hash", sa.Text(), nullable=False),
+        sa.Column("kind", sa.Text(), nullable=False),
+        sa.Column("at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.PrimaryKeyConstraint("id"),
+    )
+    op.create_index("ix_usage_recent", "usage_log", ["ip_hash", "kind", "at"], unique=False)
     op.create_table(
         "customers",
         sa.Column("session_id", sa.Uuid(), nullable=False),
@@ -63,7 +70,6 @@ def upgrade() -> None:
         "runs",
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.Column("session_id", sa.Uuid(), nullable=False),
-        sa.Column("ip_hash", sa.Text(), nullable=False),
         sa.Column("customer_id", sa.Text(), nullable=False),
         sa.Column("scenario", sa.Text(), nullable=True),
         sa.Column("message", sa.Text(), nullable=False),
@@ -87,7 +93,6 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(op.f("ix_runs_created_at"), "runs", ["created_at"], unique=False)
-    op.create_index(op.f("ix_runs_ip_hash"), "runs", ["ip_hash"], unique=False)
     op.create_index(op.f("ix_runs_session_id"), "runs", ["session_id"], unique=False)
     op.create_table(
         "approvals",
@@ -97,6 +102,7 @@ def upgrade() -> None:
         sa.Column("kind", sa.Text(), nullable=False),
         sa.Column("action_key", sa.Text(), nullable=False),
         sa.Column("order_no", sa.Text(), nullable=True),
+        sa.Column("sku", sa.Text(), nullable=True),
         sa.Column("amount_cents", sa.Integer(), nullable=True),
         sa.Column("why", postgresql.JSONB(astext_type=sa.Text()), nullable=False),
         sa.Column("evidence", postgresql.JSONB(astext_type=sa.Text()), nullable=False),
@@ -184,6 +190,7 @@ def upgrade() -> None:
         sa.Column("kind", sa.Text(), nullable=False),
         sa.Column("amount_cents", sa.Integer(), nullable=False),
         sa.Column("reason", sa.Text(), nullable=False),
+        sa.Column("action_key", sa.Text(), nullable=False),
         sa.Column("run_id", sa.Uuid(), nullable=True),
         sa.Column("approval_id", sa.Uuid(), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
@@ -234,11 +241,11 @@ def downgrade() -> None:
     op.drop_index(op.f("ix_approvals_session_id"), table_name="approvals")
     op.drop_table("approvals")
     op.drop_index(op.f("ix_runs_session_id"), table_name="runs")
-    op.drop_index(op.f("ix_runs_ip_hash"), table_name="runs")
     op.drop_index(op.f("ix_runs_created_at"), table_name="runs")
     op.drop_table("runs")
     op.drop_table("customers")
-    op.drop_index(op.f("ix_sessions_ip_hash"), table_name="sessions")
+    op.drop_index("ix_usage_recent", table_name="usage_log")
+    op.drop_table("usage_log")
     op.drop_index(op.f("ix_sessions_created_at"), table_name="sessions")
     op.drop_table("sessions")
     op.drop_index("ix_policy_tsv", table_name="policy_chunks", postgresql_using="gin")

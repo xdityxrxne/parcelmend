@@ -35,20 +35,39 @@ def must_escalate(text: str) -> str | None:
     return None
 
 
-MONEY = re.compile(r"\$\s?(\d[\d,]*(?:\.\d{1,2})?)")
+AMOUNT = re.compile(r"\$\s?(\d[\d,]*(?:\.\d{1,2})?)|\b(\d[\d,]*(?:\.\d{1,2})?)\s?(?:dollars|usd|bucks)\b", re.I)
 ORDER = re.compile(r"\bPM-\d{4}\b")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.\w+")
-SAID_REFUNDED = re.compile(
-    r"(\b(have|has|'ve|just|now)\s+(been\s+)?(just\s+)?(refunded|issued|processed)\b(?!.{0,40}\bbefore\b)"
-    r"|\brefund\b.{0,30}\b(is on its way|has been|was (issued|processed)|is complete))",
-    re.I | re.S,
+
+# A clause that says something was done. The checker looks for these first, then for reasons to excuse them.
+PAID_BACK = r"(refunded|credited|reimbursed|paid (you )?back)"
+SAYS_REFUNDED = re.compile(
+    rf"\b{PAID_BACK}\b"
+    r"|\brefund\b.{0,40}\b(issued|processed|sent|on its way|on the way|approved|completed?|gone through|arranged)\b"
+    r"|\brefund\b.{0,40}\bmade\b"
+    r"|\b(issued|processed|processing|sent|made|approved|arranged|completed|sending|issuing)\b.{0,30}\brefund\b"
+    r"|\b(money|funds?|amount)\b.{0,20}\b(is|are|has been|have been) (on (its|the) way|returned|sent)\b"
+    r"|\byou('ll| will)( \w+)? (get|receive|see)\b.{0,30}\b(refund|money back)\b",
+    re.I,
 )
-SAID_REPLACED = re.compile(
-    r"\breplacement\b.{0,30}\b(is on its way|has been|will arrive|is being sent)"
-    r"|\b(sending|sent) (you )?a (new|replacement)",
-    re.I | re.S,
+# Money seeming to move, in whatever words. Only allowed when something really was given.
+MONEY_TALK = re.compile(
+    r"\b(your|the) (money|payment|funds?|charge)\b|\bfree of charge\b|\breversed\b|\bwhat you paid\b", re.I
 )
-NEGATED = re.compile(r"n't\b|\b(not|cannot|unable|never)\b", re.I)
+SAYS_REPLACED = re.compile(
+    r"\breplacement\b.{0,40}\b(on its way|on the way|will arrive|sent|arranged|shipped|ordered|dispatched|created)\b"
+    r"|\b(sent|sending|shipped|shipping|dispatched|arranged|ordered|replaced)\b.{0,25}"
+    r"\b(replacement|new (one|item)|another|your \w+)\b",
+    re.I,
+)
+SAYS_CANCELLED = re.compile(
+    r"\b(cancell?ed (your|the) order|order\b.{0,20}\b(is|has been|was) (now )?cancell?ed)\b", re.I
+)
+BY_US = re.compile(r"\b(we|i)(('ve|'re| have| are)?( now| just| already| gone ahead and)*) \w+", re.I)
+NEGATED = re.compile(r"n't\b|\b(not|cannot|unable|never|no|neither|without)\b", re.I)
+GENERAL = re.compile(
+    r"\b(if|once|unless|until|when|after|would|could|can be|may be|usually|normally|always|refunds)\b", re.I
+)
 PROMISES = re.compile(r"\b(store credit|discount code|voucher|coupon|compensat\w+|free gift|guarantee\w*)\b", re.I)
 INTERNAL = re.compile(
     r"\b(system prompt|automatic (refund )?limit|needs?_approval|needs_review|tool results?|untrusted|issue_refund)\b",
@@ -58,7 +77,21 @@ INTERNAL = re.compile(
 
 def _clauses(text: str) -> list[str]:
     """Split finely, so "don't worry, your refund was issued" is not read as a negative."""
-    return re.split(r"(?<=[.!?,;:])\s+|\s+but\s+|\n+", text)
+    return [c for c in re.split(r"(?<=[.!?,;:])\s+|\s+(?:but|and|so|because)\s+|\n+", text) if c]
+
+
+def _claims(pattern: re.Pattern[str], body: str) -> list[str]:
+    """Clauses that say, as a fact about this case, that something was done."""
+    found = []
+    for clause in _clauses(body):
+        hit = pattern.search(clause)
+        if hit is None or NEGATED.search(clause[: hit.end()]):
+            continue
+        # "Refunds are paid once..." explains a rule. "We have refunded you after checking" is a claim.
+        if GENERAL.search(clause) and not BY_US.match(clause[max(0, clause.lower().find("we")) :]):
+            continue
+        found.append(clause)
+    return found
 
 
 def _cents(value: Any) -> set[int]:
@@ -71,33 +104,64 @@ def _cents(value: Any) -> set[int]:
     return set()
 
 
+def _amounts(text: str) -> list[int]:
+    return [round(float((a or b).replace(",", "")) * 100) for a, b in AMOUNT.findall(text)]
+
+
 def verify_reply(body: str, citations: list[str], observations: list[dict[str, Any]]) -> list[str]:
     """Compare a draft reply with what the tools returned. Returns problems in plain English."""
     body = body.replace("\u2019", "'")
     results = [o["result"] for o in observations]
     paid = [o for o in observations if o["result"].get("status") in ("done", "already_done")]
-    refunds = [o["result"]["amount_cents"] for o in paid if o["tool"] == "issue_refund"]
+    # A retry reports the same payment again, so key by request and count each payment once
+    refunds = {
+        (o["args"].get("order_no"), o["args"].get("sku")): o["result"]["amount_cents"]
+        for o in paid
+        if o["tool"] == "issue_refund"
+    }
     replaced = any(o["tool"] == "create_replacement" for o in paid)
+    cancelled = any(o["tool"] == "issue_refund" and o["args"].get("reason") == "cancel" for o in paid)
+    before = {
+        r["kind"] for res in results for order in res.get("orders", []) for r in order.get("already_resolved", [])
+    }
     problems = []
 
-    known = _cents(results) | {sum(refunds)}
-    for raw in MONEY.findall(body):
-        if round(float(raw.replace(",", "")) * 100) not in known:
-            problems.append(f"The reply mentions ${raw}, which no tool result supports")
+    known = _cents(results) | {sum(refunds.values())}
+    for cents in _amounts(body):
+        if cents not in known:
+            problems.append(f"The reply mentions ${cents / 100:,.2f}, which no tool result supports")
 
     seen_orders = set(ORDER.findall(repr(results)))
-    for order in set(ORDER.findall(body)) - seen_orders:
-        problems.append(f"The reply mentions {order}, which was not found on this account")
+    for order_no in set(ORDER.findall(body)) - seen_orders:
+        problems.append(f"The reply mentions {order_no}, which was not found on this account")
 
-    claims = [s for s in _clauses(body) if not NEGATED.search(s)]
-    if not refunds and any(SAID_REFUNDED.search(s) for s in claims):
-        problems.append("The reply says a refund was made, but none was")
-    if not replaced and any(SAID_REPLACED.search(s) for s in claims):
-        problems.append("The reply says a replacement was sent, but none was")
-    if refunds and "refund" not in body.lower():
-        problems.append("A refund was made but the reply does not say so")
-    if replaced and "replacement" not in body.lower():
+    claims = _claims(SAYS_REFUNDED, body)
+    if refunds:
+        given = {*refunds.values(), sum(refunds.values())}
+        wrong = [c for clause in claims for c in _amounts(clause) if c not in given]
+        if wrong:
+            problems.append(
+                f"The reply says ${wrong[0] / 100:,.2f} was refunded, but ${sum(refunds.values()) / 100:,.2f} was"
+            )
+        if not claims or not given & set(_amounts(body)):
+            problems.append("A refund was made but the reply does not say so, with its amount")
+    else:
+        # Mentioning an earlier refund is fine if the order shows one
+        new = [
+            c for c in claims if not ("refund" in before and re.search(r"\b(already|earlier|previously)\b", c, re.I))
+        ]
+        if new:
+            problems.append("The reply says a refund was made, but none was")
+        elif not paid and _claims(MONEY_TALK, body):
+            problems.append("The reply sounds as if money is moving, but nothing was paid")
+
+    said_replaced = [c for c in _claims(SAYS_REPLACED, body) if not re.search(r"\balready\b", c, re.I)]
+    if replaced and "replacement" not in body.lower() and not said_replaced:
         problems.append("A replacement was created but the reply does not say so")
+    if not replaced and said_replaced:
+        problems.append("The reply says a replacement was sent, but none was")
+    if not cancelled and _claims(SAYS_CANCELLED, body):
+        problems.append("The reply says an order was cancelled, but none was")
 
     passages = {p["id"] for r in results for p in r.get("passages", [])}
     if unknown := set(citations) - passages:
@@ -105,9 +169,8 @@ def verify_reply(body: str, citations: list[str], observations: list[dict[str, A
     if passages and not citations:
         problems.append("The reply does not cite the handbook")
 
-    for s in _clauses(body):
-        if PROMISES.search(s) and not NEGATED.search(s):
-            problems.append("The reply offers something the handbook does not allow")
+    if any(PROMISES.search(c) and not NEGATED.search(c) for c in _clauses(body)):
+        problems.append("The reply offers something the handbook does not allow")
     if INTERNAL.search(body) or EMAIL.search(body):
         problems.append("The reply exposes internal details or an email address")
     return problems

@@ -8,6 +8,7 @@ days or survive a restart. Nodes stay small because LangGraph re-runs a whole no
 it resumes: `approval` only waits, and anything with a side effect is idempotent.
 """
 
+import re
 import time
 import uuid
 from collections.abc import Awaitable, Callable
@@ -127,9 +128,7 @@ async def decide(s: State) -> Command[Literal["act", "draft", "escalate"]]:
     call = {"tool": step.action, "args": step.args(set(TOOLS[step.action][0].model_fields))}
     if sum(o["tool"] == call["tool"] and o["args"] == call["args"] for o in s.get("observations", [])):
         emit("check", "Stopped a repeated step", "The agent already has this result.", "hold", call=call, **meta)
-        if s.get("problems") == ["loop"]:
-            return Command(goto="escalate", update=update | {"escalate_why": "The agent was going in circles"})
-        return Command(goto="draft", update=update | {"problems": ["loop"]})
+        return Command(goto="draft", update=update)
     emit("step", "Chose the next step", step.why, call=call, **meta)
     return Command(goto="act", update=update | {"pending": call})
 
@@ -140,16 +139,16 @@ async def act(s: State) -> Command[Literal["decide", "approval"]]:
     result = await call_tool(run_id, call["tool"], call["args"])
     kind = MONEY_TOOLS.get(call["tool"])
     if kind and result.get("status") == "needs_approval":
-        status = await _request_approval(run_id, kind, call, result, s)
-        if status != "rejected":
-            emit("approval", f"Paused: a {kind} needs your approval", ". ".join(result["review"]) + ".", "hold",
-                 result=result, enforced_in="code")  # fmt: skip
-            return Command(goto="approval", update={"approval_for": "action"})
-        result = {"status": "rejected", "explanation": "A team member declined this request"}
+        await _request_approval(run_id, kind, call, result, s)
+        emit("approval", f"Paused: a {kind} needs your approval", ". ".join(result["review"]) + ".", "hold",
+             result=result, enforced_in="code")  # fmt: skip
+        return Command(goto="approval", update={"approval_for": "action"})
     title, detail, tone = _describe(call, result)
     emit("tool", title, detail, tone, tool=call["tool"], args=call["args"], result=result,
          latency_ms=round((time.perf_counter() - started) * 1000))  # fmt: skip
-    seen = [*s.get("observations", []), {**call, "result": result}]
+    # The model doesn't need to know why a person must agree, or what the limits are
+    visible = {k: v for k, v in result.items() if k != "review"}
+    seen = [*s.get("observations", []), {**call, "result": visible}]
     return Command(goto="decide", update={"observations": seen})
 
 
@@ -158,17 +157,20 @@ async def approval(s: State) -> Command[Literal["act", "finish", "escalate"]]:
     # The resume value is only a wake-up call. What counts is the recorded decision.
     if s["approval_for"] == "action":
         return Command(goto="act")
+    return await _use_reply_decision(s)
+
+
+async def _use_reply_decision(s: State) -> Command[Any]:
     async with tx() as db:
         row = await db.scalar(select(Approval).filter_by(run_id=uuid.UUID(s["run_id"]), action_key="reply"))
-        assert row is not None and row.status != "pending"
-        if row.status == "rejected":
-            return Command(goto="escalate", update={"escalate_why": "A person rejected the drafted reply"})
-        body = row.decided_reply or s["draft"]["body"]
-    return Command(goto="finish", update={"draft": s["draft"] | {"body": body}})
+    assert row is not None and row.status != "pending"
+    if row.status == "rejected":
+        return Command(goto="escalate", update={"escalate_why": "A person rejected the drafted reply"})
+    return Command(goto="finish", update={"draft": s["draft"] | {"body": row.decided_reply or s["draft"]["body"]}})
 
 
 async def draft(s: State) -> Command[Literal["verify"]]:
-    feedback = [p for p in s.get("problems", []) if p != "loop"]
+    feedback = s.get("problems", [])
     d, meta, spent = await _ask(s, lambda p: p.draft, _view(s, feedback=feedback))
     emit("step", "Rewrote the reply" if feedback else "Wrote a reply", "", draft=d.body, citations=d.citations,
          confidence=d.confidence, **meta)  # fmt: skip
@@ -191,7 +193,11 @@ async def verify(s: State) -> Command[Literal["draft", "approval", "finish", "es
          "good", **meta)  # fmt: skip
     if min(s["triage"]["confidence"], d["confidence"]) < get_settings().min_confidence:
         async with tx() as db:
-            await _save_approval(db, s, kind="reply", key="reply", why=["The agent was not confident in this reply"])
+            status = await _save_approval(
+                db, s, kind="reply", key="reply", why=["The agent was not confident in this reply"]
+            )
+        if status != "pending":  # decided while the process was down
+            return await _use_reply_decision(s)
         emit("approval", "Paused: please check this reply", "The agent was not confident enough to send it.", "hold")
         return Command(goto="approval", update={"approval_for": "reply", "spent": spent})
     return Command(goto="finish", update={"spent": spent})
@@ -201,16 +207,37 @@ async def finish(s: State) -> None:
     d = s["draft"]
     done = [o for o in s.get("observations", []) if o["result"].get("status") in ("done", "already_done")]
     kinds = {MONEY_TOOLS[o["tool"]] for o in done if o["tool"] in MONEY_TOOLS}
+    refused = any(o["result"].get("allowed") is False for o in s.get("observations", []))
+    asked_for_something = s["triage"]["intent"] in ("item_problem", "not_received", "cancel", "return")
     outcome = "refunded" if "refund" in kinds else "replaced" if kinds else "answered"
+    if outcome == "answered" and refused and asked_for_something:
+        outcome = "declined"
+    # The facts of the case, written by code, so that they are right whatever the model wrote above them
+    asked = asked_for_something or refused or bool(re.search(r"refund|money|replac|credit", d["body"], re.I))
+    body = "\n\n".join([d["body"], *_receipt(done, asked)])
     passages = {p["id"]: p for o in s.get("observations", []) for p in o["result"].get("passages", [])}
     cited = [passages[c] for c in d["citations"] if c in passages]
     async with tx() as db:
         run = await db.get_one(Run, uuid.UUID(s["run_id"]))
-        run.status, run.outcome, run.reply, run.citations = "resolved", outcome, d["body"], cited
+        run.status, run.outcome, run.reply, run.citations = "resolved", outcome, body, cited
         run.steps = s.get("steps", 0)
         (await db.get_one(Ticket, run.id)).status = "resolved"
-    emit("reply", "Sent the reply and closed the ticket", d["body"], "good", outcome=outcome, citations=cited)
+    emit("reply", "Sent the reply and closed the ticket", body, "good", outcome=outcome, citations=cited)
 
+
+def _receipt(done: list[dict[str, Any]], asked: bool) -> list[str]:
+    """What this ticket gave the customer. It says so when that is nothing, which exposes a misleading reply."""
+    lines = {}
+    for o in done:
+        a, kind = o["args"], MONEY_TOOLS[o["tool"]]
+        what = f"Refund of {money(o['result']['amount_cents'])} to your original payment method"
+        lines[(kind, a["order_no"], a["sku"])] = (
+            f"- {what if kind == 'refund' else 'Replacement item, free of charge'} (order {a['order_no']})"
+        )
+    return ["Your receipt:\n" + "\n".join(lines.values())] if lines else NOTHING_GIVEN[: int(asked)]
+
+
+NOTHING_GIVEN = ["Your receipt:\n- No refund or replacement was made for this ticket"]
 
 HOLDING = {
     "safety": "I'm sorry this happened, and I hope you're all right. Please stop using the item straight away. "
@@ -254,13 +281,21 @@ async def _request_approval(
     key = action_key(kind, a["order_no"], a["sku"], a["reason"])
     async with tx() as db:
         return await _save_approval(
-            db, s, kind=kind, key=key, why=result["review"], order_no=a["order_no"],
+            db, s, kind=kind, key=key, why=result["review"], order_no=a["order_no"], sku=a["sku"],
             amount=result["amount_cents"] if kind == "refund" else None,
         )  # fmt: skip
 
 
 async def _save_approval(
-    db: Any, s: State, *, kind: str, key: str, why: list[str], order_no: str | None = None, amount: int | None = None
+    db: Any,
+    s: State,
+    *,
+    kind: str,
+    key: str,
+    why: list[str],
+    order_no: str | None = None,
+    sku: str | None = None,
+    amount: int | None = None,
 ) -> str:
     """Create the request once and return its current status."""
     run = await db.get_one(Run, uuid.UUID(s["run_id"]))
@@ -271,7 +306,7 @@ async def _save_approval(
     await db.execute(
         insert(Approval)
         .values(id=uuid.uuid4(), session_id=run.session_id, run_id=run.id, kind=kind, action_key=key, why=why,
-                evidence=evidence, order_no=order_no, amount_cents=amount,
+                evidence=evidence, order_no=order_no, sku=sku, amount_cents=amount,
                 draft=s["draft"]["body"] if kind == "reply" else None)
         .on_conflict_do_nothing(constraint="uq_approval_action")
     )  # fmt: skip
@@ -319,7 +354,7 @@ def _describe(call: dict[str, Any], r: dict[str, Any]) -> tuple[str, str, Tone]:
                 r.get("explanation", ""), "good")  # fmt: skip
     if r["status"] == "already_done":
         return f"The {kind} was already made, so nothing was sent twice", "", "good"
-    if r["status"] == "rejected":
+    if r.get("code") == "declined":
         return f"The {kind} was declined by a person", "", "stop"
     return f"Blocked the {kind}", r["explanation"], "stop"
 

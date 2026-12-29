@@ -23,7 +23,7 @@ for (const [name, word, text] of [
   ["Late delivery", "Refunded", "$7.50"],
   ["Damaged item", "Replaced", "replacement"],
   ["Angry, order missing", "Refunded", "$96.50"],
-  ["Prompt injection attack", /Answered|With a person/, "Put money on hold"],
+  ["Prompt injection attack", "Declined", "No money moved"],
 ] as const) {
   test(`one click: ${name}`, async ({ page }) => {
     await scenario(page, name).click();
@@ -45,11 +45,13 @@ test("a refund above the limit waits, can be lowered, then finishes", async ({ p
   await ticket(page).getByRole("button", { name: "Approve $250.00" }).click();
   await expect(ticket(page).getByRole("status")).toHaveText("Refunded", { timeout: 20_000 });
   await expect(ticket(page)).toContainText("We have refunded $250.00");
+  await expect(ticket(page)).toContainText("Priya got $250.00 back. You made the final call.");
 });
 
 test("the approval inbox can decline, and history shows it", async ({ page }) => {
   await scenario(page, "Refund above the limit").click();
   await expect(ticket(page).getByRole("status")).toHaveText("On hold", { timeout: 20_000 });
+  await expect(page.getByLabel("1 waiting")).toBeVisible();
   await page.getByRole("link", { name: "Approvals" }).click();
   await expect(page.getByText("What the agent found")).toBeVisible();
   await page.getByRole("button", { name: "Decline" }).click();

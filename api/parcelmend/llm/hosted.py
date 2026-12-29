@@ -84,7 +84,7 @@ class HostedProvider:
         self._timeout = s.llm_timeout_s
         self._model: BaseChatModel = init_chat_model(
             s.llm_model, temperature=0, max_tokens=MAX_OUTPUT_TOKENS, timeout=s.llm_timeout_s,
-            max_retries=s.llm_retries,
+            max_retries=0,
         )  # fmt: skip
 
     def estimate_usd(self, view: CaseView) -> float:
@@ -92,24 +92,22 @@ class HostedProvider:
         return prompt_tokens * self._price_in + MAX_OUTPUT_TOKENS * self._price_out
 
     async def _ask[T: BaseModel](self, schema: type[T], instructions: str, view: CaseView) -> tuple[T, Usage]:
+        """Exactly one request. Retries happen in `budget.metered`, where each attempt is paid for."""
         messages = [SystemMessage(f"{COMMON}\n\n{instructions}"), HumanMessage(_render(view))]
-        tokens_in = tokens_out = 0
-        problem = ""
-        for _ in range(2):  # one retry if the output does not fit the schema
-            try:
-                async with asyncio.timeout(self._timeout * 2):
-                    out: Any = await self._model.with_structured_output(schema, include_raw=True).ainvoke(messages)
-            except Exception as e:
-                raise ModelError(f"{type(e).__name__} from {self.label}") from e
-            raw: AIMessage = out["raw"]
-            if raw.usage_metadata:
-                tokens_in += raw.usage_metadata["input_tokens"]
-                tokens_out += raw.usage_metadata["output_tokens"]
-            if isinstance(out["parsed"], schema):
-                cost = tokens_in * self._price_in + tokens_out * self._price_out
-                return out["parsed"], Usage(tokens_in, tokens_out, cost)
-            problem = str(out.get("parsing_error"))[:200]
-        raise ModelError(f"{self.label} did not return a valid {schema.__name__}: {problem}")
+        try:
+            async with asyncio.timeout(self._timeout):
+                out: Any = await self._model.with_structured_output(schema, include_raw=True).ainvoke(messages)
+        except Exception as e:
+            raise ModelError(f"{type(e).__name__} from {self.label}") from e
+        raw: AIMessage = out["raw"]
+        usage = None
+        if raw.usage_metadata:
+            tokens_in, tokens_out = raw.usage_metadata["input_tokens"], raw.usage_metadata["output_tokens"]
+            usage = Usage(tokens_in, tokens_out, tokens_in * self._price_in + tokens_out * self._price_out)
+        if usage is None or not isinstance(out["parsed"], schema):
+            why = "no token counts" if usage is None else str(out.get("parsing_error"))[:200]
+            raise ModelError(f"{self.label} did not return a valid {schema.__name__}: {why}", usage)
+        return out["parsed"], usage
 
     async def triage(self, view: CaseView) -> tuple[Triage, Usage]:
         return await self._ask(Triage, TRIAGE, view)

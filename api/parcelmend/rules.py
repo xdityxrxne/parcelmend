@@ -45,6 +45,8 @@ class Facts:
     resolved_scopes: frozenset[str] = frozenset()
     auto_refunded_cents: int = 0  # already paid to this customer without a person agreeing
     auto_replaced_cents: int = 0  # value of goods already sent out the same way
+    declined_in_this_run: bool = False  # a person said no to this item during this ticket
+    declined_before: bool = False  # or during an earlier one
 
 
 @dataclass(frozen=True)
@@ -91,6 +93,8 @@ def evaluate(
     review_reason: str | None = None,
 ) -> Verdict:
     """Decide one request. `review_reason` can only make the outcome stricter."""
+    if f.declined_in_this_run:
+        return _deny("declined", "A team member declined this request.", "refunds#3")
     base = _entitlement(kind, reason, f)
     if base.status == "deny":
         return base
@@ -108,6 +112,8 @@ def evaluate(
         )
     if f.refunds_90d >= FREQUENT_REFUNDS:
         review.append(f"The customer already had {f.refunds_90d} refunds in the last 90 days")
+    if f.declined_before:
+        review.append("A person already declined a request for this item")
     if review_reason:
         review.append(review_reason)
 

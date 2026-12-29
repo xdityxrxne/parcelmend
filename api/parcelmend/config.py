@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     max_concurrent_runs: int = 8
     max_message_chars: int = 2000
     session_ttl_hours: int = 48
-    trusted_proxy_hops: int = 1  # how many proxies append to X-Forwarded-For in front of the API
+    proxy_secret: str = ""  # shared with the web tier; when set, requests without it are refused
     cookie_secure: bool = False
     ip_hash_salt: str = "change-me"
 

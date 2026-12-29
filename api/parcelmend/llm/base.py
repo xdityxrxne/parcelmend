@@ -65,6 +65,11 @@ class Usage:
     tokens_out: int = 0
     cost_usd: float = 0.0
 
+    def __add__(self, other: "Usage") -> "Usage":
+        return Usage(
+            self.tokens_in + other.tokens_in, self.tokens_out + other.tokens_out, self.cost_usd + other.cost_usd
+        )
+
 
 @dataclass
 class CaseView:
@@ -81,7 +86,11 @@ class CaseView:
 
 
 class ModelError(Exception):
-    """The model failed or returned something unusable after retries."""
+    """One model call failed or returned something unusable."""
+
+    def __init__(self, message: str, usage: Usage | None = None) -> None:
+        super().__init__(message)
+        self.usage = usage  # None when we can't know what the call cost
 
 
 class Provider(Protocol):

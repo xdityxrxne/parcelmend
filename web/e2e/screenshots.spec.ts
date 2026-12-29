@@ -26,7 +26,7 @@ test("screenshots", async ({ page }, info) => {
   await expect(status).toHaveText("Refunded", { timeout: 20_000 });
   await shot("3-resolved", true);
   await page.getByRole("button", { name: /Prompt injection/ }).click();
-  await expect(status).toHaveText(/Answered|With a person/, { timeout: 20_000 });
+  await expect(status).toHaveText("Declined", { timeout: 20_000 });
   await shot("4-prompt-injection", true);
   await page.getByRole("link", { name: "Run history" }).click();
   await page.getByRole("link", { name: /RIDICULOUS/ }).click();

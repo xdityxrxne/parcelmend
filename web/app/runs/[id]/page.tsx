@@ -35,7 +35,7 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
         <div className="flex items-center justify-between gap-4 border-b-2 border-ink px-4 py-1 sm:px-5">
           <h2 className="text-2xl">Steps</h2>
           <label className="flex min-h-11 items-center gap-2.5 font-semibold">
-            <input type="checkbox" className="size-5 accent-black" checked={technical} onChange={(e) => setTechnical(e.target.checked)} />Technical details
+            <input type="checkbox" className="size-5 accent-ink" checked={technical} onChange={(e) => setTechnical(e.target.checked)} />Technical details
           </label>
         </div>
         <div className="px-4 py-1 sm:px-5"><Steps steps={run.events ?? []} technical={technical} /></div>

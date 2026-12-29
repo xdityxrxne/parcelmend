@@ -1,5 +1,6 @@
 """Spending caps. Money is reserved before a call and settled after, so parallel runs cannot overshoot."""
 
+import asyncio
 from collections.abc import Awaitable, Callable
 from datetime import UTC, date, datetime
 
@@ -8,7 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from .config import get_settings
 from .db import tx
-from .llm.base import CaseView, Provider, Usage
+from .llm.base import CaseView, ModelError, Provider, Usage
 from .models import DailySpend
 
 
@@ -54,8 +55,25 @@ async def spent_today() -> float:
 async def metered[T](
     provider: Provider, call: Callable[[CaseView], Awaitable[tuple[T, Usage]]], view: CaseView, run_spent: float
 ) -> tuple[T, Usage]:
-    """Call a model within the per-run and daily caps."""
+    """Call a model within the per-run and daily caps, retrying failures. Every attempt is paid for."""
     estimate = provider.estimate_usd(view)
+    total = Usage()
+    for attempts_left in reversed(range(get_settings().llm_retries + 1)):
+        try:
+            value, usage = await _attempt(call, view, estimate, run_spent + total.cost_usd)
+            return value, total + usage
+        except ModelError as e:
+            total += e.usage or Usage(cost_usd=estimate)
+            if not attempts_left:
+                e.usage = total
+                raise
+            await asyncio.sleep(0.5 * 2 ** (get_settings().llm_retries - attempts_left) if estimate else 0)
+    raise AssertionError("unreachable")
+
+
+async def _attempt[T](
+    call: Callable[[CaseView], Awaitable[tuple[T, Usage]]], view: CaseView, estimate: float, run_spent: float
+) -> tuple[T, Usage]:
     if estimate == 0:
         return await call(view)
     if run_spent + estimate > get_settings().run_cap_usd:
@@ -67,5 +85,8 @@ async def metered[T](
         value, usage = await call(view)
         actual = usage.cost_usd
         return value, usage
+    except ModelError as e:
+        actual = e.usage.cost_usd if e.usage else estimate
+        raise
     finally:
         await _settle(day, estimate, actual)

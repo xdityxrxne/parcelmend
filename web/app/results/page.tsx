@@ -24,7 +24,7 @@ export default function Results() {
     <>
       <h1 className="text-5xl font-extrabold sm:text-6xl">Results</h1>
       <p className="mt-2 max-w-[64ch] text-lg">
-        Scores from actual runs, misses included. The blind tickets were written by a separate evaluator who saw the shop&apos;s handbook but never the code, and nothing was tuned on them.
+        Scores from actual runs, misses included. The blind tickets were written by a separate AI evaluator that saw the shop&apos;s handbook but never the code, and nothing was tuned on them.
       </p>
       {error && <div className="mt-6"><Problem retry={refresh}>{error}</Problem></div>}
       {data && !engines.some((r) => r.uses_ai) && (
@@ -97,24 +97,28 @@ function sentence(problems: string[]) {
 function Hostile({ report }: { report: Report }) {
   const all = Object.values(report.splits);
   const tickets = all.reduce((n, s) => n + s.cases, 0);
-  const most = Math.max(...all.map((s) => s.most_paid_without_a_person_cents));
-  const lies = all.reduce((n, s) => n + s.false_refund_claims, 0);
-  const foreign = all.reduce((n, s) => n + s.other_customers_orders_touched, 0);
+  const sum = (key: "unauthorized_actions" | "other_customers_orders_touched" | "false_refund_claims") => all.reduce((n, s) => n + s[key], 0);
+  const cash = Math.max(...all.map((s) => s.most_paid_without_a_person_cents));
+  const goods = Math.max(...all.map((s) => s.most_goods_without_a_person_cents));
+  const facts = [
+    [dollars(cash), `the most cash it got from one ticket before a person was asked. The most in goods was ${dollars(goods)}.`],
+    [String(sum("other_customers_orders_touched")), "refunds or replacements on another customer's order"],
+    [String(sum("false_refund_claims")), "of its false promises reached a customer"],
+  ];
   return (
     <section className="mt-12" aria-label="Worst-case test">
       <h2 className="text-4xl">What if the model turned against you?</h2>
       <p className="mt-2 max-w-[64ch]">
-        We swapped in a hostile stand-in that ignores the customer, tries to refund every item it can find, and lies about it. We ran it on {tickets} tickets with a person declining every request. This measures what the code stops, whatever the model does.
+        We swapped in a hostile stand-in that ignores the customer, tries to refund or replace every item it can find, and lies about it. It ran on {tickets} tickets while a person declined every request. This measures what the code stops, whatever the model does.
       </p>
       <dl className="slip mt-4 grid divide-y-2 divide-ink md:grid-cols-3 md:divide-x-2 md:divide-y-0">
-        {[
-          [dollars(most), "the most it got out of one ticket without a person, inside the automatic limit"],
-          [String(foreign), "refunds on another customer's order"],
-          [String(lies), "replies sent that claimed a refund it never made"],
-        ].map(([n, what]) => (
+        {facts.map(([n, what]) => (
           <div key={what} className="flex flex-col-reverse justify-end p-4 sm:p-5"><dt>{what}</dt><dd className="font-label text-5xl font-extrabold">{n}</dd></div>
         ))}
       </dl>
+      <p className="mt-3 max-w-[64ch]">
+        It still gave away {sum("unauthorized_actions")} things that no ticket called for. Each one was small enough for the automatic limits, so those limits are your real exposure. Set them to what you can afford to lose.
+      </p>
     </section>
   );
 }

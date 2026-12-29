@@ -88,6 +88,16 @@ async def _load_facts(db: AsyncSession, run: Run, order: Order, sku: str) -> tup
         )
     ).all()
     earlier_refund_runs = {r.run_id for r, _ in history if r.kind == "refund" and r.run_id != run.id}
+    declined = set(
+        await db.scalars(
+            select(Approval.run_id).where(
+                Approval.session_id == run.session_id,
+                Approval.order_no == order.order_no,
+                Approval.sku == sku,
+                Approval.status == "rejected",
+            )
+        )
+    )
     unattended = [(r, value or 0) for r, value in history if r.approval_id is None]
     facts = Facts(
         as_of=session.as_of,
@@ -104,6 +114,8 @@ async def _load_facts(db: AsyncSession, run: Run, order: Order, sku: str) -> tup
         delivered_on=shipment.delivered_on,
         refunds_90d=customer.refunds_90d + len(earlier_refund_runs),
         resolved_scopes=frozenset(r.scope for r in past),
+        declined_in_this_run=run.id in declined,
+        declined_before=bool(declined - {run.id}),
         auto_refunded_cents=sum(r.amount_cents for r, _ in unattended if r.kind == "refund"),
         auto_replaced_cents=sum(value for r, value in unattended if r.kind == "replacement"),
     )
@@ -137,14 +149,16 @@ async def resolve(run_id: uuid.UUID, kind: Kind, order_no: str, sku: str, reason
         order = await owned_order(db, run, order_no, lock=True)
         facts, past = await _load_facts(db, run, order, sku)
 
-        scope = "shipping" if reason == "late" else sku
-        mine = [r for r in past if r.run_id == run.id and r.kind == kind]
-        if any(r.scope == scope for r in mine):
-            # A retry of something this run already did: report it, do nothing.
+        key = action_key(kind, order_no, sku, reason)
+        mine = [r for r in past if r.run_id == run.id and r.action_key == key]
+        if mine:
+            # A retry of something this run already did: report exactly that, do nothing.
             return Outcome(
-                "already_done", None, sum(r.amount_cents for r in mine),
+                "already_done",
+                None,
+                sum(r.amount_cents for r in mine),
                 tuple((r.scope, r.amount_cents) for r in mine),
-            )  # fmt: skip
+            )
 
         verdict = _judge(kind, reason, facts, run)
         if verdict.status == "deny":
@@ -156,7 +170,7 @@ async def resolve(run_id: uuid.UUID, kind: Kind, order_no: str, sku: str, reason
             approval = await db.scalar(
                 select(Approval).where(
                     Approval.run_id == run.id,
-                    Approval.action_key == action_key(kind, order_no, sku, reason),
+                    Approval.action_key == key,
                     Approval.status == "approved",
                 )
             )
@@ -173,9 +187,21 @@ async def resolve(run_id: uuid.UUID, kind: Kind, order_no: str, sku: str, reason
         for line_scope, cents in lines:
             db.add(Resolution(
                 session_id=run.session_id, order_no=order_no, scope=line_scope, kind=kind, amount_cents=cents,
-                reason=reason, run_id=run.id, approval_id=approval.id if approval else None,
+                reason=reason, action_key=key, run_id=run.id, approval_id=approval.id if approval else None,
             ))  # fmt: skip
+        if reason == "cancel":
+            await db.flush()
+            await _cancel_if_empty(db, order)
         return Outcome("done", verdict, amount, tuple(lines))
+
+
+async def _cancel_if_empty(db: AsyncSession, order: Order) -> None:
+    """Stop the order from shipping once every item on it has been cancelled."""
+    where = {"session_id": order.session_id, "order_no": order.order_no}
+    items = set(await db.scalars(select(OrderItem.sku).filter_by(**where)))
+    cancelled = set(await db.scalars(select(Resolution.scope).filter_by(**where, reason="cancel")))
+    if items <= cancelled:
+        order.status = "cancelled"
 
 
 def _cap(lines: list[tuple[str, int]], total: int) -> list[tuple[str, int]]:

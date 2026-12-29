@@ -1,13 +1,16 @@
 """Money safety against a real database."""
 
 import asyncio
+import uuid
+from datetime import date
 
 import pytest
 from sqlalchemy import select
 
 from parcelmend import actions
 from parcelmend.db import tx
-from parcelmend.models import Approval, OrderItem, Resolution
+from parcelmend.models import Approval, Order, Resolution, Run, Session
+from parcelmend.seed import seed_store
 from parcelmend.tools import call_tool
 
 
@@ -117,18 +120,36 @@ async def test_late_fee_then_loss_never_pays_delivery_twice(shop):
 
 
 async def test_sessions_are_isolated(shop):
-    run = await shop("daniel")
-    await actions.resolve(run, "refund", "PM-1002", "MUG-STN", "damaged")
+    """The same order number exists in every visitor's shop. Paying in one must not change the others."""
+    other = uuid.uuid4()
     async with tx() as db:
-        leaked = await db.scalar(
-            select(Resolution).where(
-                Resolution.order_no == "PM-1002",
-                Resolution.session_id != shop.session_id,
-                Resolution.run_id == run,
-            )
-        )
-        assert leaked is None
-        assert await db.get(OrderItem, {"session_id": shop.session_id, "order_no": "PM-1002", "sku": "MUG-STN"})
+        db.add(Session(id=other, as_of=date(2026, 6, 15)))
+        await db.flush()
+        await seed_store(db, other, date(2026, 6, 15))
+        neighbour = Run(id=uuid.uuid4(), session_id=other, customer_id="daniel", message="hi", engine="rules")
+        db.add(neighbour)
+    mine = await shop("daniel")
+    assert (await actions.resolve(mine, "refund", "PM-1002", "MUG-STN", "damaged")).status == "done"
+    looked_up = await call_tool(neighbour.id, "lookup_order", {"order_no": "PM-1002"})
+    assert looked_up["orders"][0]["already_resolved"] == []
+    assert (await actions.resolve(neighbour.id, "refund", "PM-1002", "MUG-STN", "damaged")).status == "done"
+
+
+async def test_retry_on_a_multi_item_order_reports_only_its_own_amount(shop):
+    """Found in review: a retry used to report everything this run had paid on the order."""
+    run = await shop("omar")
+    for sku in ("RUN-LIN", "NAP-SET"):
+        await actions.resolve(run, "refund", "PM-1006", sku, "damaged")
+    again = await actions.resolve(run, "refund", "PM-1006", "NAP-SET", "damaged")
+    assert (again.status, again.amount_cents) == ("already_done", 2400)
+
+
+async def test_cancelling_also_stops_the_order(shop):
+    run = await shop("priya")
+    assert (await actions.resolve(run, "refund", "PM-1013", "CSH-PR", "cancel")).amount_cents == 5550
+    async with tx() as db:
+        order = await db.get_one(Order, {"session_id": shop.session_id, "order_no": "PM-1013"})
+        assert order.status == "cancelled"
 
 
 async def test_bad_arguments_are_refused(shop):

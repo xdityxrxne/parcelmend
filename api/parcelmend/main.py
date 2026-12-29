@@ -5,7 +5,9 @@ import hashlib
 import hmac
 import json
 import logging
+import time
 import uuid
+from collections import Counter
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
@@ -13,21 +15,30 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import Cookie, Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession
 from sse_starlette import EventSourceResponse, ServerSentEvent
+from starlette.datastructures import Headers
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import db, rag, replay
 from .budget import spent_today
 from .config import get_settings
 from .llm import get_provider
-from .models import Approval, Customer, Order, OrderItem, Run, RunEvent, Session, Ticket
+from .models import Approval, Customer, Order, OrderItem, Run, RunEvent, Session, Ticket, UsageLog
 from .runs import AlreadyDecided, runner
 from .seed import SCENARIOS, STORE_NAME, seed_store, wipe_store
 
 log = logging.getLogger("parcelmend")
 COOKIE = "pm_session"
-FINAL = {"reply", "escalation", "error"}
+CHECKPOINT_TABLES = ("checkpoint_writes", "checkpoint_blobs", "checkpoints")
+MAX_BODY_BYTES = 32_000
+MAX_STREAMS_PER_VISITOR = 6
+MAX_STREAMS = 200
+STREAM_LIFETIME_S = 600  # the browser reconnects by itself and carries on where it was
+open_streams: Counter[uuid.UUID] = Counter()
 RESULTS = Path(__file__).parent / "evals" / "results"
 
 
@@ -65,30 +76,78 @@ async def purge_sessions(before: datetime) -> int:
             await _forget_runs(s, sid)
             await wipe_store(s, sid)
         await s.execute(delete(Session).where(Session.id.in_(old)))
+        # Usage counters, and saved graph state whose run was reset while it was still working
+        await s.execute(delete(UsageLog).where(UsageLog.at < datetime.now(UTC) - timedelta(hours=2)))
+        for table in CHECKPOINT_TABLES:
+            await s.execute(text(f"DELETE FROM {table} WHERE thread_id NOT IN (SELECT id::text FROM runs)"))  # noqa: S608
     return len(old)
 
 
 async def _forget_runs(s: Any, sid: uuid.UUID) -> None:
     threads = [str(r) for r in await s.scalars(select(Run.id).where(Run.session_id == sid))]
-    for table in ("checkpoint_writes", "checkpoint_blobs", "checkpoints"):
+    for table in CHECKPOINT_TABLES:
         await s.execute(text(f"DELETE FROM {table} WHERE thread_id = ANY(:t)"), {"t": threads})  # noqa: S608
 
 
+class Guard:
+    """Outermost layer: refuses oversized bodies and requests that skipped the web tier."""
+
+    def __init__(self, inner: ASGIApp) -> None:
+        self.inner = inner
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["path"] == "/api/health":
+            return await self.inner(scope, receive, send)
+        secret = get_settings().proxy_secret
+        given = Headers(scope=scope).get("x-parcelmend-proxy", "")
+        if secret and not hmac.compare_digest(given.encode(), secret.encode()):
+            return await JSONResponse({"detail": "Please use the website."}, 403)(scope, receive, send)
+
+        body = b""
+        while True:
+            message = await receive()
+            if message["type"] != "http.request":
+                return
+            body += message.get("body", b"")
+            if len(body) > MAX_BODY_BYTES:
+                return await JSONResponse({"detail": "That message is too long."}, 413)(scope, receive, send)
+            if not message.get("more_body"):
+                break
+        sent = False
+
+        async def replay_body() -> Message:
+            nonlocal sent
+            if sent:
+                return await receive()  # only a disconnect can follow
+            sent = True
+            return {"type": "http.request", "body": body, "more_body": False}
+
+        await self.inner(scope, replay_body, send)
+
+
+app.add_middleware(Guard)
+
+
 def client_ip_hash(request: Request) -> str:
-    """Rate-limit key. Reads X-Forwarded-For from the right, where our own proxies write it."""
+    """Rate-limit key. The address header is believed only when the web tier proved itself (see Guard)."""
     s = get_settings()
-    chain = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
-    ip = request.client.host if request.client else "unknown"
-    if chain and s.trusted_proxy_hops:
-        ip = chain[-min(s.trusted_proxy_hops, len(chain))]
+    direct = request.client.host if request.client else "unknown"
+    ip = request.headers.get("x-parcelmend-ip", direct) if s.proxy_secret else direct
     return hmac.new(s.ip_hash_salt.encode(), ip.encode(), hashlib.sha256).hexdigest()[:32]
 
 
-async def _recent(model: type[Run] | type[Session], ip: str) -> int:
+async def _allow(d: AsyncSession, ip: str, kind: str, per_hour: int) -> None:
+    """Count one use, or refuse. The lock makes counting and adding a single step for each address."""
+    await d.execute(select(func.pg_advisory_xact_lock(int(ip[:15], 16))))
     since = datetime.now(UTC) - timedelta(hours=1)
-    async with db.tx() as s:
-        n = await s.scalar(select(func.count()).select_from(model).where(model.ip_hash == ip, model.created_at > since))
-    return n or 0
+    used = await d.scalar(
+        select(func.count()).select_from(UsageLog).where(
+            UsageLog.ip_hash == ip, UsageLog.kind == kind, UsageLog.at > since
+        )
+    )  # fmt: skip
+    if (used or 0) >= per_hour:
+        raise HTTPException(429, "You've reached the hourly limit for this demo. Please try again later.")
+    d.add(UsageLog(ip_hash=ip, kind=kind))
 
 
 async def visitor(
@@ -103,13 +162,10 @@ async def visitor(
     async with db.tx() as d:
         if sid is not None and await d.scalar(select(Session.id).where(Session.id == sid)):
             return sid
-    ip = client_ip_hash(request)
-    if await _recent(Session, ip) >= s.sessions_per_hour_ip:
-        raise HTTPException(429, "Too many new visitors from this network. Please try again later.")
-    sid = uuid.uuid4()
-    async with db.tx() as d:
+        await _allow(d, client_ip_hash(request), "visitor", s.sessions_per_hour_ip)
+        sid = uuid.uuid4()
         today = datetime.now(UTC).date()
-        d.add(Session(id=sid, as_of=today, ip_hash=ip))
+        d.add(Session(id=sid, as_of=today))
         await d.flush()
         await seed_store(d, sid, today)
     response.set_cookie(COOKIE, str(sid), httponly=True, samesite="lax", secure=s.cookie_secure,
@@ -164,8 +220,9 @@ async def shop(sid: Visitor) -> dict[str, Any]:
 
 
 @app.post("/api/shop/reset")
-async def reset(sid: Visitor) -> dict[str, str]:
+async def reset(sid: Visitor, request: Request) -> dict[str, str]:
     async with db.tx() as s:
+        await _allow(s, client_ip_hash(request), "reset", get_settings().runs_per_hour_ip)
         session = await s.get_one(Session, sid, with_for_update=True)
         await _forget_runs(s, sid)
         await wipe_store(s, sid)
@@ -198,9 +255,6 @@ async def create_run(body: NewRun, request: Request, sid: Visitor) -> dict[str, 
     if len(message) > s.max_message_chars:
         raise HTTPException(422, f"Please keep the message under {s.max_message_chars} characters.")
 
-    ip = client_ip_hash(request)
-    if await _recent(Run, ip) >= s.runs_per_hour_ip:
-        raise HTTPException(429, "You've reached the hourly limit for this demo. Please try again later.")
     out_of_budget = provider.uses_ai and await spent_today() >= s.daily_cap_usd
     if out_of_budget or runner.busy >= s.max_concurrent_runs:
         why = "Today's spending cap for this demo is used up." if out_of_budget else "The demo is busy right now."
@@ -208,14 +262,16 @@ async def create_run(body: NewRun, request: Request, sid: Visitor) -> dict[str, 
             return {"mode": "replay", "scenario": scenario["id"], "why": why}
         raise HTTPException(503, f"{why} The five scenarios still work as recorded replays.")
 
-    async with db.tx() as d:
-        if await d.get(Customer, {"session_id": sid, "id": customer_id or ""}) is None:
-            raise HTTPException(404, "Unknown customer")
-        run = Run(id=uuid.uuid4(), session_id=sid, ip_hash=ip, customer_id=customer_id, message=message,
-                  scenario=body.scenario, engine=provider.label)  # fmt: skip
-        d.add(run)
-        await d.flush()
-        d.add(Ticket(run_id=run.id, session_id=sid))
+    with runner.reserve():
+        async with db.tx() as d:
+            if await d.get(Customer, {"session_id": sid, "id": customer_id or ""}) is None:
+                raise HTTPException(404, "Unknown customer")
+            await _allow(d, client_ip_hash(request), "run", s.runs_per_hour_ip)
+            run = Run(id=uuid.uuid4(), session_id=sid, customer_id=customer_id, message=message,
+                      scenario=body.scenario, engine=provider.label)  # fmt: skip
+            d.add(run)
+            await d.flush()
+            d.add(Ticket(run_id=run.id, session_id=sid))
     runner.start(run.id)
     return {"mode": "live", "run_id": str(run.id)}
 
@@ -267,23 +323,35 @@ async def stream_events(
     and the run itself never depends on anyone watching."""
     await _owned_run(sid, run_id)
 
+    def full() -> bool:
+        return open_streams.get(sid, 0) >= MAX_STREAMS_PER_VISITOR or open_streams.total() >= MAX_STREAMS
+
+    if full():
+        raise HTTPException(429, "Too many open connections. Close other tabs of this demo and try again.")
+
     async def feed() -> AsyncIterator[ServerSentEvent]:
-        seen = last_event_id
-        while not await request.is_disconnected():
-            async with db.tx() as s:
-                events = list(
-                    await s.scalars(
-                        select(RunEvent).where(RunEvent.run_id == run_id, RunEvent.seq > seen).order_by(RunEvent.seq)
-                    )
-                )
-                alive = await s.scalar(select(Run.id).filter_by(id=run_id))
-            for e in events:
-                seen = e.seq
-                yield ServerSentEvent(json.dumps(event_public(e)), id=str(e.seq), event="step")
-            if alive is None or (events and events[-1].kind in FINAL):
-                yield ServerSentEvent("{}", event="end")
-                return
-            await asyncio.sleep(0.2)
+        seen, deadline = last_event_id, time.monotonic() + STREAM_LIFETIME_S
+        if full():  # several arrived at the same moment
+            return
+        open_streams[sid] += 1
+        try:
+            while time.monotonic() < deadline and not await request.is_disconnected():
+                async with db.tx() as s:
+                    # finished_at is written after the last event, so nothing can be missed
+                    run = await s.get(Run, run_id)
+                    log_end = select(RunEvent).where(RunEvent.run_id == run_id, RunEvent.seq > seen)
+                    events = list(await s.scalars(log_end.order_by(RunEvent.seq)))
+                for e in events:
+                    seen = e.seq
+                    yield ServerSentEvent(json.dumps(event_public(e)), id=str(e.seq), event="step")
+                if run is None or (run.finished_at and not events):
+                    yield ServerSentEvent("{}", event="end")
+                    return
+                await asyncio.sleep(1.0 if run.status == "waiting" else 0.2)
+        finally:
+            open_streams[sid] -= 1
+            if open_streams[sid] <= 0:
+                del open_streams[sid]
 
     return EventSourceResponse(feed(), ping=15, headers={"X-Accel-Buffering": "no"})
 

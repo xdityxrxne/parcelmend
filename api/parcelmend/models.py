@@ -46,7 +46,6 @@ class Session(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
     as_of: Mapped[date]  # the shop's "today"; seed dates are relative to it
-    ip_hash: Mapped[str] = mapped_column(index=True)
 
 
 class Customer(Base):
@@ -105,7 +104,6 @@ class Run(Base):
     __tablename__ = "runs"
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sessions.id", ondelete="CASCADE"), index=True)
-    ip_hash: Mapped[str] = mapped_column(index=True, default="")
     customer_id: Mapped[str]
     scenario: Mapped[str | None]
     message: Mapped[str]
@@ -159,6 +157,7 @@ class Approval(Base):
     kind: Mapped[str]  # refund|replacement|reply
     action_key: Mapped[str]
     order_no: Mapped[str | None]
+    sku: Mapped[str | None]
     amount_cents: Mapped[int | None]
     why: Mapped[list[Any]] = mapped_column(default=list)
     evidence: Mapped[list[Any]] = mapped_column(default=list)
@@ -188,6 +187,7 @@ class Resolution(Base):
     kind: Mapped[str]
     amount_cents: Mapped[int]
     reason: Mapped[str]
+    action_key: Mapped[str] = mapped_column(default="")  # which request paid this line
     run_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("runs.id", ondelete="SET NULL"))
     approval_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("approvals.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
@@ -205,6 +205,17 @@ class PolicyChunk(Base):
         TSVECTOR,
         Computed("to_tsvector('english', doc_title || ' ' || heading || ' ' || body)", persisted=True),
     )
+
+
+class UsageLog(Base):
+    """What each network address has started lately. Kept apart from visitor data, so a reset can't clear it."""
+
+    __tablename__ = "usage_log"
+    __table_args__ = (Index("ix_usage_recent", "ip_hash", "kind", "at"),)
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    ip_hash: Mapped[str]
+    kind: Mapped[str]  # visitor|run|reset
+    at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class DailySpend(Base):
