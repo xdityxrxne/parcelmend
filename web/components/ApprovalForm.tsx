@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { api, dollars } from "@/lib/api";
+import { api, ApiError, dollars } from "@/lib/api";
 import type { Approval } from "@/lib/types";
 
 /** The yellow hold sticker. Used on the live label and in the inbox. */
@@ -31,6 +31,7 @@ export function ApprovalForm({ request, onDecided }: { request: Approval; onDeci
       window.dispatchEvent(new Event("approvals-changed"));
       onDecided();
     } catch (e) {
+      if (e instanceof ApiError && e.status === 409) return onDecided(); // decided in another tab: show what happened
       setError((e as Error).message);
       setBusy(false);
     }

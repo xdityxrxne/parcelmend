@@ -563,3 +563,25 @@ BEFORE = {
 def test_reply_check_on_history_and_ordinary_wording(text_, obs, ok):
     """Found in review: honest replies were blocked, and the word "already" let false ones through."""
     assert (verify_reply(text_, [], obs) == []) is ok
+
+
+@pytest.mark.parametrize(
+    "message,intent",
+    [
+        ("Please refund me, the mugs arrived broken", "item_problem"),
+        ("I want a refund. My mugs arrived cracked.", "item_problem"),
+        ("I want a refund, my parcel never arrived", "delivery"),
+        ("Please cancel my order. When will I get the refund?", "cancel"),
+        ("My throw has a hole in it. Can I get a refund?", "item_problem"),
+        ("Where is my refund for the mugs?", "question"),
+        ("When will the refund arrive?", "question"),
+        ("How long does it take for a refund to show up on my card?", "question"),
+    ],
+)
+async def test_baseline_tells_refund_requests_from_refund_questions(message, intent):
+    """Found in review: "refund me, the mugs arrived broken" was answered with an unrelated handbook page."""
+    from parcelmend.llm.base import CaseView
+    from parcelmend.llm.baseline import BaselineProvider
+
+    triage, _ = await BaselineProvider().triage(CaseView(message=message, customer_name="A B", today="2026-06-15"))
+    assert triage.intent == intent

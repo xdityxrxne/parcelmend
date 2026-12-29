@@ -10,6 +10,7 @@
 - [x] Final improvement pass: best 5 of 10 built (DECISIONS.md)
 - [x] Second independent review: 20 findings, all fixed
 - [x] Third independent review: one serious finding, about hosting, and eight lesser ones. All fixed
+- [x] Fourth review, of the last fixes only: one serious finding and five minor ones, all fixed
 
 ## Next
 Everything left needs the owner: see NEEDS_ME.md.

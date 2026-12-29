@@ -78,13 +78,16 @@ async def _clean_up() -> None:
 async def _pick_up_strays() -> None:
     """Every minute, continue runs whose worker disappeared, for example during a rolling deploy.
     Without recent visitors there is nothing to find, so it leaves the database alone."""
+    unfinished_business = False
     while True:
         await asyncio.sleep(60)
-        if time.monotonic() - last_visit > QUIET_AFTER_S:
+        if time.monotonic() - last_visit > QUIET_AFTER_S and not unfinished_business:
             continue
         try:
             await runner.recover(older_than_s=30)
+            unfinished_business = False
         except Exception:
+            unfinished_business = True  # the database is down, so keep trying even without visitors
             log.exception("could not look for interrupted runs")
 
 
@@ -374,10 +377,13 @@ async def stream_events(
                     run = await s.get(Run, run_id)
                     log_end = select(RunEvent).where(RunEvent.run_id == run_id, RunEvent.seq > seen)
                     events = list(await s.scalars(log_end.order_by(RunEvent.seq)))
+                    paused_at = None
+                    if run and run.status == "waiting":  # counted from the pause, so reconnecting doesn't extend it
+                        paused_at = await s.scalar(select(func.max(RunEvent.at)).filter_by(run_id=run_id))
                 for e in events:
                     seen = e.seq
                     yield ServerSentEvent(json.dumps(event_public(e)), id=str(e.seq), event="step")
-                abandoned = run and run.status == "waiting" and time.monotonic() - started > MAX_WAIT_STREAM_S
+                abandoned = paused_at and (datetime.now(UTC) - paused_at).total_seconds() > MAX_WAIT_STREAM_S
                 if run is None or abandoned or (run.finished_at and not events):
                     yield ServerSentEvent("{}", event="end")
                     return

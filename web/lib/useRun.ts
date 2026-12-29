@@ -51,6 +51,7 @@ export function useRun() {
   /** Follow a run. The browser resumes dropped streams itself, but gives up when a reconnect is refused. */
   const listen = useCallback((runId: string) => {
     source.current?.close();
+    setLost(false);
     let last: Step | null = null;
     const open = (attempt: number) => {
       const events = new EventSource(`/api/runs/${runId}/events`);

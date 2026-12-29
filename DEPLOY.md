@@ -45,7 +45,7 @@ Run one instance. More than one works for the agent itself, but `MAX_CONCURRENT_
 | `PROXY_SECRET` | the same value as on Render |
 | `CLIENT_IP_HEADER` | `x-vercel-forwarded-for` |
 
-Vercel limits how long one request may run. When it cuts the event stream, the browser reconnects and carries on from the last step.
+If anything on the way cuts the event stream, the page reconnects and carries on from the last step.
 
 ## 5. Check the rate limits
 Open the site from your phone on mobile data and from your computer. Then run this in Neon's SQL editor:

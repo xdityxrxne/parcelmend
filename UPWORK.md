@@ -15,7 +15,7 @@ AI support agent that resolves tickets and asks before it pays
 - Resolved [x]% of 24 tickets written by an evaluator that never saw the code. The simple rule-based version it replaces resolves 45.8%.
 - Average model cost of $[x] and [x] seconds per ticket.
 - With the model swapped for a hostile one that tries to refund everything, the most it took from one ticket before a person was asked was $95 in cash and $89 in goods. It never touched another customer's order.
-- 192 automated tests on the server, plus 30 browser tests on desktop and phone.
+- 200 automated tests on the server, plus 34 browser tests on desktop and phone.
 
 The shop, its customers and its payments are simulated. You can try the live demo without an account: [link]
 

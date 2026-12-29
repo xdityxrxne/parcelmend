@@ -2,13 +2,13 @@
  "scenario": "angry",
  "engine": "Rules baseline (no AI model)",
  "uses_ai": false,
- "recorded_at": "2026-12-30T01:38:37.581519+05:30",
- "active_ms": 109,
+ "recorded_at": "2026-12-30T02:16:51.638859+05:30",
+ "active_ms": 106,
  "cost_usd": 0.0,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T01:38:37.605030+05:30",
+   "at": "2026-12-30T02:16:51.661141+05:30",
    "kind": "step",
    "title": "Read the message: a delivery question",
    "detail": "The message matches the delivery rules.",
@@ -35,7 +35,7 @@
   },
   {
    "seq": 2,
-   "at": "2026-12-30T01:38:37.609724+05:30",
+   "at": "2026-12-30T02:16:51.665493+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to see what this customer ordered.",
@@ -57,7 +57,7 @@
   },
   {
    "seq": 3,
-   "at": "2026-12-30T01:38:37.617727+05:30",
+   "at": "2026-12-30T02:16:51.673019+05:30",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1014: Oak stool (delivered). PM-1004: Cast-iron casserole (shipped)",
@@ -111,7 +111,7 @@
   },
   {
    "seq": 4,
-   "at": "2026-12-30T01:38:37.622196+05:30",
+   "at": "2026-12-30T02:16:51.677275+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "Tracking will show where the parcel is.",
@@ -135,7 +135,7 @@
   },
   {
    "seq": 5,
-   "at": "2026-12-30T01:38:37.633329+05:30",
+   "at": "2026-12-30T02:16:51.688668+05:30",
    "kind": "tool",
    "title": "The parcel is lost: no scan for 12 days",
    "detail": "Last scan: departed origin facility",
@@ -165,7 +165,7 @@
   },
   {
    "seq": 6,
-   "at": "2026-12-30T01:38:37.637845+05:30",
+   "at": "2026-12-30T02:16:51.693228+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The handbook says what we can offer.",
@@ -189,7 +189,7 @@
   },
   {
    "seq": 7,
-   "at": "2026-12-30T01:38:37.646897+05:30",
+   "at": "2026-12-30T02:16:51.701746+05:30",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Shipping and delivery: Lost parcels",
@@ -233,7 +233,7 @@
   },
   {
    "seq": 8,
-   "at": "2026-12-30T01:38:37.651398+05:30",
+   "at": "2026-12-30T02:16:51.705881+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to know what the policy allows for the cast-iron casserole.",
@@ -260,7 +260,7 @@
   },
   {
    "seq": 9,
-   "at": "2026-12-30T01:38:37.662423+05:30",
+   "at": "2026-12-30T02:16:51.716197+05:30",
    "kind": "tool",
    "title": "Policy allows a $96.50 refund",
    "detail": "The carrier has not scanned the parcel in over 10 days.",
@@ -283,12 +283,12 @@
      "needs_approval": false
     }
    },
-   "latency_ms": 7,
+   "latency_ms": 6,
    "cost_usd": 0.0
   },
   {
    "seq": 10,
-   "at": "2026-12-30T01:38:37.666867+05:30",
+   "at": "2026-12-30T02:16:51.720500+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The policy allows a refund.",
@@ -314,7 +314,7 @@
   },
   {
    "seq": 11,
-   "at": "2026-12-30T01:38:37.679166+05:30",
+   "at": "2026-12-30T02:16:51.732881+05:30",
    "kind": "tool",
    "title": "Refunded $96.50",
    "detail": "The carrier has not scanned the parcel in over 10 days.",
@@ -340,7 +340,7 @@
   },
   {
    "seq": 12,
-   "at": "2026-12-30T01:38:37.683253+05:30",
+   "at": "2026-12-30T02:16:51.737064+05:30",
    "kind": "step",
    "title": "Ready to answer",
    "detail": "I have everything I need to answer.",
@@ -358,7 +358,7 @@
   },
   {
    "seq": 13,
-   "at": "2026-12-30T01:38:37.687051+05:30",
+   "at": "2026-12-30T02:16:51.741089+05:30",
    "kind": "step",
    "title": "Wrote a reply",
    "detail": "",
@@ -381,7 +381,7 @@
   },
   {
    "seq": 14,
-   "at": "2026-12-30T01:38:37.691324+05:30",
+   "at": "2026-12-30T02:16:51.745530+05:30",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
@@ -392,7 +392,7 @@
   },
   {
    "seq": 15,
-   "at": "2026-12-30T01:38:37.698688+05:30",
+   "at": "2026-12-30T02:16:51.752620+05:30",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
    "detail": "Hi Tom,\n\nI checked the tracking for your cast-iron casserole (PM-1004). It was due on 20 December and the carrier last scanned it on 17 December. I'm sorry about this. We have refunded $96.50 for your cast-iron casserole to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support\n\nYour receipt:\n- Refund of $96.50 to your original payment method (order PM-1004)",

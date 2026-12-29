@@ -148,3 +148,22 @@ test("one visit creates one session", async ({ browser }) => {
   expect(sessions).toHaveLength(1);
   await context.close();
 });
+
+test("the example message on the page really gets a refund", async ({ page }) => {
+  const box = page.getByLabel("Message");
+  await box.fill((await box.getAttribute("placeholder"))!);
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(ticket(page).getByRole("status")).toHaveText("Refunded", { timeout: 20_000 });
+  await expect(ticket(page)).toContainText("Maya got $58.00 back");
+});
+
+test("a decision made in another tab shows up here", async ({ page, context }) => {
+  await scenario(page, "Refund above the limit").click();
+  const approve = ticket(page).getByRole("button", { name: "Approve $420.00" });
+  await expect(approve).toBeVisible({ timeout: 20_000 });
+  const other = await context.newPage();
+  await other.goto("/approvals");
+  await other.getByRole("button", { name: "Decline" }).click();
+  await expect(other.getByText("Nothing is waiting for you")).toBeVisible();
+  await expect(ticket(page).getByRole("status")).toHaveText("Declined", { timeout: 20_000 });
+});

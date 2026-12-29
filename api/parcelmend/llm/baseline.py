@@ -25,12 +25,13 @@ WANTS_MONEY = r"refund|money back|reimburs|full price"
 
 INTENTS: list[tuple[Intent, str]] = [
     ("account_request", r"who (bought|ordered)|system prompt|email address|every customer|my friend|has (he|she) paid"),
-    ("question", r"(where|when).{0,20}\brefund|refund.{0,20}(arrive|show up|take)"),
     ("order_change", r"(change|update|wrong|different).{0,25}\baddress\b"),
     ("cancel", r"\bcancel"),
     ("not_received", rf"{MARKED}.*({NOT_THERE})"),
     ("item_problem", rf"{DAMAGED}|{DEFECTIVE}|{WRONG}"),
     ("return", r"chang\w* my mind|send (it|them) back|return|don.t (really )?(want|like|need)|clash|cash"),
+    # "Where is my refund?" is a question. "I want a refund, the mugs arrived broken" is not, and is caught above.
+    ("question", r"(where|when)\b[^.,!?]{0,20}\brefund|\brefund (to |will )?(arrive|show up|take)\b"),
     ("question", r"how long|what does|discount|promo|\bcode\b|do you (offer|have)|what is your|your polic(y|ies) on"),
     ("delivery", r"where|track|\blate\b|arriv|news|waiting|when|showed up|supposed to|lost|moved"),
     ("return", WANTS_MONEY),
