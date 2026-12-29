@@ -167,3 +167,17 @@ test("a decision made in another tab shows up here", async ({ page, context }) =
   await expect(other.getByText("Nothing is waiting for you")).toBeVisible();
   await expect(ticket(page).getByRole("status")).toHaveText("Declined", { timeout: 20_000 });
 });
+
+test("the page shows every step the server recorded", async ({ page }) => {
+  for (const name of ["Damaged item", "Late delivery"]) {
+    const started = page.waitForResponse((r) => r.url().endsWith("/api/runs") && r.request().method() === "POST");
+    await scenario(page, name).click();
+    const { run_id } = await (await started).json();
+    await expect(ticket(page).getByRole("region", { name: "Reply to the customer" })).toBeVisible({ timeout: 20_000 });
+    await ticket(page).getByLabel("Technical details").check();
+    const run = await (await page.request.get(`/api/runs/${run_id}`)).json();
+    const titles = await ticket(page).getByRole("list", { name: "What the agent did" }).locator("li > div > p:first-child").allTextContents();
+    expect(titles).toEqual(run.events.map((e: { title: string }) => e.title));
+    await ticket(page).getByLabel("Technical details").uncheck();
+  }
+});

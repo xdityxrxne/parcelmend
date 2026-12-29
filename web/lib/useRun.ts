@@ -41,7 +41,8 @@ export function useRun() {
     const timer = setTimeout(
       () => {
         setSteps((s) => (s.some((x) => x.seq === next.seq) ? s : [...s, next]));
-        setQueue((q) => q.slice(1));
+        // Remove this step, not "the first one": two timers can fire around the same update
+        setQueue((q) => q.filter((x) => x.seq !== next.seq));
       },
       calm || steps.length === 0 || next.data.call ? 0 : PACE_MS,
     );
