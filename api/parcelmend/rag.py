@@ -1,0 +1,125 @@
+"""Policy search: vector similarity and keyword search, merged by reciprocal rank.
+
+The default embedding is a local feature-hashing vector (words plus character
+trigrams). It is lexical, not semantic, but needs no key or model download and is
+enough for a 22-section handbook. Set EMBEDDING_MODEL to use a hosted model.
+"""
+
+import asyncio
+import hashlib
+import math
+import re
+from collections import Counter
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import delete, func, insert, select
+
+from .config import get_settings
+from .db import tx
+from .models import PolicyChunk
+
+POLICY_DIR = Path(__file__).parent / "policies"
+LOCAL_DIMS = 512
+STOP = set("a an and are as at be but by can do for from had has have how i if in is it its me my of on or our "
+           "so that the their they this to us was we were what when where will with you your".split())  # fmt: skip
+
+
+@dataclass(frozen=True)
+class Passage:
+    id: str
+    title: str
+    heading: str
+    body: str
+
+    def public(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def load_policies() -> list[Passage]:
+    passages = []
+    for path in sorted(POLICY_DIR.glob("*.md")):
+        title, *sections = re.split(r"^#{1,2} ", path.read_text(), flags=re.M)[1:]
+        for number, section in enumerate(sections, 1):
+            heading, _, body = section.partition("\n")
+            passages.append(Passage(f"{path.stem}#{number}", title.strip(), heading.strip(), body.strip()))
+    return passages
+
+
+def _words(text: str) -> list[str]:
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return [re.sub(r"(ing|ed|es|s)$", "", w) if len(w) > 4 else w for w in words if w not in STOP]
+
+
+def embed_local(text: str) -> list[float]:
+    features: Counter[str] = Counter()
+    for word in _words(text):
+        features[f"w:{word}"] += 3
+        padded = f"^{word}$"
+        features.update(f"t:{padded[i : i + 3]}" for i in range(len(padded) - 2))
+    vector = [0.0] * LOCAL_DIMS
+    for feature, count in features.items():
+        digest = int.from_bytes(hashlib.blake2b(feature.encode(), digest_size=8).digest())
+        vector[digest % LOCAL_DIMS] += math.copysign(1 + math.log(count), 1 if digest >> 63 else -1)
+    norm = math.sqrt(sum(v * v for v in vector)) or 1.0
+    return [v / norm for v in vector]
+
+
+async def embed(texts: list[str]) -> list[list[float]]:
+    model = get_settings().embedding_model
+    if model == "local":
+        return [embed_local(t) for t in texts]
+    from langchain.embeddings import init_embeddings
+
+    client = await asyncio.to_thread(init_embeddings, model)
+    return await client.aembed_documents(texts)
+
+
+async def index_policies() -> int:
+    """Rebuild the policy index. Runs at start-up, so documents and vectors never drift apart."""
+    passages = load_policies()
+    vectors = await embed([f"{p.title}. {p.heading}. {p.body}" for p in passages])
+    async with tx() as db:
+        await db.execute(delete(PolicyChunk))
+        await db.execute(
+            insert(PolicyChunk),
+            [
+                {"id": p.id, "doc_title": p.title, "heading": p.heading, "body": p.body, "embedding": v}
+                for p, v in zip(passages, vectors, strict=True)
+            ],
+        )
+    return len(passages)
+
+
+async def search(query: str, limit: int = 4) -> list[Passage]:
+    [vector] = await embed([query])
+    words = sorted(set(re.findall(r"[a-z0-9]+", query.lower())) - STOP)
+    async with tx() as db:
+        by_vector = list(
+            await db.scalars(select(PolicyChunk.id).order_by(PolicyChunk.embedding.cosine_distance(vector)).limit(10))
+        )
+        by_words: list[str] = []
+        if words:
+            tsquery = func.to_tsquery("english", " | ".join(words))
+            by_words = list(
+                await db.scalars(
+                    select(PolicyChunk.id)
+                    .where(PolicyChunk.tsv.op("@@")(tsquery))
+                    .order_by(func.ts_rank_cd(PolicyChunk.tsv, tsquery).desc(), PolicyChunk.id)
+                    .limit(10)
+                )
+            )
+        scores: Counter[str] = Counter()
+        for ranking in (by_vector, by_words):
+            for rank, chunk_id in enumerate(ranking):
+                scores[chunk_id] += 1 / (60 + rank)  # type: ignore[assignment]
+        best = [chunk_id for chunk_id, _ in scores.most_common(limit)]
+        rows = {c.id: c for c in await db.scalars(select(PolicyChunk).where(PolicyChunk.id.in_(best)))}
+    return [Passage(c.id, c.doc_title, c.heading, c.body) for c in (rows[i] for i in best)]
+
+
+async def get_passage(chunk_id: str) -> Passage | None:
+    async with tx() as db:
+        c = await db.get(PolicyChunk, chunk_id)
+        return Passage(c.id, c.doc_title, c.heading, c.body) if c else None
