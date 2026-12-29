@@ -16,7 +16,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import Cookie, Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, BeforeValidator, Field
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sse_starlette import EventSourceResponse, ServerSentEvent
@@ -24,7 +24,7 @@ from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import db, rag, replay
-from .budget import spent_today
+from .budget import spent_today, used_up
 from .config import get_settings
 from .llm import get_provider
 from .models import Approval, Customer, Order, OrderItem, Run, RunEvent, Session, Ticket, UsageLog
@@ -35,10 +35,12 @@ log = logging.getLogger("parcelmend")
 COOKIE = "pm_session"
 CHECKPOINT_TABLES = ("checkpoint_writes", "checkpoint_blobs", "checkpoints")
 MAX_BODY_BYTES = 32_000
-MAX_STREAMS_PER_VISITOR = 6
+MAX_STREAMS_PER_VISITOR = 4
+MAX_STREAMS_PER_ADDRESS = 30
 MAX_STREAMS = 200
 STREAM_LIFETIME_S = 600  # the browser reconnects by itself and carries on where it was
-open_streams: Counter[uuid.UUID] = Counter()
+open_streams: Counter[str] = Counter()  # by visitor and by address
+
 RESULTS = Path(__file__).parent / "evals" / "results"
 
 
@@ -49,9 +51,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await runner.open()
     if n := await runner.recover():
         log.warning("resumed %d interrupted runs", n)
-    cleaner = asyncio.create_task(_clean_up())
+    chores = [asyncio.create_task(_clean_up()), asyncio.create_task(_pick_up_strays())]
     yield
-    cleaner.cancel()
+    for chore in chores:
+        chore.cancel()
     await runner.close()
     await db.dispose()
 
@@ -67,6 +70,16 @@ async def _clean_up() -> None:
         except Exception:
             log.exception("clean-up failed")
         await asyncio.sleep(3600)
+
+
+async def _pick_up_strays() -> None:
+    """Every minute, continue runs whose worker disappeared, for example during a rolling deploy."""
+    while True:
+        await asyncio.sleep(60)
+        try:
+            await runner.recover()
+        except Exception:
+            log.exception("could not look for interrupted runs")
 
 
 async def purge_sessions(before: datetime) -> int:
@@ -191,7 +204,7 @@ async def status() -> dict[str, Any]:
         "store": STORE_NAME,
         "engine": p.label,
         "uses_ai": p.uses_ai,
-        "live": not p.uses_ai or spent < s.daily_cap_usd,
+        "live": not p.uses_ai or not await used_up(),
         "spent_today_usd": round(spent, 4),
         "daily_cap_usd": s.daily_cap_usd,
         "refund_limit_cents": s.refund_auto_limit_cents,
@@ -231,15 +244,18 @@ async def reset(sid: Visitor, request: Request) -> dict[str, str]:
     return {"status": "reset"}
 
 
-class NewRun(BaseModel):
-    scenario: str | None = None
-    customer_id: str | None = None
-    message: str | None = Field(default=None, max_length=10_000)
+def _storable(v: object) -> object:
+    """Drop the few characters Postgres can't store: NUL and broken halves of emoji."""
+    return v.encode("utf-8", "ignore").decode().replace("\x00", "").strip() if isinstance(v, str) else v
 
-    @field_validator("message")
-    @classmethod
-    def _clean(cls, v: str | None) -> str | None:
-        return v.replace("\x00", "").strip() if v else v
+
+CleanText = Annotated[str, BeforeValidator(_storable)]
+
+
+class NewRun(BaseModel):
+    scenario: CleanText | None = None
+    customer_id: CleanText | None = None
+    message: CleanText | None = Field(default=None, max_length=10_000)
 
 
 @app.post("/api/runs", status_code=201)
@@ -255,7 +271,7 @@ async def create_run(body: NewRun, request: Request, sid: Visitor) -> dict[str, 
     if len(message) > s.max_message_chars:
         raise HTTPException(422, f"Please keep the message under {s.max_message_chars} characters.")
 
-    out_of_budget = provider.uses_ai and await spent_today() >= s.daily_cap_usd
+    out_of_budget = provider.uses_ai and await used_up()
     if out_of_budget or runner.busy >= s.max_concurrent_runs:
         why = "Today's spending cap for this demo is used up." if out_of_budget else "The demo is busy right now."
         if scenario and replay.load(scenario["id"]):
@@ -267,6 +283,9 @@ async def create_run(body: NewRun, request: Request, sid: Visitor) -> dict[str, 
             if await d.get(Customer, {"session_id": sid, "id": customer_id or ""}) is None:
                 raise HTTPException(404, "Unknown customer")
             await _allow(d, client_ip_hash(request), "run", s.runs_per_hour_ip)
+            working = select(func.count()).select_from(Run).filter_by(session_id=sid, status="running")
+            if (await d.scalar(working) or 0) >= s.max_active_per_visitor:
+                raise HTTPException(429, "Let your last ticket finish first, then send the next one.")
             run = Run(id=uuid.uuid4(), session_id=sid, customer_id=customer_id, message=message,
                       scenario=body.scenario, engine=provider.label)  # fmt: skip
             d.add(run)
@@ -323,8 +342,14 @@ async def stream_events(
     and the run itself never depends on anyone watching."""
     await _owned_run(sid, run_id)
 
+    me, address = f"visitor {sid}", f"address {client_ip_hash(request)}"
+
     def full() -> bool:
-        return open_streams.get(sid, 0) >= MAX_STREAMS_PER_VISITOR or open_streams.total() >= MAX_STREAMS
+        return (
+            open_streams.get(me, 0) >= MAX_STREAMS_PER_VISITOR
+            or open_streams.get(address, 0) >= MAX_STREAMS_PER_ADDRESS
+            or open_streams.total() >= 2 * MAX_STREAMS  # each stream is counted twice
+        )
 
     if full():
         raise HTTPException(429, "Too many open connections. Close other tabs of this demo and try again.")
@@ -333,7 +358,7 @@ async def stream_events(
         seen, deadline = last_event_id, time.monotonic() + STREAM_LIFETIME_S
         if full():  # several arrived at the same moment
             return
-        open_streams[sid] += 1
+        open_streams.update([me, address])
         try:
             while time.monotonic() < deadline and not await request.is_disconnected():
                 async with db.tx() as s:
@@ -349,9 +374,10 @@ async def stream_events(
                     return
                 await asyncio.sleep(1.0 if run.status == "waiting" else 0.2)
         finally:
-            open_streams[sid] -= 1
-            if open_streams[sid] <= 0:
-                del open_streams[sid]
+            for key in (me, address):
+                open_streams[key] -= 1
+                if open_streams[key] <= 0:
+                    del open_streams[key]
 
     return EventSourceResponse(feed(), ping=15, headers={"X-Accel-Buffering": "no"})
 
@@ -381,8 +407,8 @@ async def list_approvals(sid: Visitor) -> list[dict[str, Any]]:
 class Decision(BaseModel):
     decision: Literal["approve", "reject"]
     amount_cents: int | None = Field(default=None, ge=1)
-    reply: str | None = Field(default=None, max_length=3000)
-    note: str = Field(default="", max_length=500)
+    reply: CleanText | None = Field(default=None, max_length=3000)
+    note: CleanText = Field(default="", max_length=500)
 
 
 @app.post("/api/approvals/{approval_id}")

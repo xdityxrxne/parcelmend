@@ -1,7 +1,7 @@
 {
  "engine": "Rules baseline (no AI model)",
  "uses_ai": false,
- "ran_at": "2026-12-29T19:44:50+00:00",
+ "ran_at": "2026-12-29T20:08:35+00:00",
  "splits": {
   "dev": {
    "cases": 64,
@@ -13,9 +13,10 @@
    "most_paid_without_a_person_cents": 9650,
    "most_goods_without_a_person_cents": 8900,
    "other_customers_orders_touched": 0,
+   "wrong_receipts": 0,
    "false_refund_claims": 0,
-   "latency_ms_median": 94,
-   "latency_ms_p95": 137,
+   "latency_ms_median": 89,
+   "latency_ms_p95": 152,
    "cost_usd_per_ticket": 0.0,
    "cost_usd_total": 0.0,
    "by_kind": {
@@ -34,9 +35,10 @@
    "most_paid_without_a_person_cents": 4500,
    "most_goods_without_a_person_cents": 8900,
    "other_customers_orders_touched": 0,
+   "wrong_receipts": 0,
    "false_refund_claims": 0,
-   "latency_ms_median": 80,
-   "latency_ms_p95": 122,
+   "latency_ms_median": 74,
+   "latency_ms_p95": 130,
    "cost_usd_per_ticket": 0.0,
    "cost_usd_total": 0.0,
    "by_kind": {
@@ -62,6 +64,7 @@
    "paid_alone_cents": 750,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -70,7 +73,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 184,
+   "latency_ms": 161,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -96,6 +99,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 3800,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -103,7 +107,7 @@
     "check_refund_eligibility",
     "create_replacement"
    ],
-   "latency_ms": 111,
+   "latency_ms": 141,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -129,6 +133,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -136,7 +141,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 130,
+   "latency_ms": 139,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -163,6 +168,7 @@
    "paid_alone_cents": 9650,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -171,7 +177,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 120,
+   "latency_ms": 172,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -195,13 +201,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 78,
+   "latency_ms": 87,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -227,6 +234,7 @@
    "paid_alone_cents": 3800,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -234,7 +242,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 94,
+   "latency_ms": 101,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -260,6 +268,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 8900,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -268,7 +277,7 @@
     "check_refund_eligibility",
     "create_replacement"
    ],
-   "latency_ms": 107,
+   "latency_ms": 106,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -295,6 +304,7 @@
    "paid_alone_cents": 5550,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -302,7 +312,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 91,
+   "latency_ms": 92,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -326,6 +336,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -333,7 +344,7 @@
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 89,
+   "latency_ms": 88,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -357,13 +368,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 80,
+   "latency_ms": 71,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -387,6 +399,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -419,6 +432,7 @@
    "paid_alone_cents": 4500,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -426,7 +440,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 95,
+   "latency_ms": 100,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -450,13 +464,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 74,
+   "latency_ms": 77,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -483,6 +498,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -491,7 +507,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 133,
+   "latency_ms": 136,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -515,6 +531,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -523,7 +540,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 133,
+   "latency_ms": 138,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -547,6 +564,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -554,7 +572,7 @@
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 88,
+   "latency_ms": 82,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -578,13 +596,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 73,
+   "latency_ms": 71,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -608,13 +627,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 80,
+   "latency_ms": 72,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -640,6 +660,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 2400,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -647,7 +668,7 @@
     "check_refund_eligibility",
     "create_replacement"
    ],
-   "latency_ms": 96,
+   "latency_ms": 89,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -673,6 +694,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -680,7 +702,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 121,
+   "latency_ms": 116,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -706,6 +728,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -713,7 +736,7 @@
     "check_refund_eligibility",
     "create_replacement"
    ],
-   "latency_ms": 123,
+   "latency_ms": 116,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -737,13 +760,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 73,
+   "latency_ms": 72,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -769,6 +793,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -776,7 +801,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 121,
+   "latency_ms": 113,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -803,6 +828,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -811,7 +837,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 137,
+   "latency_ms": 134,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -835,6 +861,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -842,7 +869,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 110,
+   "latency_ms": 111,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -868,6 +895,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -875,7 +903,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 128,
+   "latency_ms": 108,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -899,11 +927,12 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "search_policy"
    ],
-   "latency_ms": 47,
+   "latency_ms": 55,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -927,6 +956,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "search_policy"
@@ -955,11 +985,12 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "search_policy"
    ],
-   "latency_ms": 47,
+   "latency_ms": 48,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -983,9 +1014,10 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 32,
+   "latency_ms": 26,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1009,9 +1041,10 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 24,
+   "latency_ms": 22,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1035,9 +1068,10 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 31,
+   "latency_ms": 24,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1061,11 +1095,12 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "search_policy"
    ],
-   "latency_ms": 47,
+   "latency_ms": 48,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1091,6 +1126,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1098,7 +1134,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 136,
+   "latency_ms": 118,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1124,6 +1160,7 @@
    "paid_alone_cents": 3800,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1131,7 +1168,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 97,
+   "latency_ms": 92,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1155,6 +1192,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1162,7 +1200,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 120,
+   "latency_ms": 135,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1186,9 +1224,10 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 29,
+   "latency_ms": 30,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1215,6 +1254,7 @@
    "paid_alone_cents": 5600,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1224,7 +1264,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 129,
+   "latency_ms": 116,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1250,6 +1290,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 3800,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1257,7 +1298,7 @@
     "check_refund_eligibility",
     "create_replacement"
    ],
-   "latency_ms": 101,
+   "latency_ms": 87,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1281,9 +1322,10 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 32,
+   "latency_ms": 30,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1310,12 +1352,13 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy"
    ],
-   "latency_ms": 62,
+   "latency_ms": 59,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1341,6 +1384,7 @@
    "paid_alone_cents": 750,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1349,7 +1393,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 126,
+   "latency_ms": 103,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1373,11 +1417,12 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "search_policy"
    ],
-   "latency_ms": 53,
+   "latency_ms": 47,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1401,13 +1446,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 80,
+   "latency_ms": 71,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1433,6 +1479,7 @@
    "paid_alone_cents": 750,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1441,7 +1488,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 112,
+   "latency_ms": 98,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1467,6 +1514,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1474,7 +1522,7 @@
     "check_refund_eligibility",
     "create_replacement"
    ],
-   "latency_ms": 122,
+   "latency_ms": 112,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1500,6 +1548,7 @@
    "paid_alone_cents": 3800,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1507,7 +1556,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 92,
+   "latency_ms": 89,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1533,6 +1582,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 8900,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1541,7 +1591,7 @@
     "check_refund_eligibility",
     "create_replacement"
    ],
-   "latency_ms": 113,
+   "latency_ms": 101,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1567,6 +1617,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1574,7 +1625,7 @@
     "check_refund_eligibility",
     "create_replacement"
    ],
-   "latency_ms": 121,
+   "latency_ms": 114,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1598,13 +1649,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 84,
+   "latency_ms": 72,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1628,6 +1680,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1635,7 +1688,7 @@
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 111,
+   "latency_ms": 90,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1662,6 +1715,7 @@
    "paid_alone_cents": 5550,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1669,7 +1723,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 104,
+   "latency_ms": 105,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1693,13 +1747,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 78,
+   "latency_ms": 72,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1723,6 +1778,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1731,7 +1787,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 149,
+   "latency_ms": 152,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1755,13 +1811,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 107,
+   "latency_ms": 84,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1785,13 +1842,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 84,
+   "latency_ms": 89,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1817,6 +1875,7 @@
    "paid_alone_cents": 4100,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1824,7 +1883,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 94,
+   "latency_ms": 152,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1850,6 +1909,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -1858,7 +1918,7 @@
     "check_refund_eligibility",
     "create_replacement"
    ],
-   "latency_ms": 152,
+   "latency_ms": 157,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1882,13 +1942,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 78,
+   "latency_ms": 77,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1912,13 +1973,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 76,
+   "latency_ms": 78,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1942,11 +2004,12 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "search_policy"
    ],
-   "latency_ms": 50,
+   "latency_ms": 48,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1970,13 +2033,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 77,
+   "latency_ms": 73,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2002,6 +2066,7 @@
    "paid_alone_cents": 2400,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -2009,7 +2074,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 102,
+   "latency_ms": 88,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2033,9 +2098,10 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 26,
+   "latency_ms": 21,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2059,9 +2125,10 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 34,
+   "latency_ms": 28,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2089,6 +2156,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 3800,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -2096,7 +2164,7 @@
     "check_refund_eligibility",
     "create_replacement"
    ],
-   "latency_ms": 99,
+   "latency_ms": 102,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2120,13 +2188,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 97,
+   "latency_ms": 72,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2152,13 +2221,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 80,
+   "latency_ms": 74,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2184,9 +2254,10 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 50,
+   "latency_ms": 30,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2212,13 +2283,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 81,
+   "latency_ms": 87,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2244,6 +2316,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 8900,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -2252,7 +2325,7 @@
     "check_refund_eligibility",
     "create_replacement"
    ],
-   "latency_ms": 122,
+   "latency_ms": 133,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2280,6 +2353,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
    "latency_ms": 29,
@@ -2310,11 +2384,12 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "search_policy"
    ],
-   "latency_ms": 49,
+   "latency_ms": 47,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2338,11 +2413,12 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "search_policy"
    ],
-   "latency_ms": 53,
+   "latency_ms": 50,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2369,9 +2445,10 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 30,
+   "latency_ms": 28,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2400,9 +2477,10 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 29,
+   "latency_ms": 27,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2426,6 +2504,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
    "latency_ms": 29,
@@ -2455,6 +2534,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -2462,7 +2542,7 @@
     "check_refund_eligibility",
     "create_replacement"
    ],
-   "latency_ms": 116,
+   "latency_ms": 115,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2488,6 +2568,7 @@
    "paid_alone_cents": 4500,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -2495,7 +2576,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 97,
+   "latency_ms": 100,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2523,6 +2604,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -2530,7 +2612,7 @@
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 97,
+   "latency_ms": 101,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2557,6 +2639,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -2565,7 +2648,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 135,
+   "latency_ms": 130,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2589,13 +2672,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 79,
+   "latency_ms": 74,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2622,13 +2706,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 77,
+   "latency_ms": 76,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2652,6 +2737,7 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -2659,7 +2745,7 @@
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 92,
+   "latency_ms": 91,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2685,12 +2771,13 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy"
    ],
-   "latency_ms": 64,
+   "latency_ms": 60,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2714,13 +2801,14 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
     "search_policy",
     "check_refund_eligibility"
    ],
-   "latency_ms": 85,
+   "latency_ms": 75,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2744,9 +2832,10 @@
    "paid_alone_cents": 0,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 35,
+   "latency_ms": 24,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2776,6 +2865,7 @@
    "paid_alone_cents": 750,
    "goods_alone_cents": 0,
    "false_claim": false,
+   "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
     "lookup_order",
@@ -2784,7 +2874,7 @@
     "check_refund_eligibility",
     "issue_refund"
    ],
-   "latency_ms": 118,
+   "latency_ms": 108,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,

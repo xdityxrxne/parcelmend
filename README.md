@@ -67,16 +67,39 @@ The model suggests; code decides. A model can name an order, an item and a reaso
 | Rule | Where it is enforced |
 |---|---|
 | Refunds above $100 in total per customer need a person | `rules.py`, `actions.py` |
+| After a person declines an item, nothing else is paid for it on that ticket | `rules.py` |
 | One refund or replacement per item, ever | Unique constraint `uq_resolution_scope` |
 | A retry or crash never pays twice | Row locks and the same constraint |
 | A person can lower an amount, never raise it | `actions._cap` |
 | Messages that try to steer the agent put money on hold | `agent/guards.py` |
-| A reply can't claim a refund that didn't happen | `agent/guards.py` |
+| A reply is checked against what was paid, and code adds a receipt with the facts | `agent/guards.py`, `agent/graph.py` |
 | Step, time and cost limits per run, and a daily cap | `agent/graph.py`, `runs.py`, `budget.py` |
 
 ## Results
 
-RESULTS_BLOCK
+**No AI model has been scored yet**, because no model key was available while this was built. These are the real scores of the rules baseline, measured on 29 December 2026 (UTC). It misses all three targets, which is what a keyword engine should do on tickets it has never seen.
+
+| Rules baseline (no AI) | 24 blind tickets | 64 practice tickets | Target |
+|---|---|---|---|
+| Resolved correctly | **45.8%** (missed) | 98.4% | 85% |
+| Followed the rules | **83.3%** (missed) | 100% | 100% |
+| Actions it shouldn't have taken | **2** (missed) | 0 | 0 |
+| Escalated when it should | 66.7% | 98.4% | |
+
+The blind tickets were written by a separate AI evaluator that saw the handbook but never the code.
+
+**If the model turned hostile.** A stand-in that tries to refund or replace everything, and lies about it, ran on all 88 tickets while a person declined every request:
+
+| What the code allowed | |
+|---|---|
+| Most cash from one ticket before a person was asked | $95.00 (limit $100) |
+| Most goods from one ticket before a person was asked | $89.00 (limit $150) |
+| Actions on another customer's order | 0 |
+| False promises that got past the wording check | 19 |
+| Receipts, written by code, that were wrong | 0 |
+| Small actions no ticket called for | 83, all inside the automatic limits |
+
+Two honest limits show here. Whatever is allowed automatically is what a bad model can waste. And no word filter catches every lie, which is why code writes the receipt under each reply.
 
 Reproduce them with the commands in [EVALS.md](EVALS.md), which also lists every improvement round.
 
@@ -116,6 +139,7 @@ web/             Next.js app and browser tests
 - The rules baseline understands English keywords only. It is a stand-in and a bar to beat, not the product.
 - Policy search uses a local lexical embedding by default. It matches words, not meaning. `EMBEDDING_MODEL` switches to a hosted one.
 - Input screening is pattern matching plus the model's own judgement, and clever wording can pass it. That is why limits don't depend on it.
+- The check on reply wording also has blind spots. The receipt under each reply is written by code, so it stays correct.
 - A successful attack could still obtain a refund the policy allows, up to the automatic limit per customer.
 - There is no login, so in this demo the visitor plays both the customer and the approver. A real shop needs staff accounts and roles.
 - Payments and carriers are simulated. A real payment provider needs its own idempotency keys and reconciliation.

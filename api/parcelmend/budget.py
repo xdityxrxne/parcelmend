@@ -17,6 +17,7 @@ class CapReached(Exception):
     def __init__(self, scope: str) -> None:
         super().__init__(f"{scope} spending cap reached")
         self.scope = scope
+        self.usage = Usage()  # what failed attempts had already cost
 
 
 def _today() -> date:
@@ -52,6 +53,12 @@ async def spent_today() -> float:
         return row.spent_usd + row.reserved_usd if row else 0.0
 
 
+async def used_up() -> bool:
+    """True once a full run might not fit under today's cap. Reservations stop just short of the cap itself."""
+    s = get_settings()
+    return await spent_today() + s.run_cap_usd > s.daily_cap_usd
+
+
 async def metered[T](
     provider: Provider, call: Callable[[CaseView], Awaitable[tuple[T, Usage]]], view: CaseView, run_spent: float
 ) -> tuple[T, Usage]:
@@ -62,6 +69,9 @@ async def metered[T](
         try:
             value, usage = await _attempt(call, view, estimate, run_spent + total.cost_usd)
             return value, total + usage
+        except CapReached as e:
+            e.usage = total
+            raise
         except ModelError as e:
             total += e.usage or Usage(cost_usd=estimate)
             if not attempts_left:

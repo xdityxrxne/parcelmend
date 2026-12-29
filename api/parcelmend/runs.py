@@ -5,10 +5,11 @@ import logging
 import time
 import uuid
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import UTC, datetime
 from typing import Any
 
+import psycopg
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
@@ -16,11 +17,13 @@ from psycopg import AsyncConnection as PgConnection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool
 from sqlalchemy import func, select, text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, create_async_engine
 
 from .agent.graph import CapReached, ModelError, State, build, initial_state
 from .config import get_settings
 from .db import tx
+from .llm.base import Usage
 from .models import Approval, Run, RunEvent, Ticket
 
 log = logging.getLogger(__name__)
@@ -37,7 +40,7 @@ class Runner:
     def __init__(self) -> None:
         self._pool: AsyncConnectionPool[PgConnection[DictRow]] | None = None
         self._graph: CompiledStateGraph[State] | None = None
-        self._tasks: set[asyncio.Task[None]] = set()
+        self._tasks: dict[asyncio.Task[None], tuple[uuid.UUID, bool]] = {}  # task -> run, is it a resume
         self._callbacks: list[Any] = []
         self._reserved = 0
         self._slots: asyncio.Semaphore | None = None
@@ -51,7 +54,9 @@ class Runner:
         )  # fmt: skip
         await self._pool.open()
         self._slots = asyncio.Semaphore(s.max_concurrent_runs)
-        self._locks = create_async_engine(s.sqlalchemy_url, pool_size=s.max_concurrent_runs, max_overflow=0)
+        self._locks = create_async_engine(
+            s.sqlalchemy_url, pool_size=s.max_concurrent_runs, max_overflow=0, pool_pre_ping=True
+        )
         saver = AsyncPostgresSaver(self._pool)
         await saver.setup()
         self._graph = build().compile(checkpointer=saver)
@@ -76,7 +81,8 @@ class Runner:
 
     @property
     def busy(self) -> int:
-        return len(self._tasks) + self._reserved
+        """New tickets being worked on. Resumed ones queue behind them and don't close the door to visitors."""
+        return sum(not resume for _, resume in self._tasks.values()) + self._reserved
 
     @contextmanager
     def reserve(self) -> Iterator[None]:
@@ -89,23 +95,29 @@ class Runner:
 
     def start(self, run_id: uuid.UUID, *, resume: bool = False) -> asyncio.Task[None]:
         task = asyncio.create_task(self.execute(run_id, resume=resume))
-        self._tasks.add(task)
-        task.add_done_callback(self._tasks.discard)
+        self._tasks[task] = (run_id, resume)
+        task.add_done_callback(lambda t: self._tasks.pop(t, None))
         return task
 
     async def execute(self, run_id: uuid.UUID, *, resume: bool = False) -> None:
         """Run until the graph ends or pauses. Whatever goes wrong, the run never stays "running" unattended."""
-        assert self._slots is not None and self._locks is not None
+        assert self._slots is not None and self._locks is not None and self._pool is not None
         async with self._slots:  # extra runs queue here, holding no database connection
             try:
                 async with self._locks.connect() as lock:
                     if not await self._acquire(lock, run_id, patient=resume):
                         return  # another worker has this run
                     try:
-                        await self._execute(run_id, resume)
+                        for attempts_left in (2, 1, 0):
+                            if await self._execute(run_id, resume, may_retry=attempts_left > 0):
+                                break
+                            await asyncio.sleep(0.2)
+                            await self._pool.check()  # replace every connection the database has dropped
                     finally:
-                        await lock.execute(text("select pg_advisory_unlock(:k)"), {"k": run_id.int % 2**63})
-                        await lock.commit()
+                        # Losing this connection also releases the lock, and must not spoil a finished run
+                        with suppress(DBAPIError):
+                            await lock.execute(text("select pg_advisory_unlock(:k)"), {"k": run_id.int % 2**63})
+                            await lock.commit()
             except Exception:
                 log.exception("run %s could not be worked on", run_id)
                 await self._fail(run_id, "internal", "Something went wrong on our side")
@@ -122,7 +134,9 @@ class Runner:
             await asyncio.sleep(0.1)
         return False
 
-    async def _execute(self, run_id: uuid.UUID, resume: bool) -> None:
+    async def _execute(self, run_id: uuid.UUID, resume: bool, *, may_retry: bool) -> bool:
+        """Returns False if the database connection was lost and the run should carry on from its last
+        checkpoint. Repeating a step is safe, because everything with a side effect is idempotent."""
         assert self._graph is not None
         config: Any = {
             "configurable": {"thread_id": str(run_id)}, 
@@ -131,13 +145,14 @@ class Runner:
         }  # fmt: skip
         started = time.perf_counter()
         failure: tuple[str, str] | None = None
+        lost = Usage()
         try:
             async with asyncio.timeout(RUN_TIMEOUT_S):
                 snapshot = await self._graph.aget_state(config)
                 graph_input: Any = None  # None means: carry on from the last checkpoint
                 if snapshot.interrupts:
                     if not resume:
-                        return
+                        return True
                     graph_input = Command(resume=True)
                 elif not snapshot.created_at:
                     graph_input = await initial_state(run_id)
@@ -149,17 +164,27 @@ class Runner:
                     if delay := get_settings().step_delay_ms:
                         await asyncio.sleep(delay / 1000)
         except CapReached as e:
+            lost = e.usage
             failure = (f"cap_{e.scope}", "The spending cap for this demo was reached")
         except (ModelError, TimeoutError) as e:
             log.warning("run %s: %s", run_id, e)
+            lost = getattr(e, "usage", None) or Usage()
             failure = ("model_unavailable", "The AI model is not available right now")
+        except (psycopg.OperationalError, DBAPIError):
+            if may_retry:
+                log.warning("run %s lost its database connection, continuing from the last checkpoint", run_id)
+                return False
+            log.exception("run %s failed", run_id)
+            failure = ("internal", "Something went wrong on our side")
         except Exception:
             log.exception("run %s failed", run_id)
             failure = ("internal", "Something went wrong on our side")
         finally:
-            await asyncio.shield(self._close_segment(run_id, started))
+            with suppress(DBAPIError):
+                await asyncio.shield(self._close_segment(run_id, started))
         if failure:
-            await self._fail(run_id, *failure)
+            await self._fail(run_id, *failure, lost)
+        return True
 
     async def _record(self, run_id: uuid.UUID, e: dict[str, Any]) -> None:
         async with tx() as db:
@@ -192,11 +217,11 @@ class Runner:
             if run.status in ("resolved", "escalated"):
                 run.finished_at = datetime.now(UTC)
 
-    async def _fail(self, run_id: uuid.UUID, code: str, message: str) -> None:
+    async def _fail(self, run_id: uuid.UUID, code: str, message: str, lost: Usage = Usage()) -> None:  # noqa: B008
         """Fail safe: the case goes to a person, and money already moved stays recorded."""
         async with tx() as db:
             run = await db.get(Run, run_id, with_for_update=True)
-            if run is None:
+            if run is None or run.status != "running":  # reset by the visitor, or already finished
                 return
             run.status, run.outcome, run.finished_at = "failed", "failed", datetime.now(UTC)
             run.escalation = {"why": message, "code": code}
@@ -205,6 +230,7 @@ class Runner:
             await self._add_event(db, run_id, {
                 "kind": "error", "title": "Stopped safely and passed the case to a person", "detail": f"{message}.",
                 "tone": "stop", "data": {"code": code},
+                "usage": {"tokens_in": lost.tokens_in, "tokens_out": lost.tokens_out, "cost_usd": lost.cost_usd},
             })  # fmt: skip
 
     async def decide(
@@ -236,12 +262,14 @@ class Runner:
         return run_id
 
     async def recover(self) -> int:
-        """After a restart, continue every run that was in progress. Paused runs keep waiting."""
+        """Continue every run that nobody is working on. Paused runs keep waiting."""
+        mine = {run_id for run_id, _ in self._tasks.values()}
         async with tx() as db:
             unfinished = list(await db.scalars(select(Run.id).where(Run.status == "running")))
-        for run_id in unfinished:
+        strays = [run_id for run_id in unfinished if run_id not in mine]
+        for run_id in strays:
             self.start(run_id, resume=True)
-        return len(unfinished)
+        return len(strays)
 
 
 runner = Runner()

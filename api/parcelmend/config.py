@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     runs_per_hour_ip: int = 30
     sessions_per_hour_ip: int = 20
     max_concurrent_runs: int = 8
+    max_active_per_visitor: int = 2
     max_message_chars: int = 2000
     session_ttl_hours: int = 48
     proxy_secret: str = ""  # shared with the web tier; when set, requests without it are refused

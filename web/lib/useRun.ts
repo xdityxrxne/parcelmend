@@ -13,6 +13,7 @@ export interface Playback {
   ticket: Ticket;
   mode: "live" | "replay";
   runId: string | null;
+  scenario: string | null;
   replay: { why: string; recordedAt: string; engine: string } | null;
 }
 
@@ -27,6 +28,7 @@ export function useRun() {
   const [queue, setQueue] = useState<Step[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const [lost, setLost] = useState(false);
   const source = useRef<EventSource | null>(null);
 
   useEffect(() => () => source.current?.close(), []);
@@ -45,29 +47,58 @@ export function useRun() {
     return () => clearTimeout(timer);
   }, [queue, steps.length]);
 
+  /** Follow a run. The browser resumes dropped streams itself, but gives up when a reconnect is refused. */
+  const listen = useCallback((runId: string) => {
+    const seen = new Set<number>();
+    const open = (attempt: number) => {
+      const events = new EventSource(`/api/runs/${runId}/events`);
+      source.current = events;
+      events.addEventListener("step", (e) => {
+        const step = JSON.parse(e.data) as Step;
+        attempt = 0;
+        if (seen.has(step.seq)) return;
+        seen.add(step.seq);
+        setQueue((q) => [...q, step]);
+      });
+      events.addEventListener("end", () => events.close());
+      events.addEventListener("error", () => {
+        if (events.readyState !== EventSource.CLOSED || source.current !== events) return;
+        if (attempt >= 4) {
+          setLost(true);
+          return;
+        }
+        setTimeout(() => source.current === events && open(attempt + 1), 1000 * 2 ** attempt);
+      });
+    };
+    open(0);
+  }, []);
+
+  const playRecording = useCallback(async (ticket: Ticket, scenario: string, why: string) => {
+    const recording = await api.replay(scenario);
+    setSteps([]);
+    setPlayback({
+      ticket, mode: "replay", runId: null, scenario,
+      replay: { why, recordedAt: recording.recorded_at, engine: recording.engine },
+    });
+    setQueue(recording.events);
+  }, []);
+
   const start = useCallback(
     async (ticket: Ticket, body: { scenario?: string; customer_id?: string; message?: string }) => {
       source.current?.close();
       setStarting(true);
       setError(null);
+      setLost(false);
       setSteps([]);
       setQueue([]);
       try {
         const run = await api.start(body);
         if (run.mode === "replay") {
-          const recording = await api.replay(run.scenario);
-          setPlayback({
-            ticket, mode: "replay", runId: null,
-            replay: { why: run.why, recordedAt: recording.recorded_at, engine: recording.engine },
-          });
-          setQueue(recording.events);
+          await playRecording(ticket, run.scenario, run.why);
           return;
         }
-        setPlayback({ ticket, mode: "live", runId: run.run_id, replay: null });
-        const events = new EventSource(`/api/runs/${run.run_id}/events`);
-        source.current = events;
-        events.addEventListener("step", (e) => setQueue((q) => [...q, JSON.parse(e.data) as Step]));
-        events.addEventListener("end", () => events.close());
+        setPlayback({ ticket, mode: "live", runId: run.run_id, replay: null, scenario: body.scenario ?? null });
+        listen(run.run_id);
       } catch (e) {
         setPlayback(null);
         setError((e as Error).message);
@@ -75,11 +106,13 @@ export function useRun() {
         setStarting(false);
       }
     },
-    [],
+    [listen, playRecording],
   );
 
   const clear = useCallback(() => {
     source.current?.close();
+    source.current = null;
+    setLost(false);
     setPlayback(null);
     setSteps([]);
     setQueue([]);
@@ -89,5 +122,5 @@ export function useRun() {
   const last = steps.at(-1);
   const finished = last !== undefined && FINAL.includes(last.kind);
   const waiting = playback?.mode === "live" && queue.length === 0 && last?.kind === "approval" && last.tone === "hold";
-  return { playback, steps, error, starting, finished, waiting, busy: starting || (playback !== null && !finished && !waiting), start, clear };
+  return { playback, steps, error, starting, finished, waiting, busy: starting || (playback !== null && !finished && !waiting && !lost), lost, start, clear, playRecording };
 }

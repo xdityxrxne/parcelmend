@@ -207,7 +207,9 @@ async def finish(s: State) -> None:
     d = s["draft"]
     done = [o for o in s.get("observations", []) if o["result"].get("status") in ("done", "already_done")]
     kinds = {MONEY_TOOLS[o["tool"]] for o in done if o["tool"] in MONEY_TOOLS}
-    refused = any(o["result"].get("allowed") is False for o in s.get("observations", []))
+    refused = any(
+        o["result"].get("allowed") is False or o["result"].get("status") == "denied" for o in s.get("observations", [])
+    )
     asked_for_something = s["triage"]["intent"] in ("item_problem", "not_received", "cancel", "return")
     outcome = "refunded" if "refund" in kinds else "replaced" if kinds else "answered"
     if outcome == "answered" and refused and asked_for_something:
@@ -264,7 +266,8 @@ async def escalate(s: State) -> None:
         t.get("intent", ""),
         "Thanks for getting in touch. I've passed your message to a team member, who will reply to you soon.",
     )
-    reply = f"Hi {name},\n\n{text}\n\nLarkmoor Home support"
+    given = [o for o in s.get("observations", []) if o["result"].get("status") in ("done", "already_done")]
+    reply = "\n\n".join([f"Hi {name},", text, "Larkmoor Home support", *_receipt(given, asked=False)])
     async with tx() as db:
         run = await db.get_one(Run, uuid.UUID(s["run_id"]))
         run.status, run.outcome, run.reply, run.escalation = "escalated", "escalated", reply, summary

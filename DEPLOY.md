@@ -31,28 +31,36 @@ The free plan sleeps after 5 minutes without use, so the first visitor after a q
 | `DAILY_CAP_USD` | `1.00` |
 | `IP_HASH_SALT` | a long random string (`openssl rand -hex 32`) |
 | `COOKIE_SECURE` | `true` |
-| `TRUSTED_PROXY_HOPS` | see step 5 |
+| `PROXY_SECRET` | another long random string. The API refuses requests without it, so nobody can bypass the website |
 
 Run one instance. More than one works for the agent itself, but `MAX_CONCURRENT_RUNS` counts per instance.
 
 ## 4. Web: Vercel
 1. Import the repository. Root directory `web`.
-2. Set `API_URL` to the Render address (`https://<name>.onrender.com`), with no slash at the end. It is read at build time, so redeploy if it changes.
+2. Environment variables:
 
-## 5. Check the visitor address
-Rate limits need the visitor's real address. Requests pass through Vercel and Render, and each adds to `X-Forwarded-For`. Start with `TRUSTED_PROXY_HOPS=2`. Then open the site from your phone on mobile data and from your computer, start one run on each, and run this in Neon's SQL editor:
+| Name | Value |
+|---|---|
+| `API_URL` | the Render address, `https://<name>.onrender.com`, with no slash at the end |
+| `PROXY_SECRET` | the same value as on Render |
+| `CLIENT_IP_HEADER` | `x-vercel-forwarded-for` |
+
+Vercel limits how long one request may run. When it cuts the event stream, the browser reconnects and carries on from the last step.
+
+## 5. Check the rate limits
+Open the site from your phone on mobile data and from your computer. Then run this in Neon's SQL editor:
 
 ```sql
-select ip_hash, count(*) from sessions where created_at > now() - interval '10 minutes' group by 1;
+select ip_hash, count(*) from usage_log where at > now() - interval '10 minutes' group by 1;
 ```
 
-You should see two different values. One value means everyone shares a limit, so raise the number by one. If a request with a made-up `X-Forwarded-For` header creates a new value, lower it by one.
+You should see two different values. If there is only one, every visitor shares one limit: check `CLIENT_IP_HEADER`. Also confirm that `https://<name>.onrender.com/api/shop` answers 403.
 
 ## 6. Check the live site
 - [ ] All five scenarios finish on a phone and a computer.
 - [ ] The $420 refund waits, and finishes after you approve it.
 - [ ] The footer names the engine you meant to run.
-- [ ] Set `DAILY_CAP_USD=0`, restart, and confirm that scenarios play as labelled replays. Then set it back.
+- [ ] With an AI model connected, set `DAILY_CAP_USD=0`, restart, and confirm that scenarios play as labelled replays. Then set it back.
 
 ## Undo
 Render and Vercel both keep earlier deployments you can switch back to. The database has one migration, so there is nothing to roll back in it.

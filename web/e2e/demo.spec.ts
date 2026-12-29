@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// Each test is a new visitor, so give each its own address or the rate limiter would rightly step in
+// Every test is a new visitor from one address, so the run raises SESSIONS_PER_HOUR_IP and RUNS_PER_HOUR_IP
 test.beforeEach(async ({ page }, info) => {
   const problems: string[] = [];
   page.on("pageerror", (e) => problems.push(e.message));
@@ -111,4 +111,39 @@ test("keyboard only: run a scenario and approve it", async ({ page }) => {
   await approve.focus();
   await page.keyboard.press("Enter");
   await expect(ticket(page).getByRole("status")).toHaveText("Refunded", { timeout: 20_000 });
+});
+
+test("a refused event stream is retried until it works", async ({ page }) => {
+  let refused = 0;
+  await page.route("**/events", (r) => (refused++ === 0 ? r.fulfill({ status: 204 }) : r.continue()));
+  await scenario(page, "Damaged item").click();
+  await expect(ticket(page).getByRole("status")).toHaveText("Replaced", { timeout: 20_000 });
+  expect(refused).toBeGreaterThan(1);
+});
+
+test("when the model is down, the visitor is offered a recording", async ({ page }) => {
+  const step = { seq: 1, at: "2026-01-01T00:00:00Z", kind: "error", title: "Stopped safely and passed the case to a person",
+    detail: "The AI model is not available right now.", tone: "stop", data: { code: "model_unavailable" }, latency_ms: 0, cost_usd: 0 };
+  await page.route("**/events", (r) =>
+    r.fulfill({ contentType: "text/event-stream", body: `event: step\ndata: ${JSON.stringify(step)}\n\nevent: end\ndata: {}\n\n` }),
+  );
+  await scenario(page, "Late delivery").click();
+  await expect(ticket(page).getByRole("status")).toHaveText("Stopped");
+  await ticket(page).getByRole("button", { name: "Watch a recorded run instead" }).click();
+  await expect(ticket(page)).toContainText("Replay, not live.");
+  await expect(ticket(page).getByRole("status")).toHaveText("Refunded", { timeout: 20_000 });
+});
+
+test("one visit creates one session", async ({ page, context }) => {
+  await context.clearCookies();
+  const cookies: string[] = [];
+  page.on("response", async (r) => {
+    const cookie = (await r.allHeaders())["set-cookie"];
+    if (cookie?.includes("pm_session")) cookies.push(cookie);
+  });
+  await page.reload();
+  await expect(scenario(page, "Late delivery")).toBeVisible();
+  await page.getByRole("link", { name: "Approvals" }).click();
+  await expect(page.getByText("Nothing is waiting for you")).toBeVisible();
+  expect(cookies).toHaveLength(1);
 });

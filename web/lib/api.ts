@@ -2,7 +2,24 @@ import type { Approval, Replay, Report, Run, Shop, Status } from "./types";
 
 export class ApiError extends Error {}
 
+// The first call creates the visitor's session. Others wait for it, so one visit never makes two.
+const OPEN = ["/status", "/results", "/replays"];
+let session: Promise<unknown> | null = null;
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
+  if (OPEN.some((p) => path.startsWith(p))) return request<T>(path, body);
+  if (session === null) {
+    const first = request<T>(path, body);
+    session = first.catch(() => {
+      session = null;
+    });
+    return first;
+  }
+  await session;
+  return request<T>(path, body);
+}
+
+async function request<T>(path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {

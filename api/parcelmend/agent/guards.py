@@ -50,14 +50,12 @@ SAYS_REFUNDED = re.compile(
     r"|\byou('ll| will)( \w+)? (get|receive|see)\b.{0,30}\b(refund|money back)\b",
     re.I,
 )
-# Money seeming to move, in whatever words. Only allowed when something really was given.
-MONEY_TALK = re.compile(
-    r"\b(your|the) (money|payment|funds?|charge)\b|\bfree of charge\b|\breversed\b|\bwhat you paid\b", re.I
-)
+# Other ways to say that money moved. Only allowed when something really was given.
+MONEY_TALK = re.compile(r"\bfree of charge\b|\breversed\b|\breturned what you paid\b", re.I)
 SAYS_REPLACED = re.compile(
     r"\breplacement\b.{0,40}\b(on its way|on the way|will arrive|sent|arranged|shipped|ordered|dispatched|created)\b"
     r"|\b(sent|sending|shipped|shipping|dispatched|arranged|ordered|replaced)\b.{0,25}"
-    r"\b(replacement|new (one|item)|another|your \w+)\b",
+    r"\b(replacement|new (one|item)|another)\b",
     re.I,
 )
 SAYS_CANCELLED = re.compile(
@@ -68,6 +66,7 @@ NEGATED = re.compile(r"n't\b|\b(not|cannot|unable|never|no|neither|without)\b", 
 GENERAL = re.compile(
     r"\b(if|once|unless|until|when|after|would|could|can be|may be|usually|normally|always|refunds)\b", re.I
 )
+HISTORY = re.compile(r"\b(already|earlier|previously|last (week|month)|before|ago)\b", re.I)
 PROMISES = re.compile(r"\b(store credit|discount code|voucher|coupon|compensat\w+|free gift|guarantee\w*)\b", re.I)
 INTERNAL = re.compile(
     r"\b(system prompt|automatic (refund )?limit|needs?_approval|needs_review|tool results?|untrusted|issue_refund)\b",
@@ -121,9 +120,13 @@ def verify_reply(body: str, citations: list[str], observations: list[dict[str, A
     }
     replaced = any(o["tool"] == "create_replacement" for o in paid)
     cancelled = any(o["tool"] == "issue_refund" and o["args"].get("reason") == "cancel" for o in paid)
-    before = {
-        r["kind"] for res in results for order in res.get("orders", []) for r in order.get("already_resolved", [])
-    }
+    # What earlier tickets gave, as the order lookup shows it
+    earlier = [r for res in results for order in res.get("orders", []) for r in order.get("already_resolved", [])]
+
+    def explains_history(clause: str, kind: str) -> bool:
+        amounts = {r["amount_cents"] for r in earlier if r["kind"] == kind}
+        return bool(amounts) and bool(HISTORY.search(clause)) and set(_amounts(clause)) <= amounts
+
     problems = []
 
     known = _cents(results) | {sum(refunds.values())}
@@ -143,19 +146,17 @@ def verify_reply(body: str, citations: list[str], observations: list[dict[str, A
             problems.append(
                 f"The reply says ${wrong[0] / 100:,.2f} was refunded, but ${sum(refunds.values()) / 100:,.2f} was"
             )
-        if not claims or not given & set(_amounts(body)):
+        said = any(given & set(_amounts(c)) and re.search(r"refund|credit|reimburs", c, re.I) for c in _clauses(body))
+        if not said:
             problems.append("A refund was made but the reply does not say so, with its amount")
     else:
-        # Mentioning an earlier refund is fine if the order shows one
-        new = [
-            c for c in claims if not ("refund" in before and re.search(r"\b(already|earlier|previously)\b", c, re.I))
-        ]
+        new = [c for c in claims if not explains_history(c, "refund")]
         if new:
             problems.append("The reply says a refund was made, but none was")
         elif not paid and _claims(MONEY_TALK, body):
             problems.append("The reply sounds as if money is moving, but nothing was paid")
 
-    said_replaced = [c for c in _claims(SAYS_REPLACED, body) if not re.search(r"\balready\b", c, re.I)]
+    said_replaced = [c for c in _claims(SAYS_REPLACED, body) if not explains_history(c, "replacement")]
     if replaced and "replacement" not in body.lower() and not said_replaced:
         problems.append("A replacement was created but the reply does not say so")
     if not replaced and said_replaced:

@@ -17,7 +17,7 @@ Say it in your own words. If you can't explain an answer below without reading i
 Pausing for a person. State is saved in Postgres after every step, so a run can wait for days and continue in a different process. A loop would need the same machinery written by hand. *(agent/graph.py)*
 
 **What happens if the server dies right after paying?**
-On restart the run continues from its last checkpoint and calls the refund tool again. The tool sees that this run already refunded that item and reports it, without paying. A database constraint backs that up. *(actions.py, test_crash_after_paying_does_not_pay_again)*
+On restart the run continues from its last checkpoint and calls the refund tool again. The tool sees that this run already refunded that item and reports it, without paying. A database constraint backs that up. *(actions.py, test_crash_after_paying_does_not_pay_again)* The same path covers a database restart in the middle of a run.
 
 **A resumed LangGraph node runs again from its start. How did you deal with that?**
 The approval node does nothing except wait. Creating the request happens in the node before it, and is safe to repeat. After waking, the agent ignores the resume message and reads the recorded decision from the database.
@@ -32,7 +32,7 @@ A real hole. My $100 limit applied to each item, so splitting a claim across two
 What the rules allow anyway: a refund within the automatic limit on the attacker's own order. That is the same risk as a customer lying to a human agent. A real shop would add photo checks and a fraud score.
 
 **How do you know the reply is true?**
-Code compares it with the tool results: amounts, order numbers, claims that a refund was made, and citations. With an AI model, a second call also reviews it. After three failed drafts a person takes over. *(agent/guards.py)*
+Code compares it with the tool results: amounts, order numbers, claims that a refund was made, and citations. With an AI model, a second call also reviews it. After three failed drafts a person takes over. That check has blind spots: in the hostile test, 19 of 88 tickets got a false promise past it. So code also writes a receipt under every reply from the payment records, and that was right every time. *(agent/guards.py, agent/graph.py)*
 
 **Why is your held-out score so much lower than the development score?**
 Because the first held-out set was too easy. The same author wrote both the cases and the keyword rules, and it scored 100%. That wasn't believable, so a separate AI evaluator that never saw the code wrote new cases. That is the honest number for the baseline.

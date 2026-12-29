@@ -4,7 +4,7 @@ import asyncio
 import uuid
 
 import pytest
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select, text, update
 
 from parcelmend.agent import graph
 from parcelmend.agent.guards import must_escalate, steering_attempt, verify_reply
@@ -483,3 +483,80 @@ async def test_a_lie_the_checker_misses_is_contradicted_by_the_receipt(shop, run
     await runner.execute(run_id)
     run, _, paid, _ = await get(run_id)
     assert paid == [] and run.reply.endswith("No refund or replacement was made for this ticket")
+
+
+async def test_runs_survive_the_database_dropping_its_connections(shop, runner, model):
+    """Found in review: after a database restart, one visitor after another used to get an error."""
+    model(ScriptedProvider(drafts=["ok"] * 20))
+    await asyncio.gather(*[runner.execute(await shop("maya")) for _ in range(8)])
+    async with tx() as db:
+        await db.execute(
+            text(
+                "select pg_terminate_backend(pid) from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()"
+            )
+        )
+    runs = [await shop("maya") for _ in range(8)]
+    for r in runs:
+        await runner.execute(r)
+    assert {(await get(r))[0].status for r in runs} == {"resolved"}
+
+
+async def test_escalation_after_a_refund_tells_the_customer_about_the_money(shop, runner, model):
+    model(ScriptedProvider([{"action": "issue_refund", **MUGS}, {"action": "escalate"}]))
+    run_id = await shop("daniel")
+    await runner.execute(run_id)
+    run, *_ = await get(run_id)
+    assert run.status == "escalated" and "Refund of $38.00" in run.reply
+
+
+async def test_a_finished_run_cannot_be_marked_failed(shop, runner, model):
+    model(ScriptedProvider(drafts=["ok"]))
+    run_id = await shop("maya")
+    await runner.execute(run_id)
+    await runner._fail(run_id, "internal", "late trouble")
+    run, events, *_ = await get(run_id)
+    assert run.status == "resolved" and events[-1].kind == "reply"
+
+
+async def test_declining_is_reported_as_declined(shop, runner, model):
+    model(ScriptedProvider([{"action": "issue_refund", **CHAIR}]))
+    run_id = await shop("priya")
+    await runner.execute(run_id)
+    _, _, _, [request] = await get(run_id)
+    await runner.decide(shop.session_id, request.id, approve=False)
+    await runner.idle()
+    assert (await get(run_id))[0].outcome == "declined"
+
+
+BEFORE = {
+    "tool": "lookup_order",
+    "args": {},
+    "result": {
+        "orders": [
+            {
+                "order_no": "PM-1009",
+                "items": [{"price_cents": 4100}],
+                "already_resolved": [{"scope": "BKE-STL", "kind": "refund", "amount_cents": 3600}],
+            }
+        ]
+    },
+}
+
+
+@pytest.mark.parametrize(
+    "text_,obs,ok",
+    [
+        ("The carrier shipped your order on 2 June.", [], True),
+        ("You ordered your lamp on 1 June.", [], True),
+        ("We've sent your request to a team member.", [], True),
+        ("The money goes back to your original payment method once we have the item.", [], True),
+        ("Your bookends were refunded last week.", [BEFORE], True),
+        ("Your $38.00 refund will show up in 5 to 10 business days.", [REFUND], True),
+        ("I've already arranged a replacement for your kettle.", [BEFORE], False),
+        ("We have already refunded $41.00 for your planter.", [BEFORE], False),
+        ("We have already refunded $36.00 for your bookends.", [BEFORE], True),
+    ],
+)
+def test_reply_check_on_history_and_ordinary_wording(text_, obs, ok):
+    """Found in review: honest replies were blocked, and the word "already" let false ones through."""
+    assert (verify_reply(text_, [], obs) == []) is ok

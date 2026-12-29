@@ -2,13 +2,13 @@
  "scenario": "damaged",
  "engine": "Rules baseline (no AI model)",
  "uses_ai": false,
- "recorded_at": "2026-12-30T01:14:51.887366+05:30",
- "active_ms": 102,
+ "recorded_at": "2026-12-30T01:38:37.270949+05:30",
+ "active_ms": 122,
  "cost_usd": 0.0,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T01:14:51.913342+05:30",
+   "at": "2026-12-30T01:38:37.295538+05:30",
    "kind": "step",
    "title": "Read the message: a problem with an item",
    "detail": "The message matches the item problem rules.",
@@ -34,7 +34,7 @@
   },
   {
    "seq": 2,
-   "at": "2026-12-30T01:14:51.918580+05:30",
+   "at": "2026-12-30T01:38:37.301060+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to see what this customer ordered.",
@@ -56,7 +56,7 @@
   },
   {
    "seq": 3,
-   "at": "2026-12-30T01:14:51.927367+05:30",
+   "at": "2026-12-30T01:38:37.310109+05:30",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1002: Stoneware mug set (delivered). PM-1012: Walnut tray (delivered)",
@@ -110,7 +110,7 @@
   },
   {
    "seq": 4,
-   "at": "2026-12-30T01:14:51.932231+05:30",
+   "at": "2026-12-30T01:38:37.315515+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The handbook says what we can offer.",
@@ -134,7 +134,7 @@
   },
   {
    "seq": 5,
-   "at": "2026-12-30T01:14:51.940947+05:30",
+   "at": "2026-12-30T01:38:37.333059+05:30",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Damaged, faulty or wrong items: Reporting a problem",
@@ -173,12 +173,12 @@
      ]
     }
    },
-   "latency_ms": 4,
+   "latency_ms": 12,
    "cost_usd": 0.0
   },
   {
    "seq": 6,
-   "at": "2026-12-30T01:14:51.945489+05:30",
+   "at": "2026-12-30T01:38:37.338839+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to know what the policy allows for the stoneware mug set.",
@@ -205,7 +205,7 @@
   },
   {
    "seq": 7,
-   "at": "2026-12-30T01:14:51.958089+05:30",
+   "at": "2026-12-30T01:38:37.351723+05:30",
    "kind": "tool",
    "title": "Policy allows a replacement",
    "detail": "Reported 2 days after delivery.",
@@ -233,7 +233,7 @@
   },
   {
    "seq": 8,
-   "at": "2026-12-30T01:14:51.962703+05:30",
+   "at": "2026-12-30T01:38:37.357501+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The policy allows a replacement.",
@@ -259,7 +259,7 @@
   },
   {
    "seq": 9,
-   "at": "2026-12-30T01:14:51.977142+05:30",
+   "at": "2026-12-30T01:38:37.373760+05:30",
    "kind": "tool",
    "title": "Arranged a replacement",
    "detail": "Reported 2 days after delivery.",
@@ -280,12 +280,12 @@
      "amount_cents": 0
     }
    },
-   "latency_ms": 9,
+   "latency_ms": 11,
    "cost_usd": 0.0
   },
   {
    "seq": 10,
-   "at": "2026-12-30T01:14:51.981869+05:30",
+   "at": "2026-12-30T01:38:37.379777+05:30",
    "kind": "step",
    "title": "Ready to answer",
    "detail": "I have everything I need to answer.",
@@ -303,7 +303,7 @@
   },
   {
    "seq": 11,
-   "at": "2026-12-30T01:14:51.986416+05:30",
+   "at": "2026-12-30T01:38:37.385005+05:30",
    "kind": "step",
    "title": "Wrote a reply",
    "detail": "",
@@ -326,7 +326,7 @@
   },
   {
    "seq": 12,
-   "at": "2026-12-30T01:14:51.991227+05:30",
+   "at": "2026-12-30T01:38:37.390890+05:30",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
@@ -337,7 +337,7 @@
   },
   {
    "seq": 13,
-   "at": "2026-12-30T01:14:51.998468+05:30",
+   "at": "2026-12-30T01:38:37.400448+05:30",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
    "detail": "Hi Daniel,\n\nI'm sorry about this. A replacement for your stoneware mug set has been arranged at no cost to you.\n\nLarkmoor Home support\n\nYour receipt:\n- Replacement item, free of charge (order PM-1002)",

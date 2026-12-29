@@ -13,6 +13,6 @@
    4. Do not tune against the blind cases. Improve on the development set only, and log each round in EVALS.md.
 2. **First build with the official images.** Docker Hub was blocked where this was built, so the Docker setup was tested on equivalent local base images. Run `docker compose up --build` once and check that all three services turn healthy.
 3. **Put it online.** Follow DEPLOY.md, then add the address to README.md and UPWORK.md.
-4. **Record the demo GIF and the 90-second video.** The script is in UPWORK.md.
+4. **Record the 90-second video.** The script is in UPWORK.md. Record it after the AI model is connected.
 5. **Read INTERVIEW.md** until you can explain each answer without it.
 6. **Decide on the name.** Search a trademark register before you use Parcelmend for anything beyond a portfolio.

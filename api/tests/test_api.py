@@ -6,7 +6,7 @@ import pytest
 import uvicorn
 from sqlalchemy import func, select, text, update
 
-from parcelmend import main, replay
+from parcelmend import budget, main, replay
 from parcelmend.db import tx
 from parcelmend.models import Order, Run, Session
 
@@ -171,7 +171,7 @@ async def test_limits_hold_when_requests_arrive_together(visit, settings):
 
 
 async def test_concurrent_starts_respect_the_run_slots(visit, settings, monkeypatch):
-    settings.max_concurrent_runs = 3
+    settings.max_concurrent_runs, settings.max_active_per_visitor = 3, 100
 
     async def slow(*a, **k):
         await asyncio.sleep(1)
@@ -184,6 +184,32 @@ async def test_concurrent_starts_respect_the_run_slots(visit, settings, monkeypa
     )
     assert [r.status_code for r in replies].count(201) == 3
     await main.runner.idle()
+
+
+async def test_one_visitor_cannot_fill_every_slot(visit, monkeypatch):
+    async def slow(*a, **k):
+        await asyncio.sleep(1)
+
+    monkeypatch.setattr(main.runner, "execute", slow)
+    greedy, other = visit("198.51.100.45"), visit("198.51.100.46")
+    await greedy.get("/api/shop")
+    replies = await asyncio.gather(*(greedy.post("/api/runs", json={"scenario": "late"}) for _ in range(8)))
+    assert [r.status_code for r in replies].count(201) == 2
+    assert (await other.post("/api/runs", json={"scenario": "late"})).json()["mode"] == "live"
+    await main.runner.idle()
+
+
+async def test_characters_the_database_cannot_store_are_dropped(visit):
+    c = visit()
+    run_id = await start(c, scenario="over_limit")
+    await asyncio.wait_for(watch(c, run_id), 20)
+    [a] = (await c.get("/api/approvals")).json()
+    r = await c.post(
+        f"/api/approvals/{a['id']}",
+        content=b'{"decision": "reject", "note": "no\\u0000 \\ud83d thanks"}',
+        headers={"content-type": "application/json"},
+    )
+    assert r.status_code == 200
 
 
 async def test_large_bodies_are_cut_off(visit):
@@ -240,7 +266,7 @@ async def test_spent_cap_serves_a_labelled_replay(visit, settings, monkeypatch):
         label, uses_ai = "some-model", True
 
     monkeypatch.setattr(main, "get_provider", lambda: Paid())
-    settings.daily_cap_usd = -1
+    settings.daily_cap_usd, settings.run_cap_usd = await budget.spent_today() + 0.01, 0.05  # nearly, not quite, spent
     c = visit()
     r = (await c.post("/api/runs", json={"scenario": "late"})).json()
     assert r["mode"] == "replay" and "cap" in r["why"]

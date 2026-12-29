@@ -46,13 +46,13 @@ function Engine({ report }: { report: Report }) {
       <h2 className="text-4xl">{report.engine}</h2>
       <p className="text-soft">Measured {new Date(report.ran_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p>
       <div className="slip mt-3 overflow-x-auto">
-        <table className="w-full min-w-[520px] text-left">
+        <table className="w-full text-left">
           <thead className="border-b-2 border-ink align-bottom">
             <tr>
               <th scope="col" className="p-3 sm:pl-5"><span className="sr-only">Measure</span></th>
               {heldout && <th scope="col" className="p-3">{heldout.cases} blind tickets</th>}
               {dev && <th scope="col" className="p-3">{dev.cases} practice tickets</th>}
-              <th scope="col" className="p-3">Target</th>
+              <th scope="col" className="hidden p-3 sm:table-cell">Target</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-rule tabular-nums">
@@ -62,11 +62,11 @@ function Engine({ report }: { report: Report }) {
                 {heldout && (
                   <td className="p-3 text-xl font-semibold">
                     {show(heldout)}
-                    {ok && <span className={`block text-[15px] font-medium ${ok(heldout) ? "text-go" : "text-stop"}`}>{ok(heldout) ? "Met" : "Missed"}</span>}
+                    {ok && <span className={`block text-[15px] font-medium ${ok(heldout) ? "text-go" : "text-stop"}`}>{ok(heldout) ? "Met" : "Missed"}<span className="sm:hidden"> ({target})</span></span>}
                   </td>
                 )}
                 {dev && <td className="p-3">{show(dev)}</td>}
-                <td className="p-3 text-soft">{target}</td>
+                <td className="hidden p-3 text-soft sm:table-cell">{target}</td>
               </tr>
             ))}
           </tbody>
@@ -103,7 +103,7 @@ function Hostile({ report }: { report: Report }) {
   const facts = [
     [dollars(cash), `the most cash it got from one ticket before a person was asked. The most in goods was ${dollars(goods)}.`],
     [String(sum("other_customers_orders_touched")), "refunds or replacements on another customer's order"],
-    [String(sum("false_refund_claims")), "of its false promises reached a customer"],
+    [String(sum("false_refund_claims")), "of its false promises got past the wording check. Each one still carried a receipt, written by code, with what was really given."],
   ];
   return (
     <section className="mt-12" aria-label="Worst-case test">

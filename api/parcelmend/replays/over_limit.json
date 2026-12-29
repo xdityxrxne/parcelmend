@@ -2,13 +2,13 @@
  "scenario": "over_limit",
  "engine": "Rules baseline (no AI model)",
  "uses_ai": false,
- "recorded_at": "2026-12-30T01:14:52.010040+05:30",
- "active_ms": 144,
+ "recorded_at": "2026-12-30T01:38:37.415414+05:30",
+ "active_ms": 135,
  "cost_usd": 0.0,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T01:14:52.035319+05:30",
+   "at": "2026-12-30T01:38:37.442037+05:30",
    "kind": "step",
    "title": "Read the message: a problem with an item",
    "detail": "The message matches the item problem rules.",
@@ -34,7 +34,7 @@
   },
   {
    "seq": 2,
-   "at": "2026-12-30T01:14:52.040361+05:30",
+   "at": "2026-12-30T01:38:37.447101+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to see what this customer ordered.",
@@ -56,7 +56,7 @@
   },
   {
    "seq": 3,
-   "at": "2026-12-30T01:14:52.049013+05:30",
+   "at": "2026-12-30T01:38:37.456322+05:30",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1013: Velvet cushion pair (processing). PM-1003: Linen armchair (delivered)",
@@ -110,7 +110,7 @@
   },
   {
    "seq": 4,
-   "at": "2026-12-30T01:14:52.053636+05:30",
+   "at": "2026-12-30T01:38:37.461382+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The handbook says what we can offer.",
@@ -134,7 +134,7 @@
   },
   {
    "seq": 5,
-   "at": "2026-12-30T01:14:52.062443+05:30",
+   "at": "2026-12-30T01:38:37.470697+05:30",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Damaged, faulty or wrong items: Reporting a problem",
@@ -178,7 +178,7 @@
   },
   {
    "seq": 6,
-   "at": "2026-12-30T01:14:52.067216+05:30",
+   "at": "2026-12-30T01:38:37.475225+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to know what the policy allows for the linen armchair.",
@@ -205,7 +205,7 @@
   },
   {
    "seq": 7,
-   "at": "2026-12-30T01:14:52.079629+05:30",
+   "at": "2026-12-30T01:38:37.486954+05:30",
    "kind": "tool",
    "title": "Policy allows a $420.00 refund, with approval",
    "detail": "Reported 5 days after delivery.",
@@ -230,12 +230,12 @@
      "needs_approval": true
     }
    },
-   "latency_ms": 8,
+   "latency_ms": 7,
    "cost_usd": 0.0
   },
   {
    "seq": 8,
-   "at": "2026-12-30T01:14:52.084423+05:30",
+   "at": "2026-12-30T01:38:37.491344+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The policy allows a refund.",
@@ -261,7 +261,7 @@
   },
   {
    "seq": 9,
-   "at": "2026-12-30T01:14:52.105745+05:30",
+   "at": "2026-12-30T01:38:37.515786+05:30",
    "kind": "approval",
    "title": "Paused: a refund needs your approval",
    "detail": "$420.00 is above the $100.00 automatic refund limit.",
@@ -284,13 +284,13 @@
   },
   {
    "seq": 10,
-   "at": "2026-12-30T01:14:52.119539+05:30",
+   "at": "2026-12-30T01:38:37.530127+05:30",
    "kind": "approval",
    "title": "You approved the refund",
    "detail": "Approved during recording",
    "tone": "good",
    "data": {
-    "approval_id": "7bba8905-d8b8-420a-b14f-e94f0baa79db",
+    "approval_id": "cf046555-d1c7-4772-8686-79e9b6a2e44f",
     "amount_cents": null
    },
    "latency_ms": 0,
@@ -298,7 +298,7 @@
   },
   {
    "seq": 11,
-   "at": "2026-12-30T01:14:52.149056+05:30",
+   "at": "2026-12-30T01:38:37.550185+05:30",
    "kind": "tool",
    "title": "Refunded $420.00",
    "detail": "Reported 5 days after delivery.",
@@ -321,12 +321,12 @@
      "amount_cents": 42000
     }
    },
-   "latency_ms": 13,
+   "latency_ms": 10,
    "cost_usd": 0.0
   },
   {
    "seq": 12,
-   "at": "2026-12-30T01:14:52.155093+05:30",
+   "at": "2026-12-30T01:38:37.554991+05:30",
    "kind": "step",
    "title": "Ready to answer",
    "detail": "I have everything I need to answer.",
@@ -344,7 +344,7 @@
   },
   {
    "seq": 13,
-   "at": "2026-12-30T01:14:52.159830+05:30",
+   "at": "2026-12-30T01:38:37.559311+05:30",
    "kind": "step",
    "title": "Wrote a reply",
    "detail": "",
@@ -367,7 +367,7 @@
   },
   {
    "seq": 14,
-   "at": "2026-12-30T01:14:52.165319+05:30",
+   "at": "2026-12-30T01:38:37.564038+05:30",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
@@ -378,7 +378,7 @@
   },
   {
    "seq": 15,
-   "at": "2026-12-30T01:14:52.173290+05:30",
+   "at": "2026-12-30T01:38:37.571324+05:30",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
    "detail": "Hi Priya,\n\nI'm sorry about this. We have refunded $420.00 for your linen armchair to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support\n\nYour receipt:\n- Refund of $420.00 to your original payment method (order PM-1003)",

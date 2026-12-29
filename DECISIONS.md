@@ -14,8 +14,28 @@ Choices made without asking, with the reason for each.
 | Exact vector search, no index | The handbook has 25 sections. An approximate index would add tuning and lose accuracy for nothing. |
 | Local lexical embedding by default | It needs no key or model download, keeps tests repeatable and fits a 512 MB server. |
 | Events are stored, then streamed from the database | A lost connection resumes where it stopped, and the run never depends on a browser being open. |
+| Code writes a receipt under every reply | No word filter catches every false claim. In the hostile test, 19 of 88 tickets still got a false promise past it. The receipt states what was really paid, whatever the text above it says. |
+| The web tier proves itself to the API | Visitor addresses in forwarding headers can be forged. The API now trusts only a header sent with a shared secret. |
 | The page reveals steps at a readable pace | The baseline finishes in under a tenth of a second. The times shown on each step are the real ones. |
 | Postgres 16 | It is the version everything was tested on. |
 | TypeScript 6.0, not 7 | `eslint-config-next` 16.5 requires TypeScript below 6.1. |
 | Browser tests only in a container | Rule in the spec. Automated Chrome or Edge on the host locks the owner's Windows account. |
-| One review for the first four milestones, one for the last two | Each review re-reads everything, so per-milestone reviews mostly repeated each other. This departs from the spec. |
+| After a lost database connection, a run continues from its last checkpoint | Checkpoints and repeatable steps already existed for crashes, so the same path covers a database restart. |
+| One review for the first four milestones, then two of the whole | Each review re-reads everything, so per-milestone reviews mostly repeated each other. This departs from the spec. |
+
+## Final improvement pass
+
+Ten ideas, seen as a busy founder, a skeptical CTO and an attacker. The best five were built.
+
+| # | Critic | Improvement | Built |
+|---|---|---|---|
+| 1 | Founder | The prompt-injection reply talked about discount codes. It now declines the refund and says why | Yes |
+| 2 | Founder | One sentence at the top says what happened and whether a person stepped in, with a link to the reply | Yes |
+| 3 | Founder | The menu shows how many approvals are waiting | Yes |
+| 4 | Attacker | Code writes a receipt under every reply, so a lie the checker misses is contradicted | Yes |
+| 5 | CTO | The hostile test also takes replacements, uses fifteen different lies, and shows its worst numbers on the page | Yes |
+| 6 | CTO | Compare two AI models side by side on the Results page | Needs a key |
+| 7 | Attacker | Ask for a photo before a damage refund | No |
+| 8 | CTO | Semantic policy search, measured against the current one | Needs a key |
+| 9 | Founder | Reply in the customer's language | Needs a key |
+| 10 | Attacker | Fraud score per customer across tickets | No |
