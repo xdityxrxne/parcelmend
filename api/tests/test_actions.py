@@ -173,3 +173,20 @@ async def test_tool_that_never_answers_times_out(shop, monkeypatch, settings):
         await shop("daniel"), "issue_refund", {"order_no": "PM-1002", "sku": "MUG-STN", "reason": "damaged"}
     )
     assert out["unavailable"]
+
+
+async def test_limit_is_cumulative_across_orders_even_in_parallel(shop):
+    """Found by the hostile-model evaluation: two refunds under $100 used to add up to $191.50."""
+    a, b = await shop("tom"), await shop("tom")
+    out = await asyncio.gather(
+        actions.resolve(a, "refund", "PM-1014", "STL-OAK", "damaged"),  # $95.00
+        actions.resolve(b, "refund", "PM-1004", "CST-IRN", "lost"),  # $96.50
+    )
+    assert sorted(o.status for o in out) == ["done", "needs_approval"]
+    assert sum(r.amount_cents for r in [*await rows(a), *await rows(b)]) <= 10_000
+
+
+async def test_replacement_limit_is_cumulative(shop):
+    run = await shop("tom")
+    assert (await actions.resolve(run, "replacement", "PM-1014", "STL-OAK", "damaged")).status == "done"
+    assert (await actions.resolve(run, "replacement", "PM-1004", "CST-IRN", "lost")).status == "needs_approval"

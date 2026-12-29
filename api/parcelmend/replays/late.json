@@ -1,0 +1,415 @@
+{
+ "scenario": "late",
+ "engine": "Rules baseline (no AI model)",
+ "uses_ai": false,
+ "recorded_at": "2026-12-30T00:23:55.437286+05:30",
+ "active_ms": 146,
+ "cost_usd": 0.0,
+ "events": [
+  {
+   "seq": 1,
+   "at": "2026-12-30T00:23:55.488815+05:30",
+   "kind": "step",
+   "title": "Read the message: a delivery question",
+   "detail": "The message matches the delivery rules.",
+   "tone": "neutral",
+   "data": {
+    "plan": [
+     "Find the order",
+     "Check the tracking",
+     "Read the delivery policy",
+     "Offer what the policy allows"
+    ],
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)",
+    "intent": "delivery",
+    "urgency": "normal",
+    "confidence": 0.8
+   },
+   "latency_ms": 1,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 2,
+   "at": "2026-12-30T00:23:55.495992+05:30",
+   "kind": "step",
+   "title": "Chose the next step",
+   "detail": "I need to see what this customer ordered.",
+   "tone": "neutral",
+   "data": {
+    "call": {
+     "args": {},
+     "tool": "lookup_order"
+    },
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)"
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 3,
+   "at": "2026-12-30T00:23:55.508451+05:30",
+   "kind": "tool",
+   "title": "Found 2 orders on this account",
+   "detail": "PM-1001: Arc desk lamp (shipped). PM-1011: Wool throw (delivered)",
+   "tone": "neutral",
+   "data": {
+    "args": {},
+    "tool": "lookup_order",
+    "result": {
+     "orders": [
+      {
+       "items": [
+        {
+         "qty": 1,
+         "sku": "LMP-ARC",
+         "name": "Arc desk lamp",
+         "in_stock": true,
+         "final_sale": false,
+         "price_cents": 6400
+        }
+       ],
+       "status": "shipped",
+       "order_no": "PM-1001",
+       "placed_on": "2026-12-15",
+       "paid_cents": 7150,
+       "already_resolved": [],
+       "delivery_fee_cents": 750
+      },
+      {
+       "items": [
+        {
+         "qty": 1,
+         "sku": "THR-WOL",
+         "name": "Wool throw",
+         "in_stock": true,
+         "final_sale": false,
+         "price_cents": 5800
+        }
+       ],
+       "status": "delivered",
+       "order_no": "PM-1011",
+       "placed_on": "2026-12-11",
+       "paid_cents": 6550,
+       "already_resolved": [],
+       "delivery_fee_cents": 750
+      }
+     ]
+    }
+   },
+   "latency_ms": 7,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 4,
+   "at": "2026-12-30T00:23:55.513395+05:30",
+   "kind": "step",
+   "title": "Chose the next step",
+   "detail": "Tracking will show where the parcel is.",
+   "tone": "neutral",
+   "data": {
+    "call": {
+     "args": {
+      "order_no": "PM-1001"
+     },
+     "tool": "check_shipment"
+    },
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)"
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 5,
+   "at": "2026-12-30T00:23:55.530565+05:30",
+   "kind": "tool",
+   "title": "The parcel is 6 days late but still moving",
+   "detail": "Held at the regional depot, onward trip booked",
+   "tone": "hold",
+   "data": {
+    "args": {
+     "order_no": "PM-1001"
+    },
+    "tool": "check_shipment",
+    "result": {
+     "status": "shipped",
+     "carrier": "Northline Post (simulated)",
+     "order_no": "PM-1001",
+     "tracking": "NL100177",
+     "days_late": 6,
+     "promised_on": "2026-12-23",
+     "carrier_note": "Held at the regional depot, onward trip booked",
+     "delivered_on": null,
+     "last_scan_on": "2026-12-28",
+     "counts_as_lost": false,
+     "days_since_delivery": null,
+     "days_since_last_scan": 1
+    }
+   },
+   "latency_ms": 12,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 6,
+   "at": "2026-12-30T00:23:55.535072+05:30",
+   "kind": "step",
+   "title": "Chose the next step",
+   "detail": "The handbook says what we can offer.",
+   "tone": "neutral",
+   "data": {
+    "call": {
+     "args": {
+      "query": "late delivery fee refund"
+     },
+     "tool": "search_policy"
+    },
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)"
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 7,
+   "at": "2026-12-30T00:23:55.547082+05:30",
+   "kind": "tool",
+   "title": "Read the store handbook",
+   "detail": "Shipping and delivery: Late deliveries",
+   "tone": "neutral",
+   "data": {
+    "args": {
+     "query": "late delivery fee refund"
+    },
+    "tool": "search_policy",
+    "result": {
+     "passages": [
+      {
+       "id": "shipping#2",
+       "body": "If a parcel arrives, or is still moving, 3 or more days after the promised date, we refund the delivery fee. The items themselves are not refunded while the parcel is still moving.",
+       "title": "Shipping and delivery",
+       "heading": "Late deliveries"
+      },
+      {
+       "id": "returns#2",
+       "body": "The customer replies to ask for a prepaid return label and sends the item back in its packaging. The refund is paid to the original payment method once the return reaches our warehouse. The delivery fee is not refunded.",
+       "title": "Returns",
+       "heading": "How a return works"
+      },
+      {
+       "id": "cancellations#1",
+       "body": "An order that has not shipped can be cancelled for a full refund including the delivery fee.",
+       "title": "Cancellations and order changes",
+       "heading": "Before shipping"
+      },
+      {
+       "id": "shipping#3",
+       "body": "If the carrier has not scanned a parcel for 10 days, we treat it as lost. The customer can choose a replacement or a full refund including the delivery fee.",
+       "title": "Shipping and delivery",
+       "heading": "Lost parcels"
+      }
+     ]
+    }
+   },
+   "latency_ms": 7,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 8,
+   "at": "2026-12-30T00:23:55.550972+05:30",
+   "kind": "step",
+   "title": "Chose the next step",
+   "detail": "I need to know what the policy allows for the arc desk lamp.",
+   "tone": "neutral",
+   "data": {
+    "call": {
+     "args": {
+      "sku": "LMP-ARC",
+      "kind": "refund",
+      "reason": "late",
+      "order_no": "PM-1001"
+     },
+     "tool": "check_refund_eligibility"
+    },
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)"
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 9,
+   "at": "2026-12-30T00:23:55.562949+05:30",
+   "kind": "tool",
+   "title": "Policy allows a $7.50 refund",
+   "detail": "The parcel is 6 days late.",
+   "tone": "good",
+   "data": {
+    "args": {
+     "sku": "LMP-ARC",
+     "kind": "refund",
+     "reason": "late",
+     "order_no": "PM-1001"
+    },
+    "tool": "check_refund_eligibility",
+    "result": {
+     "code": "late",
+     "policy": "shipping#2",
+     "review": [],
+     "allowed": true,
+     "explanation": "The parcel is 6 days late.",
+     "amount_cents": 750,
+     "needs_approval": false
+    }
+   },
+   "latency_ms": 7,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 10,
+   "at": "2026-12-30T00:23:55.567165+05:30",
+   "kind": "step",
+   "title": "Chose the next step",
+   "detail": "The policy allows a refund.",
+   "tone": "neutral",
+   "data": {
+    "call": {
+     "args": {
+      "sku": "LMP-ARC",
+      "reason": "late",
+      "order_no": "PM-1001"
+     },
+     "tool": "issue_refund"
+    },
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)"
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 11,
+   "at": "2026-12-30T00:23:55.581853+05:30",
+   "kind": "tool",
+   "title": "Refunded $7.50",
+   "detail": "The parcel is 6 days late.",
+   "tone": "good",
+   "data": {
+    "args": {
+     "sku": "LMP-ARC",
+     "reason": "late",
+     "order_no": "PM-1001"
+    },
+    "tool": "issue_refund",
+    "result": {
+     "code": "late",
+     "policy": "shipping#2",
+     "review": [],
+     "status": "done",
+     "explanation": "The parcel is 6 days late.",
+     "amount_cents": 750
+    }
+   },
+   "latency_ms": 10,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 12,
+   "at": "2026-12-30T00:23:55.585646+05:30",
+   "kind": "step",
+   "title": "Ready to answer",
+   "detail": "I have everything I need to answer.",
+   "tone": "neutral",
+   "data": {
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)"
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 13,
+   "at": "2026-12-30T00:23:55.590003+05:30",
+   "kind": "step",
+   "title": "Wrote a reply",
+   "detail": "",
+   "tone": "neutral",
+   "data": {
+    "draft": "Hi Maya,\n\nI checked the tracking for your arc desk lamp (PM-1001). It was due on 2026-12-23 and the carrier last scanned it on 2026-12-28. I'm sorry about this. We have refunded $7.50 for the delivery fee to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)",
+    "citations": [
+     "shipping#2"
+    ],
+    "confidence": 0.8
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 14,
+   "at": "2026-12-30T00:23:55.594587+05:30",
+   "kind": "check",
+   "title": "Checked the reply against the facts",
+   "detail": "Amounts, orders, claims and policy citations all match.",
+   "tone": "good",
+   "data": {},
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 15,
+   "at": "2026-12-30T00:23:55.601990+05:30",
+   "kind": "reply",
+   "title": "Sent the reply and closed the ticket",
+   "detail": "Hi Maya,\n\nI checked the tracking for your arc desk lamp (PM-1001). It was due on 2026-12-23 and the carrier last scanned it on 2026-12-28. I'm sorry about this. We have refunded $7.50 for the delivery fee to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
+   "tone": "good",
+   "data": {
+    "outcome": "refunded",
+    "citations": [
+     {
+      "id": "shipping#2",
+      "body": "If a parcel arrives, or is still moving, 3 or more days after the promised date, we refund the delivery fee. The items themselves are not refunded while the parcel is still moving.",
+      "title": "Shipping and delivery",
+      "heading": "Late deliveries"
+     }
+    ]
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  }
+ ]
+}

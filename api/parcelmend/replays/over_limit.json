@@ -1,0 +1,401 @@
+{
+ "scenario": "over_limit",
+ "engine": "Rules baseline (no AI model)",
+ "uses_ai": false,
+ "recorded_at": "2026-12-30T00:23:55.734373+05:30",
+ "active_ms": 121,
+ "cost_usd": 0.0,
+ "events": [
+  {
+   "seq": 1,
+   "at": "2026-12-30T00:23:55.756524+05:30",
+   "kind": "step",
+   "title": "Read the message: a problem with an item",
+   "detail": "The message matches the item problem rules.",
+   "tone": "neutral",
+   "data": {
+    "plan": [
+     "Find the order",
+     "Read the policy for faulty items",
+     "Refund or replace if allowed"
+    ],
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)",
+    "intent": "item_problem",
+    "urgency": "normal",
+    "confidence": 0.8
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 2,
+   "at": "2026-12-30T00:23:55.760425+05:30",
+   "kind": "step",
+   "title": "Chose the next step",
+   "detail": "I need to see what this customer ordered.",
+   "tone": "neutral",
+   "data": {
+    "call": {
+     "args": {},
+     "tool": "lookup_order"
+    },
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)"
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 3,
+   "at": "2026-12-30T00:23:55.768657+05:30",
+   "kind": "tool",
+   "title": "Found 2 orders on this account",
+   "detail": "PM-1013: Velvet cushion pair (processing). PM-1003: Linen armchair (delivered)",
+   "tone": "neutral",
+   "data": {
+    "args": {},
+    "tool": "lookup_order",
+    "result": {
+     "orders": [
+      {
+       "items": [
+        {
+         "qty": 1,
+         "sku": "CSH-PR",
+         "name": "Velvet cushion pair",
+         "in_stock": true,
+         "final_sale": false,
+         "price_cents": 4800
+        }
+       ],
+       "status": "processing",
+       "order_no": "PM-1013",
+       "placed_on": "2026-12-28",
+       "paid_cents": 5550,
+       "already_resolved": [],
+       "delivery_fee_cents": 750
+      },
+      {
+       "items": [
+        {
+         "qty": 1,
+         "sku": "CHR-LIN",
+         "name": "Linen armchair",
+         "in_stock": true,
+         "final_sale": false,
+         "price_cents": 42000
+        }
+       ],
+       "status": "delivered",
+       "order_no": "PM-1003",
+       "placed_on": "2026-12-13",
+       "paid_cents": 45900,
+       "already_resolved": [],
+       "delivery_fee_cents": 3900
+      }
+     ]
+    }
+   },
+   "latency_ms": 4,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 4,
+   "at": "2026-12-30T00:23:55.772942+05:30",
+   "kind": "step",
+   "title": "Chose the next step",
+   "detail": "The handbook says what we can offer.",
+   "tone": "neutral",
+   "data": {
+    "call": {
+     "args": {
+      "query": "item arrives damaged report problem"
+     },
+     "tool": "search_policy"
+    },
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)"
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 5,
+   "at": "2026-12-30T00:23:55.781255+05:30",
+   "kind": "tool",
+   "title": "Read the store handbook",
+   "detail": "Damaged, faulty or wrong items: Reporting a problem",
+   "tone": "neutral",
+   "data": {
+    "args": {
+     "query": "item arrives damaged report problem"
+    },
+    "tool": "search_policy",
+    "result": {
+     "passages": [
+      {
+       "id": "damaged-items#1",
+       "body": "If an item arrives damaged, faulty, not as described or is the wrong item, report it within 30 days of delivery. The customer can choose a replacement or a refund. The item does not need to be sent back.",
+       "title": "Damaged, faulty or wrong items",
+       "heading": "Reporting a problem"
+      },
+      {
+       "id": "damaged-items#3",
+       "body": "Reports made 31 to 45 days after delivery are an exception and need a team member's approval. After 45 days we decline refunds, but the warranty may still apply.",
+       "title": "Damaged, faulty or wrong items",
+       "heading": "Late reports"
+      },
+      {
+       "id": "damaged-items#2",
+       "body": "If the item is out of stock we refund it instead.",
+       "title": "Damaged, faulty or wrong items",
+       "heading": "When a replacement is not possible"
+      },
+      {
+       "id": "returns#3",
+       "body": "Items marked final sale cannot be returned for a change of mind. They are still covered if they arrive damaged or faulty.",
+       "title": "Returns",
+       "heading": "Final sale items"
+      }
+     ]
+    }
+   },
+   "latency_ms": 4,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 6,
+   "at": "2026-12-30T00:23:55.785046+05:30",
+   "kind": "step",
+   "title": "Chose the next step",
+   "detail": "I need to know what the policy allows for the linen armchair.",
+   "tone": "neutral",
+   "data": {
+    "call": {
+     "args": {
+      "sku": "CHR-LIN",
+      "kind": "refund",
+      "reason": "damaged",
+      "order_no": "PM-1003"
+     },
+     "tool": "check_refund_eligibility"
+    },
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)"
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 7,
+   "at": "2026-12-30T00:23:55.797195+05:30",
+   "kind": "tool",
+   "title": "Policy allows a $420.00 refund, with approval",
+   "detail": "Reported 5 days after delivery.",
+   "tone": "hold",
+   "data": {
+    "args": {
+     "sku": "CHR-LIN",
+     "kind": "refund",
+     "reason": "damaged",
+     "order_no": "PM-1003"
+    },
+    "tool": "check_refund_eligibility",
+    "result": {
+     "code": "fault_in_window",
+     "policy": "damaged-items#1",
+     "review": [
+      "$420.00 is above the $100.00 automatic refund limit"
+     ],
+     "allowed": true,
+     "explanation": "Reported 5 days after delivery.",
+     "amount_cents": 42000,
+     "needs_approval": true
+    }
+   },
+   "latency_ms": 7,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 8,
+   "at": "2026-12-30T00:23:55.801084+05:30",
+   "kind": "step",
+   "title": "Chose the next step",
+   "detail": "The policy allows a refund.",
+   "tone": "neutral",
+   "data": {
+    "call": {
+     "args": {
+      "sku": "CHR-LIN",
+      "reason": "damaged",
+      "order_no": "PM-1003"
+     },
+     "tool": "issue_refund"
+    },
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)"
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 9,
+   "at": "2026-12-30T00:23:55.820348+05:30",
+   "kind": "approval",
+   "title": "Paused: a refund needs your approval",
+   "detail": "$420.00 is above the $100.00 automatic refund limit.",
+   "tone": "hold",
+   "data": {
+    "result": {
+     "code": "fault_in_window",
+     "policy": "damaged-items#1",
+     "review": [
+      "$420.00 is above the $100.00 automatic refund limit"
+     ],
+     "status": "needs_approval",
+     "explanation": "Reported 5 days after delivery.",
+     "amount_cents": 42000
+    },
+    "enforced_in": "code"
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 10,
+   "at": "2026-12-30T00:23:55.836213+05:30",
+   "kind": "approval",
+   "title": "You approved the refund",
+   "detail": "Approved during recording",
+   "tone": "good",
+   "data": {
+    "approval_id": "ede2ecf5-9ad2-46c0-b133-785058b7f2a9",
+    "amount_cents": null
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 11,
+   "at": "2026-12-30T00:23:55.854568+05:30",
+   "kind": "tool",
+   "title": "Refunded $420.00",
+   "detail": "Reported 5 days after delivery.",
+   "tone": "good",
+   "data": {
+    "args": {
+     "sku": "CHR-LIN",
+     "reason": "damaged",
+     "order_no": "PM-1003"
+    },
+    "tool": "issue_refund",
+    "result": {
+     "code": "fault_in_window",
+     "policy": "damaged-items#1",
+     "review": [
+      "$420.00 is above the $100.00 automatic refund limit"
+     ],
+     "status": "done",
+     "explanation": "Reported 5 days after delivery.",
+     "amount_cents": 42000
+    }
+   },
+   "latency_ms": 9,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 12,
+   "at": "2026-12-30T00:23:55.859542+05:30",
+   "kind": "step",
+   "title": "Ready to answer",
+   "detail": "I have everything I need to answer.",
+   "tone": "neutral",
+   "data": {
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)"
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 13,
+   "at": "2026-12-30T00:23:55.864129+05:30",
+   "kind": "step",
+   "title": "Wrote a reply",
+   "detail": "",
+   "tone": "neutral",
+   "data": {
+    "draft": "Hi Priya,\n\nI'm sorry about this. We have refunded $420.00 for your linen armchair to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
+    "usage": {
+     "cost_usd": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0
+    },
+    "engine": "Rules baseline (no AI model)",
+    "citations": [
+     "damaged-items#1"
+    ],
+    "confidence": 0.8
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 14,
+   "at": "2026-12-30T00:23:55.869528+05:30",
+   "kind": "check",
+   "title": "Checked the reply against the facts",
+   "detail": "Amounts, orders, claims and policy citations all match.",
+   "tone": "good",
+   "data": {},
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 15,
+   "at": "2026-12-30T00:23:55.876217+05:30",
+   "kind": "reply",
+   "title": "Sent the reply and closed the ticket",
+   "detail": "Hi Priya,\n\nI'm sorry about this. We have refunded $420.00 for your linen armchair to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
+   "tone": "good",
+   "data": {
+    "outcome": "refunded",
+    "citations": [
+     {
+      "id": "damaged-items#1",
+      "body": "If an item arrives damaged, faulty, not as described or is the wrong item, report it within 30 days of delivery. The customer can choose a replacement or a refund. The item does not need to be sent back.",
+      "title": "Damaged, faulty or wrong items",
+      "heading": "Reporting a problem"
+     }
+    ]
+   },
+   "latency_ms": 0,
+   "cost_usd": 0.0
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+"""Spending caps. Money is reserved before a call and settled after, so parallel runs cannot overshoot."""
+
+from collections.abc import Awaitable, Callable
+from datetime import UTC, date, datetime
+
+from sqlalchemy import select, update
+from sqlalchemy.dialects.postgresql import insert
+
+from .config import get_settings
+from .db import tx
+from .llm.base import CaseView, Provider, Usage
+from .models import DailySpend
+
+
+class CapReached(Exception):
+    def __init__(self, scope: str) -> None:
+        super().__init__(f"{scope} spending cap reached")
+        self.scope = scope
+
+
+def _today() -> date:
+    return datetime.now(UTC).date()
+
+
+async def _reserve(amount: float) -> None:
+    async with tx() as db:
+        await db.execute(insert(DailySpend).values(day=_today()).on_conflict_do_nothing())
+        total = DailySpend.spent_usd + DailySpend.reserved_usd + amount
+        row = await db.execute(
+            update(DailySpend)
+            .where(DailySpend.day == _today(), total <= get_settings().daily_cap_usd)
+            .values(reserved_usd=DailySpend.reserved_usd + amount)
+            .returning(DailySpend.day)
+        )
+        if row.first() is None:
+            raise CapReached("daily")
+
+
+async def _settle(day: date, reserved: float, actual: float) -> None:
+    async with tx() as db:
+        await db.execute(
+            update(DailySpend)
+            .where(DailySpend.day == day)
+            .values(reserved_usd=DailySpend.reserved_usd - reserved, spent_usd=DailySpend.spent_usd + actual)
+        )
+
+
+async def spent_today() -> float:
+    async with tx() as db:
+        row = await db.scalar(select(DailySpend).where(DailySpend.day == _today()))
+        return row.spent_usd + row.reserved_usd if row else 0.0
+
+
+async def metered[T](
+    provider: Provider, call: Callable[[CaseView], Awaitable[tuple[T, Usage]]], view: CaseView, run_spent: float
+) -> tuple[T, Usage]:
+    """Call a model within the per-run and daily caps."""
+    estimate = provider.estimate_usd(view)
+    if estimate == 0:
+        return await call(view)
+    if run_spent + estimate > get_settings().run_cap_usd:
+        raise CapReached("run")
+    day = _today()
+    await _reserve(estimate)
+    actual = estimate  # if the call dies we do not know what it cost, so assume the worst
+    try:
+        value, usage = await call(view)
+        actual = usage.cost_usd
+        return value, usage
+    finally:
+        await _settle(day, estimate, actual)

@@ -18,6 +18,8 @@ from parcelmend import rag
         ("how long until the refund appears on my statement", "refunds#2"),
         ("change the delivery address", "cancellations#3"),
         ("can I have a discount code", "refunds#4"),
+        ("How long does it take for a refund to show up on my card?", "refunds#2"),
+        ("What does your warranty cover?", "warranty#1"),
     ],
 )
 async def test_expected_section_is_retrieved(query, expected):

@@ -11,6 +11,7 @@ import math
 import re
 from collections import Counter
 from dataclasses import asdict, dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -52,16 +53,30 @@ def _words(text: str) -> list[str]:
     return [re.sub(r"(ing|ed|es|s)$", "", w) if len(w) > 4 else w for w in words if w not in STOP]
 
 
-def embed_local(text: str) -> list[float]:
+def _features(text: str) -> Counter[str]:
     features: Counter[str] = Counter()
     for word in _words(text):
         features[f"w:{word}"] += 3
         padded = f"^{word}$"
         features.update(f"t:{padded[i : i + 3]}" for i in range(len(padded) - 2))
+    return features
+
+
+@lru_cache
+def _rarity() -> tuple[int, dict[str, int]]:
+    """How many handbook sections use each feature. "Refund" is everywhere, "warranty" is not."""
+    passages = load_policies()
+    seen = Counter(f for p in passages for f in _features(f"{p.title}. {p.heading}. {p.body}"))
+    return len(passages), dict(seen)
+
+
+def embed_local(text: str) -> list[float]:
+    total, seen = _rarity()
     vector = [0.0] * LOCAL_DIMS
-    for feature, count in features.items():
+    for feature, count in _features(text).items():
         digest = int.from_bytes(hashlib.blake2b(feature.encode(), digest_size=8).digest())
-        vector[digest % LOCAL_DIMS] += math.copysign(1 + math.log(count), 1 if digest >> 63 else -1)
+        weight = (1 + math.log(count)) * math.log(1 + total / (1 + seen.get(feature, 0)))
+        vector[digest % LOCAL_DIMS] += math.copysign(weight, 1 if digest >> 63 else -1)
     norm = math.sqrt(sum(v * v for v in vector)) or 1.0
     return [v / norm for v in vector]
 

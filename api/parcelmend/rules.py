@@ -43,6 +43,8 @@ class Facts:
     delivered_on: date | None
     refunds_90d: int
     resolved_scopes: frozenset[str] = frozenset()
+    auto_refunded_cents: int = 0  # already paid to this customer without a person agreeing
+    auto_replaced_cents: int = 0  # value of goods already sent out the same way
 
 
 @dataclass(frozen=True)
@@ -94,11 +96,15 @@ def evaluate(
         return base
 
     review = list(base.review)
-    if kind == "refund" and base.total_cents > refund_limit:
-        review.append(f"{money(base.total_cents)} is above the {money(refund_limit)} automatic refund limit")
-    if kind == "replacement" and f.item_cents > replacement_limit:
+    # Limits are cumulative per customer, so a large refund cannot be split into small ones.
+    if kind == "refund" and base.total_cents + f.auto_refunded_cents > refund_limit:
+        earlier = f" together with {money(f.auto_refunded_cents)} refunded earlier" if f.auto_refunded_cents else ""
+        review.append(f"{money(base.total_cents)}{earlier} is above the {money(refund_limit)} automatic refund limit")
+    if kind == "replacement" and f.item_cents + f.auto_replaced_cents > replacement_limit:
+        earlier = f" together with {money(f.auto_replaced_cents)} replaced earlier" if f.auto_replaced_cents else ""
         review.append(
-            f"The item is worth {money(f.item_cents)}, above the {money(replacement_limit)} automatic replacement limit"
+            f"An item worth {money(f.item_cents)}{earlier} is above the {money(replacement_limit)} "
+            "automatic replacement limit"
         )
     if f.refunds_90d >= FREQUENT_REFUNDS:
         review.append(f"The customer already had {f.refunds_90d} refunds in the last 90 days")

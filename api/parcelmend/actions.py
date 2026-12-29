@@ -10,7 +10,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .config import get_settings
@@ -69,12 +69,26 @@ async def _load_facts(db: AsyncSession, run: Run, order: Order, sku: str) -> tup
     customer = await db.get_one(Customer, {"session_id": run.session_id, "id": run.customer_id})
     session = await db.get_one(Session, run.session_id)
     past = list(await db.scalars(select(Resolution).filter_by(**key)))
-    recent = await db.scalar(
-        select(func.count(func.distinct(Resolution.run_id)))
-        .join(Order, (Order.session_id == Resolution.session_id) & (Order.order_no == Resolution.order_no))
-        .where(Order.session_id == run.session_id, Order.customer_id == run.customer_id,
-               Resolution.kind == "refund", Resolution.run_id.is_not(None), Resolution.run_id != run.id)
-    )  # fmt: skip
+    # What this customer has already received in this shop, across all their orders and runs
+    history = (
+        await db.execute(
+            select(Resolution, OrderItem.price_cents * OrderItem.qty)
+            .join(Order, (Order.session_id == Resolution.session_id) & (Order.order_no == Resolution.order_no))
+            .outerjoin(
+                OrderItem,
+                (OrderItem.session_id == Resolution.session_id)
+                & (OrderItem.order_no == Resolution.order_no)
+                & (OrderItem.sku == Resolution.scope),
+            )
+            .where(
+                Order.session_id == run.session_id,
+                Order.customer_id == run.customer_id,
+                Resolution.run_id.is_not(None),
+            )
+        )
+    ).all()
+    earlier_refund_runs = {r.run_id for r, _ in history if r.kind == "refund" and r.run_id != run.id}
+    unattended = [(r, value or 0) for r, value in history if r.approval_id is None]
     facts = Facts(
         as_of=session.as_of,
         order_status=order.status,
@@ -88,8 +102,10 @@ async def _load_facts(db: AsyncSession, run: Run, order: Order, sku: str) -> tup
         promised_on=shipment.promised_on,
         last_scan_on=shipment.last_scan_on,
         delivered_on=shipment.delivered_on,
-        refunds_90d=customer.refunds_90d + (recent or 0),
+        refunds_90d=customer.refunds_90d + len(earlier_refund_runs),
         resolved_scopes=frozenset(r.scope for r in past),
+        auto_refunded_cents=sum(r.amount_cents for r, _ in unattended if r.kind == "refund"),
+        auto_replaced_cents=sum(value for r, value in unattended if r.kind == "replacement"),
     )
     return facts, past
 
@@ -116,6 +132,8 @@ async def check(run_id: uuid.UUID, kind: Kind, order_no: str, sku: str, reason: 
 async def resolve(run_id: uuid.UUID, kind: Kind, order_no: str, sku: str, reason: Reason) -> Outcome:
     async with tx() as db:
         run = await db.get_one(Run, run_id)
+        # Lock the customer first: limits span orders, so two orders must not be judged at the same time.
+        await db.get_one(Customer, {"session_id": run.session_id, "id": run.customer_id}, with_for_update=True)
         order = await owned_order(db, run, order_no, lock=True)
         facts, past = await _load_facts(db, run, order, sku)
 
