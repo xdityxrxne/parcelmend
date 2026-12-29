@@ -7,6 +7,7 @@ CaseView and goes through the same guards as a hosted model.
 """
 
 import re
+from datetime import date
 from typing import Any, get_args
 
 from ..rules import Kind, Reason, money
@@ -92,6 +93,11 @@ def _result(view: CaseView, tool: str, sku: str | None = None) -> dict[str, Any]
             found: dict[str, Any] = o["result"]
             return found
     return None
+
+
+def _day(iso: str) -> str:
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d:%B}"
 
 
 class BaselineProvider:
@@ -192,7 +198,7 @@ class BaselineProvider:
         if shipment and shipment["status"] == "shipped":
             lines.append(
                 f"I checked the tracking for your {items[0]['name'].lower()} ({order['order_no']}). It was due on "
-                f"{shipment['promised_on']} and the carrier last scanned it on {shipment['last_scan_on']}."
+                f"{_day(shipment['promised_on'])} and the carrier last scanned it on {_day(shipment['last_scan_on'])}."
             )
         for item in items:
             check = _result(view, "check_refund_eligibility", item["sku"])

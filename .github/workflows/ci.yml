@@ -1,0 +1,47 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: api } }
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: parcelmend, POSTGRES_PASSWORD: parcelmend, POSTGRES_DB: parcelmend_test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U parcelmend" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://parcelmend:parcelmend@localhost:5432/parcelmend_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run mypy parcelmend
+      - run: uv run pytest -q # includes a small evaluation subset and the hostile-model check
+      - run: uv run alembic check
+
+  web:
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run lint && npm run types
+
+  browser:
+    runs-on: ubuntu-24.04
+    needs: [api, web]
+    env: { SESSIONS_PER_HOUR_IP: 500, RUNS_PER_HOUR_IP: 500 }
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --wait web
+      - run: docker compose run --rm e2e
+      - if: failure()
+        run: docker compose logs --no-color

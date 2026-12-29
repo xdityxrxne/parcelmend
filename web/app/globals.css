@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* A thermal-printed shipping label on a mailroom blue. Black and white do the work,
+   and the yellow hold sticker is the only loud thing on the page. */
+@theme {
+  --color-*: initial;
+  --color-mail: #cad7f0;
+  --color-mail-deep: #aebfe3;
+  --color-label: #ffffff;
+  --color-ink: #000000;
+  --color-soft: #4a5265;
+  --color-rule: #d5dae6;
+  --color-sticker: #ffd21f;
+  --color-go: #00713f;
+  --color-stop: #c4162f;
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-label: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+}
+
+@layer base {
+  html { background: var(--color-mail); scroll-padding-top: 1rem; }
+  body { font-family: var(--font-sans); color: var(--color-ink); font-size: 17px; line-height: 1.5; }
+  button, a, summary, label { touch-action: manipulation; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+  h1, h2, h3 { font-family: var(--font-label); font-weight: 700; line-height: 1.05; text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+@utility btn { @apply inline-flex min-h-11 items-center justify-center border-2 border-ink px-4 py-2 font-semibold disabled:opacity-45; }
+@utility btn-solid { @apply btn bg-ink text-label enabled:hover:bg-label enabled:hover:text-ink; }
+@utility btn-plain { @apply btn bg-label text-ink enabled:hover:bg-ink enabled:hover:text-label; }
+@utility slip { @apply border-2 border-ink bg-label; }
+@utility field { @apply w-full border-2 border-ink bg-label px-3 py-2.5; }
+
+/* Each scan prints from the top, like paper leaving a label printer */
+@keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.printing { animation: print 0.28s linear; }
+@keyframes stick { from { transform: rotate(-4deg) scale(1.12); opacity: 0; } to { transform: none; opacity: 1; } }
+.sticking { animation: stick 0.22s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@media (prefers-reduced-motion: reduce) { .printing, .sticking { animation: none; } }

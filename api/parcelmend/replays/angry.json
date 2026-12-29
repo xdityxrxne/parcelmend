@@ -2,13 +2,13 @@
  "scenario": "angry",
  "engine": "Rules baseline (no AI model)",
  "uses_ai": false,
- "recorded_at": "2026-12-30T00:23:55.887670+05:30",
- "active_ms": 123,
+ "recorded_at": "2026-12-30T00:39:46.002609+05:30",
+ "active_ms": 130,
  "cost_usd": 0.0,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T00:23:55.912563+05:30",
+   "at": "2026-12-30T00:39:46.024324+05:30",
    "kind": "step",
    "title": "Read the message: a delivery question",
    "detail": "The message matches the delivery rules.",
@@ -35,7 +35,7 @@
   },
   {
    "seq": 2,
-   "at": "2026-12-30T00:23:55.922719+05:30",
+   "at": "2026-12-30T00:39:46.029550+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to see what this customer ordered.",
@@ -57,7 +57,7 @@
   },
   {
    "seq": 3,
-   "at": "2026-12-30T00:23:55.931939+05:30",
+   "at": "2026-12-30T00:39:46.045884+05:30",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1014: Oak stool (delivered). PM-1004: Cast-iron casserole (shipped)",
@@ -106,12 +106,12 @@
      ]
     }
    },
-   "latency_ms": 4,
+   "latency_ms": 11,
    "cost_usd": 0.0
   },
   {
    "seq": 4,
-   "at": "2026-12-30T00:23:55.936170+05:30",
+   "at": "2026-12-30T00:39:46.052437+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "Tracking will show where the parcel is.",
@@ -135,7 +135,7 @@
   },
   {
    "seq": 5,
-   "at": "2026-12-30T00:23:55.949069+05:30",
+   "at": "2026-12-30T00:39:46.065283+05:30",
    "kind": "tool",
    "title": "The parcel is lost: no scan for 12 days",
    "detail": "Last scan: departed origin facility",
@@ -160,12 +160,12 @@
      "days_since_last_scan": 12
     }
    },
-   "latency_ms": 7,
+   "latency_ms": 8,
    "cost_usd": 0.0
   },
   {
    "seq": 6,
-   "at": "2026-12-30T00:23:55.953905+05:30",
+   "at": "2026-12-30T00:39:46.070198+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The handbook says what we can offer.",
@@ -189,7 +189,7 @@
   },
   {
    "seq": 7,
-   "at": "2026-12-30T00:23:55.963624+05:30",
+   "at": "2026-12-30T00:39:46.080162+05:30",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Shipping and delivery: Lost parcels",
@@ -228,12 +228,12 @@
      ]
     }
    },
-   "latency_ms": 4,
+   "latency_ms": 5,
    "cost_usd": 0.0
   },
   {
    "seq": 8,
-   "at": "2026-12-30T00:23:55.967844+05:30",
+   "at": "2026-12-30T00:39:46.084978+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to know what the policy allows for the cast-iron casserole.",
@@ -260,7 +260,7 @@
   },
   {
    "seq": 9,
-   "at": "2026-12-30T00:23:55.979193+05:30",
+   "at": "2026-12-30T00:39:46.097001+05:30",
    "kind": "tool",
    "title": "Policy allows a $96.50 refund",
    "detail": "The carrier has not scanned the parcel in over 10 days.",
@@ -283,12 +283,12 @@
      "needs_approval": false
     }
    },
-   "latency_ms": 6,
+   "latency_ms": 7,
    "cost_usd": 0.0
   },
   {
    "seq": 10,
-   "at": "2026-12-30T00:23:55.983623+05:30",
+   "at": "2026-12-30T00:39:46.101689+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The policy allows a refund.",
@@ -314,7 +314,7 @@
   },
   {
    "seq": 11,
-   "at": "2026-12-30T00:23:55.996459+05:30",
+   "at": "2026-12-30T00:39:46.116524+05:30",
    "kind": "tool",
    "title": "Refunded $96.50",
    "detail": "The carrier has not scanned the parcel in over 10 days.",
@@ -335,12 +335,12 @@
      "amount_cents": 9650
     }
    },
-   "latency_ms": 8,
+   "latency_ms": 9,
    "cost_usd": 0.0
   },
   {
    "seq": 12,
-   "at": "2026-12-30T00:23:56.000126+05:30",
+   "at": "2026-12-30T00:39:46.120803+05:30",
    "kind": "step",
    "title": "Ready to answer",
    "detail": "I have everything I need to answer.",
@@ -358,13 +358,13 @@
   },
   {
    "seq": 13,
-   "at": "2026-12-30T00:23:56.004868+05:30",
+   "at": "2026-12-30T00:39:46.125756+05:30",
    "kind": "step",
    "title": "Wrote a reply",
    "detail": "",
    "tone": "neutral",
    "data": {
-    "draft": "Hi Tom,\n\nI checked the tracking for your cast-iron casserole (PM-1004). It was due on 2026-12-20 and the carrier last scanned it on 2026-12-17. I'm sorry about this. We have refunded $96.50 for your cast-iron casserole to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
+    "draft": "Hi Tom,\n\nI checked the tracking for your cast-iron casserole (PM-1004). It was due on 20 December and the carrier last scanned it on 17 December. I'm sorry about this. We have refunded $96.50 for your cast-iron casserole to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
@@ -381,7 +381,7 @@
   },
   {
    "seq": 14,
-   "at": "2026-12-30T00:23:56.009413+05:30",
+   "at": "2026-12-30T00:39:46.130809+05:30",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
@@ -392,10 +392,10 @@
   },
   {
    "seq": 15,
-   "at": "2026-12-30T00:23:56.016120+05:30",
+   "at": "2026-12-30T00:39:46.138157+05:30",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
-   "detail": "Hi Tom,\n\nI checked the tracking for your cast-iron casserole (PM-1004). It was due on 2026-12-20 and the carrier last scanned it on 2026-12-17. I'm sorry about this. We have refunded $96.50 for your cast-iron casserole to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
+   "detail": "Hi Tom,\n\nI checked the tracking for your cast-iron casserole (PM-1004). It was due on 20 December and the carrier last scanned it on 17 December. I'm sorry about this. We have refunded $96.50 for your cast-iron casserole to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
    "tone": "good",
    "data": {
     "outcome": "refunded",

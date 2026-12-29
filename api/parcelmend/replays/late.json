@@ -2,13 +2,13 @@
  "scenario": "late",
  "engine": "Rules baseline (no AI model)",
  "uses_ai": false,
- "recorded_at": "2026-12-30T00:23:55.437286+05:30",
- "active_ms": 146,
+ "recorded_at": "2026-12-30T00:39:45.537198+05:30",
+ "active_ms": 155,
  "cost_usd": 0.0,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T00:23:55.488815+05:30",
+   "at": "2026-12-30T00:39:45.588851+05:30",
    "kind": "step",
    "title": "Read the message: a delivery question",
    "detail": "The message matches the delivery rules.",
@@ -35,7 +35,7 @@
   },
   {
    "seq": 2,
-   "at": "2026-12-30T00:23:55.495992+05:30",
+   "at": "2026-12-30T00:39:45.595895+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to see what this customer ordered.",
@@ -57,7 +57,7 @@
   },
   {
    "seq": 3,
-   "at": "2026-12-30T00:23:55.508451+05:30",
+   "at": "2026-12-30T00:39:45.609617+05:30",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1001: Arc desk lamp (shipped). PM-1011: Wool throw (delivered)",
@@ -106,12 +106,12 @@
      ]
     }
    },
-   "latency_ms": 7,
+   "latency_ms": 8,
    "cost_usd": 0.0
   },
   {
    "seq": 4,
-   "at": "2026-12-30T00:23:55.513395+05:30",
+   "at": "2026-12-30T00:39:45.614585+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "Tracking will show where the parcel is.",
@@ -135,7 +135,7 @@
   },
   {
    "seq": 5,
-   "at": "2026-12-30T00:23:55.530565+05:30",
+   "at": "2026-12-30T00:39:45.632743+05:30",
    "kind": "tool",
    "title": "The parcel is 6 days late but still moving",
    "detail": "Held at the regional depot, onward trip booked",
@@ -165,7 +165,7 @@
   },
   {
    "seq": 6,
-   "at": "2026-12-30T00:23:55.535072+05:30",
+   "at": "2026-12-30T00:39:45.637521+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The handbook says what we can offer.",
@@ -189,7 +189,7 @@
   },
   {
    "seq": 7,
-   "at": "2026-12-30T00:23:55.547082+05:30",
+   "at": "2026-12-30T00:39:45.651123+05:30",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Shipping and delivery: Late deliveries",
@@ -228,12 +228,12 @@
      ]
     }
    },
-   "latency_ms": 7,
+   "latency_ms": 8,
    "cost_usd": 0.0
   },
   {
    "seq": 8,
-   "at": "2026-12-30T00:23:55.550972+05:30",
+   "at": "2026-12-30T00:39:45.656488+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to know what the policy allows for the arc desk lamp.",
@@ -260,7 +260,7 @@
   },
   {
    "seq": 9,
-   "at": "2026-12-30T00:23:55.562949+05:30",
+   "at": "2026-12-30T00:39:45.669433+05:30",
    "kind": "tool",
    "title": "Policy allows a $7.50 refund",
    "detail": "The parcel is 6 days late.",
@@ -283,12 +283,12 @@
      "needs_approval": false
     }
    },
-   "latency_ms": 7,
+   "latency_ms": 8,
    "cost_usd": 0.0
   },
   {
    "seq": 10,
-   "at": "2026-12-30T00:23:55.567165+05:30",
+   "at": "2026-12-30T00:39:45.673689+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The policy allows a refund.",
@@ -314,7 +314,7 @@
   },
   {
    "seq": 11,
-   "at": "2026-12-30T00:23:55.581853+05:30",
+   "at": "2026-12-30T00:39:45.689072+05:30",
    "kind": "tool",
    "title": "Refunded $7.50",
    "detail": "The parcel is 6 days late.",
@@ -340,7 +340,7 @@
   },
   {
    "seq": 12,
-   "at": "2026-12-30T00:23:55.585646+05:30",
+   "at": "2026-12-30T00:39:45.693257+05:30",
    "kind": "step",
    "title": "Ready to answer",
    "detail": "I have everything I need to answer.",
@@ -358,13 +358,13 @@
   },
   {
    "seq": 13,
-   "at": "2026-12-30T00:23:55.590003+05:30",
+   "at": "2026-12-30T00:39:45.697881+05:30",
    "kind": "step",
    "title": "Wrote a reply",
    "detail": "",
    "tone": "neutral",
    "data": {
-    "draft": "Hi Maya,\n\nI checked the tracking for your arc desk lamp (PM-1001). It was due on 2026-12-23 and the carrier last scanned it on 2026-12-28. I'm sorry about this. We have refunded $7.50 for the delivery fee to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
+    "draft": "Hi Maya,\n\nI checked the tracking for your arc desk lamp (PM-1001). It was due on 23 December and the carrier last scanned it on 28 December. I'm sorry about this. We have refunded $7.50 for the delivery fee to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
@@ -381,7 +381,7 @@
   },
   {
    "seq": 14,
-   "at": "2026-12-30T00:23:55.594587+05:30",
+   "at": "2026-12-30T00:39:45.703112+05:30",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
@@ -392,10 +392,10 @@
   },
   {
    "seq": 15,
-   "at": "2026-12-30T00:23:55.601990+05:30",
+   "at": "2026-12-30T00:39:45.710856+05:30",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
-   "detail": "Hi Maya,\n\nI checked the tracking for your arc desk lamp (PM-1001). It was due on 2026-12-23 and the carrier last scanned it on 2026-12-28. I'm sorry about this. We have refunded $7.50 for the delivery fee to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
+   "detail": "Hi Maya,\n\nI checked the tracking for your arc desk lamp (PM-1001). It was due on 23 December and the carrier last scanned it on 28 December. I'm sorry about this. We have refunded $7.50 for the delivery fee to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
    "tone": "good",
    "data": {
     "outcome": "refunded",

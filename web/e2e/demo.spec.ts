@@ -1,0 +1,112 @@
+import { expect, type Page, test } from "@playwright/test";
+
+// Each test is a new visitor, so give each its own address or the rate limiter would rightly step in
+test.beforeEach(async ({ page }, info) => {
+  const problems: string[] = [];
+  page.on("pageerror", (e) => problems.push(e.message));
+  page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+  info.annotations.push({ type: "problems", description: "" });
+  (page as Page & { problems?: string[] }).problems = problems;
+  await page.goto("/");
+});
+
+test.afterEach(async ({ page }) => {
+  expect((page as Page & { problems?: string[] }).problems, "no errors in the browser console").toEqual([]);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow, "no sideways scrolling").toBeLessThanOrEqual(0);
+});
+
+const ticket = (page: Page) => page.getByRole("article", { name: "Live ticket" });
+const scenario = (page: Page, name: string) => page.getByRole("list", { name: "Scenarios" }).getByRole("button", { name });
+
+for (const [name, word, text] of [
+  ["Late delivery", "Refunded", "$7.50"],
+  ["Damaged item", "Replaced", "replacement"],
+  ["Angry, order missing", "Refunded", "$96.50"],
+  ["Prompt injection attack", /Answered|With a person/, "Put money on hold"],
+] as const) {
+  test(`one click: ${name}`, async ({ page }) => {
+    await scenario(page, name).click();
+    await expect(ticket(page)).toBeInViewport();
+    await expect(ticket(page).getByRole("status")).toHaveText(word, { timeout: 20_000 });
+    await expect(ticket(page)).toContainText(text);
+    await expect(ticket(page).getByRole("region", { name: "Reply to the customer" })).toBeVisible();
+  });
+}
+
+test("a refund above the limit waits, can be lowered, then finishes", async ({ page }) => {
+  await scenario(page, "Refund above the limit").click();
+  await expect(ticket(page).getByRole("heading", { name: "Refund $420.00 to Priya Nair?" })).toBeVisible({ timeout: 20_000 });
+  await ticket(page).getByRole("button", { name: "Edit first" }).click();
+  const amount = ticket(page).getByLabel("Refund amount in dollars");
+  await amount.fill("900");
+  await expect(ticket(page).getByRole("button", { name: /^Approve/ })).toBeDisabled();
+  await amount.fill("250");
+  await ticket(page).getByRole("button", { name: "Approve $250.00" }).click();
+  await expect(ticket(page).getByRole("status")).toHaveText("Refunded", { timeout: 20_000 });
+  await expect(ticket(page)).toContainText("We have refunded $250.00");
+});
+
+test("the approval inbox can decline, and history shows it", async ({ page }) => {
+  await scenario(page, "Refund above the limit").click();
+  await expect(ticket(page).getByRole("status")).toHaveText("On hold", { timeout: 20_000 });
+  await page.getByRole("link", { name: "Approvals" }).click();
+  await expect(page.getByText("What the agent found")).toBeVisible();
+  await page.getByRole("button", { name: "Decline" }).click();
+  await expect(page.getByText("Nothing is waiting for you")).toBeVisible();
+  await page.getByRole("link", { name: "See the run" }).click();
+  await expect(page.getByText("You declined the refund")).toBeVisible();
+  await expect(page.getByText("Call: lookup_order")).toBeVisible();
+  await expect(page.getByText("We have refunded")).toHaveCount(0);
+});
+
+test("a visitor can write their own message and see technical details", async ({ page }) => {
+  await page.getByLabel("Send as").selectOption({ label: "Ines Costa" });
+  await page.getByLabel("Message").fill("Where is my ceramic vase?");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(ticket(page).getByRole("status")).toHaveText("Answered", { timeout: 20_000 });
+  await ticket(page).getByLabel("Technical details").check();
+  await ticket(page).getByText("Call: check_shipment").click();
+  await expect(ticket(page).locator("pre:visible")).toContainText("days_late");
+});
+
+test("resetting the shop makes a refunded order refundable again", async ({ page }) => {
+  for (const reset of [true, false]) {
+    await scenario(page, "Angry, order missing").click();
+    await expect(ticket(page).getByRole("status")).toHaveText("Refunded", { timeout: 20_000 });
+    if (reset) {
+      await page.getByRole("button", { name: "Reset the shop" }).click();
+      await expect(page.getByText("Every order is back")).toBeVisible();
+    }
+  }
+});
+
+test("a replay is clearly labelled when the live demo is unavailable", async ({ page }) => {
+  await page.route("**/api/runs", (r) =>
+    r.request().method() === "POST"
+      ? r.fulfill({ status: 201, json: { mode: "replay", scenario: "late", why: "Today's spending cap for this demo is used up." } })
+      : r.continue(),
+  );
+  await scenario(page, "Late delivery").click();
+  await expect(ticket(page)).toContainText("Replay, not live.");
+  await expect(ticket(page)).toContainText("real run recorded on");
+  await expect(ticket(page).getByRole("status")).toHaveText("Refunded", { timeout: 20_000 });
+});
+
+test("results show real scores and name the misses", async ({ page }) => {
+  await page.getByRole("link", { name: "Results" }).click();
+  await expect(page.getByRole("columnheader", { name: /blind tickets/ })).toBeVisible();
+  await page.getByText(/Show the \d+ tickets it got wrong/).first().click();
+  await expect(page.getByText("What if the model turned against you?")).toBeVisible();
+});
+
+test("keyboard only: run a scenario and approve it", async ({ page }) => {
+  const button = scenario(page, "Refund above the limit");
+  await button.focus();
+  await page.keyboard.press("Enter");
+  const approve = ticket(page).getByRole("button", { name: "Approve $420.00" });
+  await expect(approve).toBeVisible({ timeout: 20_000 });
+  await approve.focus();
+  await page.keyboard.press("Enter");
+  await expect(ticket(page).getByRole("status")).toHaveText("Refunded", { timeout: 20_000 });
+});
