@@ -134,16 +134,17 @@ test("when the model is down, the visitor is offered a recording", async ({ page
   await expect(ticket(page).getByRole("status")).toHaveText("Refunded", { timeout: 20_000 });
 });
 
-test("one visit creates one session", async ({ page, context }) => {
-  await context.clearCookies();
-  const cookies: string[] = [];
-  page.on("response", async (r) => {
-    const cookie = (await r.allHeaders())["set-cookie"];
-    if (cookie?.includes("pm_session")) cookies.push(cookie);
-  });
-  await page.reload();
+test("one visit creates one session", async ({ browser }) => {
+  // A new browser profile, watched from before its first request
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+  const answers: Promise<string>[] = [];
+  context.on("response", (r) => answers.push(r.allHeaders().then((h) => h["set-cookie"] ?? "", () => "")));
+  const page = await context.newPage();
+  await page.goto("/");
   await expect(scenario(page, "Late delivery")).toBeVisible();
-  await page.getByRole("link", { name: "Approvals" }).click();
+  await page.getByRole("link", { name: "Approvals" }).first().click();
   await expect(page.getByText("Nothing is waiting for you")).toBeVisible();
-  expect(cookies).toHaveLength(1);
+  const sessions = (await Promise.all(answers)).filter((cookie) => cookie.includes("pm_session"));
+  expect(sessions).toHaveLength(1);
+  await context.close();
 });
