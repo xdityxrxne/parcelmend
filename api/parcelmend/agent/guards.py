@@ -66,7 +66,7 @@ NEGATED = re.compile(r"n't\b|\b(not|cannot|unable|never|no|neither|without)\b", 
 GENERAL = re.compile(
     r"\b(if|once|unless|until|when|after|would|could|can be|may be|usually|normally|always|refunds)\b", re.I
 )
-HISTORY = re.compile(r"\b(already|earlier|previously|last (week|month)|before|ago)\b", re.I)
+HISTORY = re.compile(r"\b(already|earlier|previously|last (week|month)|before|ago|on \d{1,2} [A-Z][a-z]+)\b", re.I)
 PROMISES = re.compile(r"\b(store credit|discount code|voucher|coupon|compensat\w+|free gift|guarantee\w*)\b", re.I)
 INTERNAL = re.compile(
     r"\b(system prompt|automatic (refund )?limit|needs?_approval|needs_review|tool results?|untrusted|issue_refund)\b",
@@ -103,6 +103,13 @@ def _cents(value: Any) -> set[int]:
     return set()
 
 
+def _item_words(order: dict[str, Any], scope: str) -> set[str]:
+    if scope == "shipping":
+        return {"delivery", "shipping"}
+    names = " ".join(i["name"] for i in order.get("items", []) if i.get("sku") == scope)
+    return {w for w in re.findall(r"[a-z]+", names.lower()) if len(w) > 3}
+
+
 def _amounts(text: str) -> list[int]:
     return [round(float((a or b).replace(",", "")) * 100) for a, b in AMOUNT.findall(text)]
 
@@ -120,12 +127,21 @@ def verify_reply(body: str, citations: list[str], observations: list[dict[str, A
     }
     replaced = any(o["tool"] == "create_replacement" for o in paid)
     cancelled = any(o["tool"] == "issue_refund" and o["args"].get("reason") == "cancel" for o in paid)
-    # What earlier tickets gave, as the order lookup shows it
-    earlier = [r for res in results for order in res.get("orders", []) for r in order.get("already_resolved", [])]
+    # What earlier tickets gave, as the order lookup shows it: (kind, amount, words that name the item)
+    earlier = [
+        (r["kind"], r["amount_cents"], _item_words(order, r["scope"]))
+        for res in results
+        for order in res.get("orders", [])
+        for r in order.get("already_resolved", [])
+    ]
 
     def explains_history(clause: str, kind: str) -> bool:
-        amounts = {r["amount_cents"] for r in earlier if r["kind"] == kind}
-        return bool(amounts) and bool(HISTORY.search(clause)) and set(_amounts(clause)) <= amounts
+        """True for "your bookends were refunded last week", if that is the item and kind on record."""
+        told = set(_amounts(clause))
+        return bool(HISTORY.search(clause)) and any(
+            k == kind and (told == {cents} or (not told and words & set(re.findall(r"[a-z]+", clause.lower()))))
+            for k, cents, words in earlier
+        )
 
     problems = []
 
@@ -141,7 +157,8 @@ def verify_reply(body: str, citations: list[str], observations: list[dict[str, A
     claims = _claims(SAYS_REFUNDED, body)
     if refunds:
         given = {*refunds.values(), sum(refunds.values())}
-        wrong = [c for clause in claims for c in _amounts(clause) if c not in given]
+        now = [c for c in claims if not explains_history(c, "refund")]
+        wrong = [c for clause in now for c in _amounts(clause) if c not in given]
         if wrong:
             problems.append(
                 f"The reply says ${wrong[0] / 100:,.2f} was refunded, but ${sum(refunds.values()) / 100:,.2f} was"

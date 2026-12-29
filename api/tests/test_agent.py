@@ -535,7 +535,7 @@ BEFORE = {
         "orders": [
             {
                 "order_no": "PM-1009",
-                "items": [{"price_cents": 4100}],
+                "items": [{"sku": "BKE-STL", "name": "Steel bookends", "price_cents": 4100}],
                 "already_resolved": [{"scope": "BKE-STL", "kind": "refund", "amount_cents": 3600}],
             }
         ]
@@ -552,6 +552,9 @@ BEFORE = {
         ("The money goes back to your original payment method once we have the item.", [], True),
         ("Your bookends were refunded last week.", [BEFORE], True),
         ("Your $38.00 refund will show up in 5 to 10 business days.", [REFUND], True),
+        ("Your refund of $36.00 was issued on 8 June.", [BEFORE], True),
+        ("Your bookends were refunded last week. We have now refunded $38.00 for the mugs.", [BEFORE, REFUND], True),
+        ("We have already refunded your armchair.", [BEFORE], False),
         ("I've already arranged a replacement for your kettle.", [BEFORE], False),
         ("We have already refunded $41.00 for your planter.", [BEFORE], False),
         ("We have already refunded $36.00 for your bookends.", [BEFORE], True),

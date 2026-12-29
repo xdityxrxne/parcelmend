@@ -38,6 +38,9 @@ MAX_BODY_BYTES = 32_000
 MAX_STREAMS_PER_VISITOR = 4
 MAX_STREAMS_PER_ADDRESS = 30
 MAX_STREAMS = 200
+MAX_WAIT_STREAM_S = 300  # after this a paused run needs no stream: the page reconnects on a decision
+QUIET_AFTER_S = 900
+last_visit = time.monotonic()
 STREAM_LIFETIME_S = 600  # the browser reconnects by itself and carries on where it was
 open_streams: Counter[str] = Counter()  # by visitor and by address
 
@@ -73,11 +76,14 @@ async def _clean_up() -> None:
 
 
 async def _pick_up_strays() -> None:
-    """Every minute, continue runs whose worker disappeared, for example during a rolling deploy."""
+    """Every minute, continue runs whose worker disappeared, for example during a rolling deploy.
+    Without recent visitors there is nothing to find, so it leaves the database alone."""
     while True:
         await asyncio.sleep(60)
+        if time.monotonic() - last_visit > QUIET_AFTER_S:
+            continue
         try:
-            await runner.recover()
+            await runner.recover(older_than_s=30)
         except Exception:
             log.exception("could not look for interrupted runs")
 
@@ -167,6 +173,8 @@ async def visitor(
     request: Request, response: Response, pm_session: Annotated[str | None, Cookie()] = None
 ) -> uuid.UUID:
     """The visitor's session, created with its own copy of the shop on first contact."""
+    global last_visit
+    last_visit = time.monotonic()
     s = get_settings()
     try:
         sid = uuid.UUID(pm_session) if pm_session else None
@@ -191,8 +199,8 @@ Visitor = Annotated[uuid.UUID, Depends(visitor)]
 
 @app.get("/api/health")
 async def health() -> dict[str, str]:
-    async with db.tx() as s:
-        await s.execute(text("select 1"))
+    """Answers once start-up has finished, which includes reaching the database. It doesn't query the
+    database again: hosts call this every few seconds, and that would keep a sleeping database awake."""
     return {"status": "ok"}
 
 
@@ -355,12 +363,12 @@ async def stream_events(
         raise HTTPException(429, "Too many open connections. Close other tabs of this demo and try again.")
 
     async def feed() -> AsyncIterator[ServerSentEvent]:
-        seen, deadline = last_event_id, time.monotonic() + STREAM_LIFETIME_S
+        seen, started = last_event_id, time.monotonic()
         if full():  # several arrived at the same moment
             return
         open_streams.update([me, address])
         try:
-            while time.monotonic() < deadline and not await request.is_disconnected():
+            while time.monotonic() - started < STREAM_LIFETIME_S and not await request.is_disconnected():
                 async with db.tx() as s:
                     # finished_at is written after the last event, so nothing can be missed
                     run = await s.get(Run, run_id)
@@ -369,7 +377,8 @@ async def stream_events(
                 for e in events:
                     seen = e.seq
                     yield ServerSentEvent(json.dumps(event_public(e)), id=str(e.seq), event="step")
-                if run is None or (run.finished_at and not events):
+                abandoned = run and run.status == "waiting" and time.monotonic() - started > MAX_WAIT_STREAM_S
+                if run is None or abandoned or (run.finished_at and not events):
                     yield ServerSentEvent("{}", event="end")
                     return
                 await asyncio.sleep(1.0 if run.status == "waiting" else 0.2)

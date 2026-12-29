@@ -99,7 +99,7 @@ export default function Demo() {
         <div ref={label} className="lg:sticky lg:top-4">
           {run.error && <Problem>{run.error}</Problem>}
           {run.playback ? (
-            <Label playback={run.playback} steps={run.steps} waiting={run.waiting} finished={run.finished} technical={technical} onTechnical={setTechnical} lost={run.lost}
+            <Label playback={run.playback} steps={run.steps} waiting={run.waiting} finished={run.finished} technical={technical} onTechnical={setTechnical} lost={run.lost} onDecided={run.listen}
               onReplay={() => run.playback?.scenario && void run.playRecording(run.playback.ticket, run.playback.scenario, "The AI model is not available right now.")} />
           ) : !run.error && (
             <div className="grid min-h-60 place-items-center border-2 border-dashed border-ink p-8 text-center lg:min-h-[420px]">

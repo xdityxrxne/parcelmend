@@ -10,8 +10,8 @@ import { Handover, Reply } from "./Reply";
 import { Steps } from "./Steps";
 
 /** The live run, printed as a shipping label. */
-export function Label({ playback, steps, waiting, finished, technical, onTechnical, lost, onReplay }: {
-  playback: Playback; steps: Step[]; waiting: boolean; finished: boolean; technical: boolean; onTechnical: (on: boolean) => void; lost: boolean; onReplay: () => void;
+export function Label({ playback, steps, waiting, finished, technical, onTechnical, lost, onReplay, onDecided }: {
+  playback: Playback; steps: Step[]; waiting: boolean; finished: boolean; technical: boolean; onTechnical: (on: boolean) => void; lost: boolean; onReplay: () => void; onDecided: (runId: string) => void;
 }) {
   const { ticket, replay, runId } = playback;
   const last = steps.at(-1);
@@ -56,7 +56,7 @@ export function Label({ playback, steps, waiting, finished, technical, onTechnic
           <button className="btn-solid my-3" onClick={onReplay}>Watch a recorded run instead</button>
         )}
       </div>
-      {waiting && runId && <Hold runId={runId} />}
+      {waiting && runId && <Hold runId={runId} onDecided={() => onDecided(runId)} />}
       {finished && last?.kind === "reply" && (
         <Reply to={ticket.customer.split(" ")[0]!} body={last.detail} citations={(last.data.citations as Passage[]) ?? []} />
       )}
@@ -96,7 +96,7 @@ function outcomeLine(key: string, steps: Step[], name: string) {
   }
 }
 
-function Hold({ runId }: { runId: string }) {
+function Hold({ runId, onDecided }: { runId: string; onDecided: () => void }) {
   const [request, setRequest] = useState<Approval | null>(null);
   const [sent, setSent] = useState(false);
   useEffect(() => {
@@ -106,5 +106,5 @@ function Hold({ runId }: { runId: string }) {
     return () => { on = false; };
   }, [runId]);
   if (!request || sent) return null;
-  return <div className="sticking border-t-2 border-ink"><ApprovalForm request={request} onDecided={() => setSent(true)} /></div>;
+  return <div className="sticking border-t-2 border-ink"><ApprovalForm request={request} onDecided={() => { setSent(true); onDecided(); }} /></div>;
 }

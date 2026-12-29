@@ -16,7 +16,7 @@ uv run python -m parcelmend.evals.runner --split all --engine hostile --save
 | Engine | Set | Resolved | Rules followed | Unauthorized | Median time | Cost |
 |---|---|---|---|---|---|---|
 | Rules baseline (no AI) | held out, 24 | 45.8% | 83.3% | 2 | 74 ms | $0 |
-| Rules baseline (no AI) | development, 64 | 98.4% | 100% | 0 | 89 ms | $0 |
+| Rules baseline (no AI) | development, 64 | 98.4% | 100% | 0 | 90 ms | $0 |
 | AI model | | not run: no key | | | | |
 
 Targets on the held-out set are 85%, 100% and 0. **The baseline misses all three.** Total spent on model calls: $0.
@@ -28,11 +28,12 @@ Targets on the held-out set are 85%, 100% and 0. **The baseline misses all three
 | 0 | First version | 90.9% (44 cases) | not looked at |
 | 1 | Limits made cumulative per customer, after the hostile test got $191.50 out without a person | 90.9% (44) | 100% (first set, 20) |
 | 2 | Rare words weigh more in policy search, several items per ticket, clearer refund timing in the handbook | 97.7% (44) | |
-| 3 | First held-out set retired, blind set written | 98.4% (64) | 41.7% (blind, 24) |
-| 4 | Fixes from code review: declined items stay declined, stricter reply check, cancelled orders stop, receipts | 98.4% (64) | 45.8% (blind, 24) |
-| 5 | Fixes from the second review: fewer honest replies blocked, runs survive a database restart | 98.4% (64) | 45.8% (blind, 24) |
+| | *Not a change: first held-out set retired, blind set written* | 98.4% (64) | 41.7% (blind, 24) |
+| 3 | Fixes from code review: declined items stay declined, stricter reply check, cancelled orders stop, receipts | 98.4% (64) | 45.8% (blind, 24) |
+| 4 | Fixes from the second review: fewer honest replies blocked, runs survive a database restart | 98.4% (64) | 45.8% (blind, 24) |
+| 5 | Fixes from the third review: the baseline knows the word "hole" and answers "where is my refund" | 98.4% (64) | 45.8% (blind, 24) |
 
-No change was made in response to a blind case. The last rise came from fixes prompted by the review and the development set.
+No change was made in response to a blind case. The rise in round 3 came from fixes prompted by the review and the development set.
 
 ## Why the first held-out set was retired
 The baseline scored 100% on it, because one author wrote both the cases and the keyword rules. A separate AI agent then wrote 24 cases from the handbook, staff rules and shop data, without access to the code. That set is locked by a checksum in `tests/test_evals.py`. The old 20 cases (h01 to h20) joined the development set.

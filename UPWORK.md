@@ -15,7 +15,7 @@ AI support agent that resolves tickets and asks before it pays
 - Resolved [x]% of 24 tickets written by an evaluator that never saw the code. The simple rule-based version it replaces resolves 45.8%.
 - Average model cost of $[x] and [x] seconds per ticket.
 - With the model swapped for a hostile one that tries to refund everything, the most it took from one ticket before a person was asked was $95 in cash and $89 in goods. It never touched another customer's order.
-- 187 automated tests on the server, plus 30 browser tests on desktop and phone.
+- 192 automated tests on the server, plus 30 browser tests on desktop and phone.
 
 The shop, its customers and its payments are simulated. You can try the live demo without an account: [link]
 
@@ -46,5 +46,5 @@ Take them again after the AI model is connected: `docker compose run --rm e2e`.
 
 ## Three lines for proposals
 I built a support agent that looks up orders, checks the rules and issues refunds, and stops to ask a person above a limit you set.
-Limits are enforced in code: I replaced the model with a hostile one, and it couldn't take more than $95 in cash and $89 in goods per ticket, or touch another customer's order.
+Limits are enforced in code: I replaced the model with a hostile one, and in 88 test tickets it took at most $95 in cash and $89 in goods from any one, and never touched another customer's order.
 Try it in one click, no account needed: [link]. The test scores are on the site, including what it gets wrong.

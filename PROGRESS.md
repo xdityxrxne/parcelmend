@@ -9,7 +9,7 @@
 - [x] First independent review: 19 findings, all fixed, with regression tests for the behaviour that changed
 - [x] Final improvement pass: best 5 of 10 built (DECISIONS.md)
 - [x] Second independent review: 20 findings, all fixed
-- [ ] Third independent review
+- [x] Third independent review: one serious finding, about hosting, and eight lesser ones. All fixed
 
 ## Next
 Everything left needs the owner: see NEEDS_ME.md.

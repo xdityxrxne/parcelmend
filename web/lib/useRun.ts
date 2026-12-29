@@ -30,6 +30,7 @@ export function useRun() {
   const [starting, setStarting] = useState(false);
   const [lost, setLost] = useState(false);
   const source = useRef<EventSource | null>(null);
+  const seen = useRef(new Set<number>());
 
   useEffect(() => () => source.current?.close(), []);
 
@@ -49,18 +50,24 @@ export function useRun() {
 
   /** Follow a run. The browser resumes dropped streams itself, but gives up when a reconnect is refused. */
   const listen = useCallback((runId: string) => {
-    const seen = new Set<number>();
+    source.current?.close();
+    let last: Step | null = null;
     const open = (attempt: number) => {
       const events = new EventSource(`/api/runs/${runId}/events`);
       source.current = events;
       events.addEventListener("step", (e) => {
         const step = JSON.parse(e.data) as Step;
         attempt = 0;
-        if (seen.has(step.seq)) return;
-        seen.add(step.seq);
+        if (seen.current.has(step.seq)) return;
+        seen.current.add(step.seq);
+        last = step;
         setQueue((q) => [...q, step]);
       });
-      events.addEventListener("end", () => events.close());
+      events.addEventListener("end", () => {
+        events.close();
+        // A paused run ends its stream after a while. The page reconnects when someone decides.
+        if (last && !FINAL.includes(last.kind) && !(last.kind === "approval" && last.tone === "hold")) setLost(true);
+      });
       events.addEventListener("error", () => {
         if (events.readyState !== EventSource.CLOSED || source.current !== events) return;
         if (attempt >= 4) {
@@ -98,6 +105,7 @@ export function useRun() {
           return;
         }
         setPlayback({ ticket, mode: "live", runId: run.run_id, replay: null, scenario: body.scenario ?? null });
+        seen.current = new Set();
         listen(run.run_id);
       } catch (e) {
         setPlayback(null);
@@ -122,5 +130,5 @@ export function useRun() {
   const last = steps.at(-1);
   const finished = last !== undefined && FINAL.includes(last.kind);
   const waiting = playback?.mode === "live" && queue.length === 0 && last?.kind === "approval" && last.tone === "hold";
-  return { playback, steps, error, starting, finished, waiting, busy: starting || (playback !== null && !finished && !waiting && !lost), lost, start, clear, playRecording };
+  return { playback, steps, error, starting, finished, waiting, busy: starting || (playback !== null && !finished && !waiting && !lost), lost, start, clear, playRecording, listen };
 }

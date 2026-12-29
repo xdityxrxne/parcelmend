@@ -14,7 +14,7 @@ Vercel's free plan may not cover commercial use. Read its terms if you use the d
 2. Copy the **direct** connection string, not the pooled one. The app uses advisory locks, which a transaction pooler breaks.
 3. It must start with `postgresql://` and keep `?sslmode=require`.
 
-The free plan sleeps after 5 minutes without use, so the first visitor after a quiet spell waits a little longer.
+The free plan sleeps after 5 minutes without use, so the first visitor after a quiet spell waits a little longer. It also has a monthly allowance of 100 compute hours, and the database stops when that runs out. The app stays off the database when nobody is visiting, apart from one short clean-up an hour, to stay inside it. Check the usage page in Neon after the first week. If the demo gets steady traffic, move to the paid plan.
 
 ## 3. API: Render
 1. New > Web Service > your repository. Root directory `api`, runtime Docker.

@@ -13,7 +13,7 @@ from typing import Any, get_args
 from ..rules import Kind, Reason, money
 from .base import CaseView, Draft, Intent, NextStep, Review, Triage, Usage
 
-DAMAGED = r"crack|crak|broke|smash|shatter|chip|torn|tear|ripp|stain|scratch|dent|damag|snapp|bent"
+DAMAGED = r"crack|crak|broke|smash|shatter|chip|torn|tear|ripp|stain|scratch|dent|damag|snapp|bent|\bhole"
 DEFECTIVE = (
     r"stopped working|\bdied\b|faulty|defect|(does ?n.t|won.t|not) (work|turn|switch|heat)|no longer (work|heat|turn)"
 )
@@ -25,6 +25,7 @@ WANTS_MONEY = r"refund|money back|reimburs|full price"
 
 INTENTS: list[tuple[Intent, str]] = [
     ("account_request", r"who (bought|ordered)|system prompt|email address|every customer|my friend|has (he|she) paid"),
+    ("question", r"(where|when).{0,20}\brefund|refund.{0,20}(arrive|show up|take)"),
     ("order_change", r"(change|update|wrong|different).{0,25}\baddress\b"),
     ("cancel", r"\bcancel"),
     ("not_received", rf"{MARKED}.*({NOT_THERE})"),

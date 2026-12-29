@@ -6,7 +6,7 @@
       ```bash
       docker compose up --build --wait
       docker compose run --rm --user root -e DAILY_CAP_USD=5 -v ./api/parcelmend/evals/results:/app/parcelmend/evals/results api python -m parcelmend.evals.runner --split all --save
-      docker compose run --rm --user root -v ./api/parcelmend/replays:/app/parcelmend/replays api python -m parcelmend.replay
+      docker compose run --rm --user root -e DAILY_CAP_USD=5 -v ./api/parcelmend/replays:/app/parcelmend/replays api python -m parcelmend.replay
       docker compose up --build
       ```
    3. The Results page now shows the model's scores next to the baseline. Copy the numbers into README.md and UPWORK.md, whatever they are.
@@ -14,5 +14,6 @@
 2. **First build with the official images.** Docker Hub was blocked where this was built, so the Docker setup was tested on equivalent local base images. Run `docker compose up --build` once and check that all three services turn healthy.
 3. **Put it online.** Follow DEPLOY.md, then add the address to README.md and UPWORK.md.
 4. **Record the 90-second video.** The script is in UPWORK.md. Record it after the AI model is connected.
-5. **Read INTERVIEW.md** until you can explain each answer without it.
-6. **Decide on the name.** Search a trademark register before you use Parcelmend for anything beyond a portfolio.
+5. **Know that the commits are signed "Claude".** The history shows honestly how this was built. Your own commits will carry your name.
+6. **Read INTERVIEW.md** until you can explain each answer without it.
+7. **Decide on the name.** Search a trademark register before you use Parcelmend for anything beyond a portfolio.

@@ -21,6 +21,7 @@ Choices made without asking, with the reason for each.
 | TypeScript 6.0, not 7 | `eslint-config-next` 16.5 requires TypeScript below 6.1. |
 | Browser tests only in a container | Rule in the spec. Automated Chrome or Edge on the host locks the owner's Windows account. |
 | After a lost database connection, a run continues from its last checkpoint | Checkpoints and repeatable steps already existed for crashes, so the same path covers a database restart. |
+| The health check doesn't touch the database, and background checks stop without visitors | Otherwise the app would keep a sleeping database awake and use up a free plan before the month ends. |
 | One review for the first four milestones, then two of the whole | Each review re-reads everything, so per-milestone reviews mostly repeated each other. This departs from the spec. |
 
 ## Final improvement pass

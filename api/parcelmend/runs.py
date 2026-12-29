@@ -6,7 +6,7 @@ import time
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import psycopg
@@ -261,11 +261,14 @@ class Runner:
         self.start(run_id, resume=True)
         return run_id
 
-    async def recover(self) -> int:
+    async def recover(self, older_than_s: float = 0) -> int:
         """Continue every run that nobody is working on. Paused runs keep waiting."""
-        mine = {run_id for run_id, _ in self._tasks.values()}
+        born_before = datetime.now(UTC) - timedelta(seconds=older_than_s)  # leaves just-created runs to their maker
         async with tx() as db:
-            unfinished = list(await db.scalars(select(Run.id).where(Run.status == "running")))
+            unfinished = list(
+                await db.scalars(select(Run.id).where(Run.status == "running", Run.created_at <= born_before))
+            )
+        mine = {run_id for run_id, _ in self._tasks.values()}
         strays = [run_id for run_id in unfinished if run_id not in mine]
         for run_id in strays:
             self.start(run_id, resume=True)

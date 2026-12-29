@@ -295,3 +295,27 @@ async def test_old_shops_are_purged(visit):
     async with tx() as s:
         assert await s.get(Session, sid) is None
         assert await s.scalar(select(func.count()).select_from(Order).where(Order.session_id == sid)) == 0
+
+
+async def test_an_idle_server_leaves_the_database_alone(app, monkeypatch):
+    """Found in review: constant small queries would use up a free database's monthly allowance."""
+
+    def untouched(*a, **k):
+        raise AssertionError("the database was used")
+
+    async with httpx.AsyncClient(base_url=app, trust_env=False) as host:
+        monkeypatch.setattr(main.db, "tx", untouched)
+        assert (await host.get("/api/health")).status_code == 200
+
+
+async def test_a_paused_stream_ends_and_a_new_one_carries_on(visit, monkeypatch):
+    monkeypatch.setattr(main, "MAX_WAIT_STREAM_S", 0)
+    c = visit()
+    run_id = await start(c, scenario="over_limit")
+    events = await asyncio.wait_for(watch(c, run_id), 20)
+    async with c.stream("GET", f"/api/runs/{run_id}/events", headers={"last-event-id": str(events[-1]["seq"])}) as r:
+        assert "event: end" in [line async for line in r.aiter_lines()]
+    [a] = (await c.get("/api/approvals")).json()
+    await c.post(f"/api/approvals/{a['id']}", json={"decision": "approve"})
+    rest = await asyncio.wait_for(watch(c, run_id, since=events[-1]["seq"]), 20)
+    assert rest[-1]["kind"] == "reply"
