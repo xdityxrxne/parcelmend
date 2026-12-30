@@ -53,7 +53,7 @@ export function activity(steps: Step[]): Activity[] {
 export function readReply(body: string) {
   const [text = "", receipt = ""] = body.split(/\n+Your receipt:\n/);
   return {
-    text: text.replace(/\s*-?\s*Larkmoor Home support\s*$/, "").trim(),
+    text: text.replace(/\s*-?\s*Larkmoor Home support\s*$/, "").replace(/\s*(Best|Best wishes|Kind regards|Regards|Thanks),\s*$/i, "").trim(),
     receipt: receipt.split("\n").map((l) => l.replace(/^- /, "").trim()).filter(Boolean),
   };
 }

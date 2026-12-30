@@ -671,3 +671,17 @@ async def test_baseline_tells_refund_requests_from_refund_questions(message, int
 
     triage, _ = await BaselineProvider().triage(CaseView(message=message, customer_name="A B", today="2026-06-15"))
     assert triage.intent == intent
+
+
+@pytest.mark.parametrize(
+    ("text_", "ok"),
+    [
+        ("Hi Priya, we have looked into it. Lkmo.hm/sup", False),
+        ("Track it at https://larkmoor.example/track", False),
+        ("Write to help@larkmoor.example and we will sort it out.", False),
+        ("See larkmoorhome.com for more.", False),
+        ("Hi Priya, you can choose a refund and/or ask our team. It takes 5 to 10 business days.", True),
+    ],
+)
+def test_a_reply_cannot_contain_a_made_up_link(text_, ok):
+    assert (verify_reply(text_, [], []) == []) is ok

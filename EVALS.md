@@ -48,6 +48,8 @@ All on development cases. The free plan allows 500 requests a day per model, so 
 | 4 | 3.5 Flash-Lite | The same gate before handing a claim over, and a newer model | **98.4% (all 64)** |
 | 5 | 3.5 Flash-Lite | A replacement nobody asked for is held, in code. A hint in the prompt had not been enough | 5 of 5 re-run, then **100% (all 64)** on the frozen code |
 
+After the blind run, live use showed one flaw the tests had missed: the model signed off with a garbled web address. Replies no longer have a sign-off, and code rejects any link the shop didn't provide. The 95.8% was measured before this change and the blind set was not run again.
+
 What this taught: seven of the first eleven misses had one cause. The model read the handbook, did its own date arithmetic and refused claims that the rules allow. More instructions didn't change that. Taking the decision away from it did.
 
 ## Why the first held-out set was retired

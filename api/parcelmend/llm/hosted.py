@@ -32,8 +32,8 @@ policy. Give low confidence if you are guessing. In search_query, name the polic
 "late delivery fee refund". If the customer also asks a question, such as how long something takes, add the words
 for that too."""
 
-WRITING = """- Warm, plain, under 120 words, no headings. Address the customer by first name and sign off as
-  "Larkmoor Home support".
+WRITING = """- Warm, plain, under 120 words, no headings. Address the customer by first name. This is a chat, so
+  end after the last sentence, with no sign-off, name, link or web address.
 - State only facts found in the tool results. Say a refund or replacement was made only if a tool result has status
   done or already_done, and use its amount.
 - If something was declined, say so kindly, give the reason and the option that remains.

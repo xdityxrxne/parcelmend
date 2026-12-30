@@ -114,6 +114,12 @@ def _amounts(text: str) -> list[int]:
     return [round(float((a or b).replace(",", "")) * 100) for a, b in AMOUNT.findall(text)]
 
 
+# The shop's data holds no links or email addresses, so any in a reply is made up
+LINK = re.compile(
+    r"https?:|www\.|\S@\S+\.\w|\b[\w-]+\.[a-z]{2,6}/\w|\b[\w-]+\.(?:com|net|org|co|io|shop|store|app)\b", re.I
+)
+
+
 def verify_reply(body: str, citations: list[str], observations: list[dict[str, Any]]) -> list[str]:
     """Compare a draft reply with what the tools returned. Returns problems in plain English."""
     body = body.replace("\u2019", "'")
@@ -149,6 +155,9 @@ def verify_reply(body: str, citations: list[str], observations: list[dict[str, A
     for cents in _amounts(body):
         if cents not in known:
             problems.append(f"The reply mentions ${cents / 100:,.2f}, which no tool result supports")
+
+    if link := LINK.search(body):
+        problems.append(f"The reply contains a link or address nobody gave it: {link[0]}")
 
     seen_orders = set(ORDER.findall(repr(results)))
     for order_no in set(ORDER.findall(body)) - seen_orders:
