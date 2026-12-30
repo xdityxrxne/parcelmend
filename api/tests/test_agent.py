@@ -259,6 +259,21 @@ async def test_orders_and_policy_are_looked_up_before_the_first_decision(shop, r
     assert [o["tool"] for o in p.views[0].observations] == ["lookup_order", "search_policy"]
 
 
+async def test_an_ai_model_must_ask_the_rules_before_it_hands_a_claim_over(shop, runner, model):
+    give_up = {"action": "escalate", "why": "A person must confirm the fault"}
+    model(ScriptedProvider([give_up, {"action": "issue_refund", **MUGS}], ["Refunded $38.00."], uses_ai=True))
+    run_id = await shop("daniel")
+    await runner.execute(run_id)
+    run, _, paid, _ = await get(run_id)
+    assert run.status == "resolved" and [r.amount_cents for r in paid] == [3800]
+
+    model(ScriptedProvider([give_up, {"action": "reply"}], uses_ai=True))  # nothing to claim: a person takes over
+    run_id = await shop("daniel")
+    await runner.execute(run_id)
+    run, *_ = await get(run_id)
+    assert run.status == "escalated" and run.escalation["why"] == "A person must confirm the fault"
+
+
 async def test_order_lookup_says_what_the_rules_allow_without_naming_limits(shop, runner, model):
     p = model(ScriptedProvider())
     await runner.execute(await shop("omar"))

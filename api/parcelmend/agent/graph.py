@@ -146,13 +146,19 @@ async def decide(s: State) -> Command[Literal["decide", "act", "draft", "verify"
     update: State = {"steps": steps, "spent": spent}
     if claim_only:
         update["claim"] = "asked"
+        if step.action == "reply" and s.get("escalate_why"):
+            emit("step", "Decided a person should handle this", s["escalate_why"], "hold", **meta)
+            return Command(goto="escalate", update=update)
         if step.action == "reply" and not step.reply and s.get("held"):
             emit("step", "Kept its reply", step.why, **meta)
             return Command(goto="verify", update=update | {"draft": s["held"], "drafts": 1})
-    if step.action == "reply" and _rules_not_asked(s) and get_provider().uses_ai:
-        emit("check", "Held the reply: the shop's rules were not asked", "The agent can't decide a claim on its own. "
+    if step.action in ("reply", "escalate") and _rules_not_asked(s) and get_provider().uses_ai:
+        what = "reply" if step.action == "reply" else "handover"
+        emit("check", f"Held the {what}: the shop's rules were not asked", "The agent can't decide a claim on its own. "
              "It has to name the claim, and the rules decide.", "hold", enforced_in="code", **meta)  # fmt: skip
-        if step.reply:
+        if step.action == "escalate":
+            update["escalate_why"] = step.why
+        elif step.reply:
             update["held"] = _reply_of(step)
         return Command(goto="decide", update=update | {"claim": "ask"})
     if step.action == "reply" and step.reply:
