@@ -14,7 +14,7 @@ from starlette.routing import Route
 
 from parcelmend import budget
 from parcelmend.config import Settings
-from parcelmend.llm.base import CaseView, ModelError
+from parcelmend.llm.base import CaseView, ModelError, QuotaUsedUp
 from parcelmend.llm.hosted import HostedProvider
 
 TRIAGE = {"intent": "delivery", "urgency": "high", "summary": "Lamp is late", "plan": ["Check it"], "confidence": 0.9,
@@ -90,6 +90,63 @@ async def test_an_outage_gives_up_after_the_configured_attempts(server, settings
     with pytest.raises(ModelError):
         await budget.metered(p, p.triage, VIEW, 0)
     assert len(seen) == 2  # one try and one retry, with no hidden retries inside the client
+
+
+def limit(message):
+    return 429, {"error": {"message": message, "type": "tokens", "code": "rate_limit_exceeded"}}
+
+
+async def test_a_busy_minute_is_waited_out(server, settings):
+    answers, seen = server
+    settings.llm_max_wait_s = 5
+    answers += [limit("Rate limit reached. Please try again in 0.2s."), (200, answer(json.dumps(TRIAGE)))]
+    p = HostedProvider()
+    value, usage = await budget.metered(p, p.triage, VIEW, 0)
+    assert value.intent == "delivery" and len(seen) == 2
+    assert usage.tokens_in == 1000  # the refused request cost nothing
+
+
+async def test_a_visitor_is_not_kept_waiting_for_a_minute(server, settings):
+    answers, seen = server
+    settings.llm_max_wait_s = 5
+    answers += [limit("Please try again in 48.5s.")] * 3
+    p = HostedProvider()
+    with pytest.raises(ModelError):
+        await budget.metered(p, p.triage, VIEW, 0)
+    assert len(seen) == 1
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Quota exceeded for metric: generate_content_free_tier_requests, quotaId: GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+        "Rate limit reached for model on tokens per day (TPD): Limit 200000. Please try again in 3m12.5s.",
+    ],
+)
+async def test_an_empty_daily_allowance_switches_to_replays(server, message):
+    answers, seen = server
+    answers += [limit(message)] * 3
+    p = HostedProvider()
+    try:
+        with pytest.raises(QuotaUsedUp):
+            await budget.metered(p, p.triage, VIEW, 0)
+        assert len(seen) == 1 and await budget.used_up()
+    finally:
+        budget.pace.empty_until = 0
+
+
+async def test_requests_are_spread_to_fit_the_plan(settings, monkeypatch):
+    settings.llm_rpm, settings.llm_max_wait_s = 3, 200
+    naps = []
+
+    async def nap(s):
+        naps.append(s)
+
+    monkeypatch.setattr(budget.asyncio, "sleep", nap)
+    pace = budget.Pace()
+    for _ in range(7):
+        await pace.turn()
+    assert len(naps) == 4 and all(59 < n <= 60 for n in naps[:3]) and 119 < naps[3] <= 120
 
 
 def test_a_paid_model_without_prices_is_refused():

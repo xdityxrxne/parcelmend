@@ -1,6 +1,8 @@
 """Spending caps. Money is reserved before a call and settled after, so parallel runs cannot overshoot."""
 
 import asyncio
+import time
+from collections import deque
 from collections.abc import Awaitable, Callable
 from datetime import UTC, date, datetime
 
@@ -9,7 +11,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from .config import get_settings
 from .db import tx
-from .llm.base import CaseView, ModelError, Provider, Usage
+from .llm.base import CaseView, ModelError, Provider, QuotaUsedUp, RateLimited, Usage
 from .models import DailySpend
 
 
@@ -53,9 +55,41 @@ async def spent_today() -> float:
         return row.spent_usd + row.reserved_usd if row else 0.0
 
 
+class Pace:
+    """Keeps this process inside the plan's requests a minute, and remembers a used-up daily allowance."""
+
+    def __init__(self) -> None:
+        self._sent: deque[float] = deque()
+        self._lock = asyncio.Lock()
+        self.empty_until = 0.0
+
+    async def turn(self) -> None:
+        """Wait for a free slot, or refuse if that would take longer than a visitor should wait."""
+        s = get_settings()
+        if not s.llm_rpm:
+            return
+        async with self._lock:
+            while self._sent and self._sent[0] <= time.monotonic() - 60:
+                self._sent.popleft()
+            wait = 0.0
+            if len(self._sent) >= s.llm_rpm:
+                wait = self._sent[-s.llm_rpm] + 60 - time.monotonic()
+            if wait > s.llm_max_wait_s:
+                raise ModelError("the model plan is busy", Usage())
+            self._sent.append(time.monotonic() + max(wait, 0))
+        if wait > 0:
+            await asyncio.sleep(wait)
+
+
+pace = Pace()
+
+
 async def used_up() -> bool:
-    """True once a full run might not fit under today's cap. Reservations stop just short of the cap itself."""
+    """True once a full run might not fit under today's cap, or the model plan's daily allowance is gone.
+    Reservations stop just short of the cap itself."""
     s = get_settings()
+    if time.monotonic() < pace.empty_until:
+        return True
     return await spent_today() + s.run_cap_usd > s.daily_cap_usd
 
 
@@ -74,10 +108,15 @@ async def metered[T](
             raise
         except ModelError as e:
             total += e.usage or Usage(cost_usd=estimate)
-            if not attempts_left:
+            wait = 0.5 * 2 ** (get_settings().llm_retries - attempts_left) if estimate else 0
+            if isinstance(e, QuotaUsedUp):
+                pace.empty_until = time.monotonic() + 3600  # look again in an hour, whatever day the plan counts by
+            if isinstance(e, RateLimited):
+                wait = e.wait_s + 0.5
+            if not attempts_left or isinstance(e, QuotaUsedUp) or wait > get_settings().llm_max_wait_s:
                 e.usage = total
                 raise
-            await asyncio.sleep(0.5 * 2 ** (get_settings().llm_retries - attempts_left) if estimate else 0)
+            await asyncio.sleep(wait)
     raise AssertionError("unreachable")
 
 
@@ -86,6 +125,7 @@ async def _attempt[T](
 ) -> tuple[T, Usage]:
     if estimate == 0:
         return await call(view)
+    await pace.turn()
     if run_spent + estimate > get_settings().run_cap_usd:
         raise CapReached("run")
     day = _today()

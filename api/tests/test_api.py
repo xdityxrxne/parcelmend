@@ -6,7 +6,7 @@ import pytest
 import uvicorn
 from sqlalchemy import func, select, text, update
 
-from parcelmend import budget, main, replay
+from parcelmend import budget, export, main, replay
 from parcelmend.db import tx
 from parcelmend.models import Order, Run, Session
 
@@ -270,10 +270,16 @@ async def test_spent_cap_serves_a_labelled_replay(visit, settings, monkeypatch):
     c = visit()
     r = (await c.post("/api/runs", json={"scenario": "late"})).json()
     assert r["mode"] == "replay" and "cap" in r["why"]
-    recording = (await c.get("/api/replays/late")).json()
+    recording = replay.load("late")
     assert recording["engine"] and recording["recorded_at"] and recording["events"][-1]["kind"] == "reply"
     assert (await c.post("/api/runs", json={"customer_id": "maya", "message": "hello there"})).status_code == 503
     assert (await c.get("/api/status")).json()["live"] is False
+
+
+def test_the_website_carries_current_copies_of_its_data():
+    """If this fails, run: python -m parcelmend.export"""
+    for name, content in export.files().items():
+        assert json.loads((export.SITE_DATA / name).read_text()) == json.loads(json.dumps(content)), name
 
 
 def test_every_scenario_has_a_recording():

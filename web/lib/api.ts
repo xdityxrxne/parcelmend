@@ -7,7 +7,7 @@ export class ApiError extends Error {
 }
 
 // The first call creates the visitor's session. Others wait for it, so one visit never makes two.
-const OPEN = ["/status", "/results", "/replays"];
+const OPEN = ["/status"];
 let session: Promise<unknown> | null = null;
 
 async function call<T>(path: string, body?: unknown): Promise<T> {
@@ -59,8 +59,19 @@ export const api = {
   run: (id: string) => call<Run>(`/runs/${encodeURIComponent(id)}`),
   approvals: () => call<Approval[]>("/approvals"),
   decide: (id: string, body: Decision) => call<{ run_id: string }>(`/approvals/${id}`, body),
-  replay: (scenario: string) => call<Replay>(`/replays/${scenario}`),
-  results: () => call<Report[]>("/results"),
+};
+
+/** Data that ships with the site, so it is there even while the API is asleep. */
+async function bundled<T>(name: string): Promise<T> {
+  const response = await fetch(`/data/${name}.json`);
+  if (!response.ok) throw new ApiError("Part of the page didn't load. Refresh to try again.");
+  return response.json();
+}
+
+export const site = {
+  shop: () => bundled<Shop>("shop"),
+  replay: (scenario: string) => bundled<Replay>(`replays/${scenario}`),
+  results: () => bundled<Report[]>("results"),
 };
 
 export const dollars = (cents: number) =>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "./api";
+import { api, site } from "./api";
 import type { Step } from "./types";
 
 export interface Ticket {
@@ -83,7 +83,7 @@ export function useRun() {
   }, []);
 
   const playRecording = useCallback(async (ticket: Ticket, scenario: string, why: string) => {
-    const recording = await api.replay(scenario);
+    const recording = await site.replay(scenario);
     setSteps([]);
     setPlayback({
       ticket, mode: "replay", runId: null, scenario,

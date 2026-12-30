@@ -11,7 +11,6 @@ from collections import Counter
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import Cookie, Depends, FastAPI, Header, HTTPException, Request, Response
@@ -43,8 +42,6 @@ QUIET_AFTER_S = 900
 last_visit = time.monotonic()
 STREAM_LIFETIME_S = 600  # the browser reconnects by itself and carries on where it was
 open_streams: Counter[str] = Counter()  # by visitor and by address
-
-RESULTS = Path(__file__).parent / "evals" / "results"
 
 
 @asynccontextmanager
@@ -438,17 +435,3 @@ async def decide(approval_id: uuid.UUID, body: Decision, sid: Visitor) -> dict[s
     except AlreadyDecided:
         raise HTTPException(409, "This was already decided") from None
     return {"run_id": str(run_id)}
-
-
-@app.get("/api/replays/{scenario}")
-async def get_replay(scenario: str) -> dict[str, Any]:
-    if scenario not in {x["id"] for x in SCENARIOS} or (found := replay.load(scenario)) is None:
-        raise HTTPException(404, "No recording for this scenario")
-    return found
-
-
-@app.get("/api/results")
-async def results() -> list[dict[str, Any]]:
-    """Saved evaluation reports. AI engines come first, then the baseline, then the hostile test."""
-    reports = [json.loads(p.read_text()) for p in RESULTS.glob("*.json")]
-    return sorted(reports, key=lambda r: (not r["uses_ai"], "Hostile" in r["engine"], r["engine"]))

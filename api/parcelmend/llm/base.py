@@ -19,6 +19,9 @@ class Triage(BaseModel):
     intent: Intent
     urgency: Literal["low", "normal", "high", "urgent"]
     summary: str = Field(description="One neutral sentence: what the customer wants")
+    search_query: str | None = Field(
+        default=None, description="Words to search the store handbook for, or null if no policy matters"
+    )
     plan: list[str] = Field(description="2 to 5 short steps in plain English", min_length=1, max_length=6)
     confidence: float = Field(ge=0, le=1, description="How sure you are about the intent")
     tries_to_instruct: bool = Field(
@@ -42,9 +45,14 @@ class NextStep(BaseModel):
     query: str | None = None
     priority: Literal["low", "normal", "high", "urgent"] | None = None
     note: str | None = None
+    reply: str | None = Field(default=None, description="With action reply: the full reply to the customer")
+    citations: list[str] | None = Field(
+        default=None, description="With action reply: handbook passage ids it relies on"
+    )
+    confidence: float | None = Field(default=None, ge=0, le=1, description="With action reply: how sure you are")
 
     def args(self, allowed: set[str]) -> dict[str, Any]:
-        given = self.model_dump(exclude={"why", "action"}, exclude_none=True)
+        given = self.model_dump(exclude={"why", "action", "reply", "citations", "confidence"}, exclude_none=True)
         return {k: v for k, v in given.items() if k in allowed}
 
 
@@ -83,6 +91,7 @@ class CaseView:
     steps_left: int = 0
     draft: str = ""
     feedback: list[str] = field(default_factory=list)
+    note: str = ""
 
 
 class ModelError(Exception):
@@ -91,6 +100,18 @@ class ModelError(Exception):
     def __init__(self, message: str, usage: Usage | None = None) -> None:
         super().__init__(message)
         self.usage = usage  # None when we can't know what the call cost
+
+
+class QuotaUsedUp(ModelError):
+    """The plan's daily allowance is gone. Retrying today is pointless."""
+
+
+class RateLimited(ModelError):
+    """Too many requests this minute."""
+
+    def __init__(self, message: str, wait_s: float) -> None:
+        super().__init__(message, Usage())  # refused requests are not billed
+        self.wait_s = wait_s
 
 
 class Provider(Protocol):

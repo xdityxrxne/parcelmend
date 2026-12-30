@@ -1,0 +1,60 @@
+# Scores an AI model on the evaluation set with the key stored in the repository's secrets.
+# Results are pushed to a branch named results/<run number>, so nothing is copied by hand.
+name: Score a model
+on:
+  workflow_dispatch:
+    inputs:
+      model: { description: "Model id", default: "google_genai:gemini-3.1-flash-lite", required: true }
+      price_in: { description: "USD per million input tokens", default: "0.25", required: true }
+      price_out: { description: "USD per million output tokens", default: "1.50", required: true }
+      rpm: { description: "Requests a minute the plan allows", default: "14", required: true }
+      split: { description: "Cases to run", type: choice, options: [dev, heldout, all], default: dev }
+      ids: { description: "Only these case ids (comma separated, optional)", default: "" }
+      record: { description: "Also record the five replays", type: boolean, default: false }
+permissions: { contents: write }
+concurrency: score # one at a time: they share the plan's limits
+
+jobs:
+  score:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults: { run: { working-directory: api } }
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: parcelmend, POSTGRES_PASSWORD: parcelmend, POSTGRES_DB: parcelmend }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U parcelmend" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://parcelmend:parcelmend@localhost:5432/parcelmend
+      LLM_MODEL: ${{ inputs.model }}
+      LLM_PRICE_IN: ${{ inputs.price_in }}
+      LLM_PRICE_OUT: ${{ inputs.price_out }}
+      LLM_RPM: ${{ inputs.rpm }}
+      DAILY_CAP_USD: "5"
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      SPLIT: ${{ inputs.split }}
+      IDS: ${{ inputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run alembic upgrade head
+      - name: Score
+        run: |
+          args=(--split "$SPLIT" --save)
+          if [ -n "$IDS" ]; then args+=(--ids "$IDS"); fi
+          uv run python -m parcelmend.evals.runner "${args[@]}" | tee /tmp/score.txt
+          exit "$(( ${PIPESTATUS[0]} == 2 ? 2 : 0 ))" # 2 means unfinished. Low scores are a result, not an error
+      - name: Record replays
+        if: ${{ inputs.record }}
+        run: LLM_MAX_WAIT_S=90 uv run python -m parcelmend.replay
+      - name: Push the results
+        if: ${{ !cancelled() }}
+        run: |
+          uv run python -m parcelmend.export
+          cp /tmp/score.txt parcelmend/evals/last_score.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "results/${{ github.run_number }}"
+          git add -A .. && git commit -m "Scores for $LLM_MODEL ($SPLIT)" && git push origin HEAD

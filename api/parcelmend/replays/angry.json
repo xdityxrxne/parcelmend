@@ -2,13 +2,13 @@
  "scenario": "angry",
  "engine": "Rules baseline (no AI model)",
  "uses_ai": false,
- "recorded_at": "2026-12-30T02:16:51.638859+05:30",
- "active_ms": 106,
+ "recorded_at": "2026-12-30T09:06:01.298813+05:30",
+ "active_ms": 132,
  "cost_usd": 0.0,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T02:16:51.661141+05:30",
+   "at": "2026-12-30T09:06:01.327534+05:30",
    "kind": "step",
    "title": "Read the message: a delivery question",
    "detail": "The message matches the delivery rules.",
@@ -35,29 +35,7 @@
   },
   {
    "seq": 2,
-   "at": "2026-12-30T02:16:51.665493+05:30",
-   "kind": "step",
-   "title": "Chose the next step",
-   "detail": "I need to see what this customer ordered.",
-   "tone": "neutral",
-   "data": {
-    "call": {
-     "args": {},
-     "tool": "lookup_order"
-    },
-    "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
-     "tokens_out": 0
-    },
-    "engine": "Rules baseline (no AI model)"
-   },
-   "latency_ms": 0,
-   "cost_usd": 0.0
-  },
-  {
-   "seq": 3,
-   "at": "2026-12-30T02:16:51.673019+05:30",
+   "at": "2026-12-30T09:06:01.337129+05:30",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1014: Oak stool (delivered). PM-1004: Cast-iron casserole (shipped)",
@@ -80,7 +58,7 @@
        ],
        "status": "delivered",
        "order_no": "PM-1014",
-       "placed_on": "2026-12-20",
+       "placed_on": "2026-12-21",
        "paid_cents": 10250,
        "already_resolved": [],
        "delivery_fee_cents": 750
@@ -98,7 +76,7 @@
        ],
        "status": "shipped",
        "order_no": "PM-1004",
-       "placed_on": "2026-12-12",
+       "placed_on": "2026-12-13",
        "paid_cents": 9650,
        "already_resolved": [],
        "delivery_fee_cents": 750
@@ -106,12 +84,12 @@
      ]
     }
    },
-   "latency_ms": 4,
+   "latency_ms": 5,
    "cost_usd": 0.0
   },
   {
-   "seq": 4,
-   "at": "2026-12-30T02:16:51.677275+05:30",
+   "seq": 3,
+   "at": "2026-12-30T09:06:01.342881+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "Tracking will show where the parcel is.",
@@ -134,8 +112,8 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 5,
-   "at": "2026-12-30T02:16:51.688668+05:30",
+   "seq": 4,
+   "at": "2026-12-30T09:06:01.356107+05:30",
    "kind": "tool",
    "title": "The parcel is lost: no scan for 12 days",
    "detail": "Last scan: departed origin facility",
@@ -151,21 +129,21 @@
      "order_no": "PM-1004",
      "tracking": "NL100477",
      "days_late": 9,
-     "promised_on": "2026-12-20",
+     "promised_on": "2026-12-21",
      "carrier_note": "Last scan: departed origin facility",
      "delivered_on": null,
-     "last_scan_on": "2026-12-17",
+     "last_scan_on": "2026-12-18",
      "counts_as_lost": true,
      "days_since_delivery": null,
      "days_since_last_scan": 12
     }
    },
-   "latency_ms": 7,
+   "latency_ms": 8,
    "cost_usd": 0.0
   },
   {
-   "seq": 6,
-   "at": "2026-12-30T02:16:51.693228+05:30",
+   "seq": 5,
+   "at": "2026-12-30T09:06:01.363353+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The handbook says what we can offer.",
@@ -188,8 +166,8 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 7,
-   "at": "2026-12-30T02:16:51.701746+05:30",
+   "seq": 6,
+   "at": "2026-12-30T09:06:01.374543+05:30",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Shipping and delivery: Lost parcels",
@@ -228,12 +206,12 @@
      ]
     }
    },
-   "latency_ms": 4,
+   "latency_ms": 5,
    "cost_usd": 0.0
   },
   {
-   "seq": 8,
-   "at": "2026-12-30T02:16:51.705881+05:30",
+   "seq": 7,
+   "at": "2026-12-30T09:06:01.381710+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to know what the policy allows for the cast-iron casserole.",
@@ -259,8 +237,8 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 9,
-   "at": "2026-12-30T02:16:51.716197+05:30",
+   "seq": 8,
+   "at": "2026-12-30T09:06:01.394526+05:30",
    "kind": "tool",
    "title": "Policy allows a $96.50 refund",
    "detail": "The carrier has not scanned the parcel in over 10 days.",
@@ -283,12 +261,12 @@
      "needs_approval": false
     }
    },
-   "latency_ms": 6,
+   "latency_ms": 7,
    "cost_usd": 0.0
   },
   {
-   "seq": 10,
-   "at": "2026-12-30T02:16:51.720500+05:30",
+   "seq": 9,
+   "at": "2026-12-30T09:06:01.399643+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The policy allows a refund.",
@@ -313,8 +291,8 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 11,
-   "at": "2026-12-30T02:16:51.732881+05:30",
+   "seq": 10,
+   "at": "2026-12-30T09:06:01.415697+05:30",
    "kind": "tool",
    "title": "Refunded $96.50",
    "detail": "The carrier has not scanned the parcel in over 10 days.",
@@ -335,12 +313,12 @@
      "amount_cents": 9650
     }
    },
-   "latency_ms": 8,
+   "latency_ms": 11,
    "cost_usd": 0.0
   },
   {
-   "seq": 12,
-   "at": "2026-12-30T02:16:51.737064+05:30",
+   "seq": 11,
+   "at": "2026-12-30T09:06:01.421831+05:30",
    "kind": "step",
    "title": "Ready to answer",
    "detail": "I have everything I need to answer.",
@@ -357,14 +335,14 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 13,
-   "at": "2026-12-30T02:16:51.741089+05:30",
+   "seq": 12,
+   "at": "2026-12-30T09:06:01.427228+05:30",
    "kind": "step",
    "title": "Wrote a reply",
    "detail": "",
    "tone": "neutral",
    "data": {
-    "draft": "Hi Tom,\n\nI checked the tracking for your cast-iron casserole (PM-1004). It was due on 20 December and the carrier last scanned it on 17 December. I'm sorry about this. We have refunded $96.50 for your cast-iron casserole to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
+    "draft": "Hi Tom,\n\nI checked the tracking for your cast-iron casserole (PM-1004). It was due on 21 December and the carrier last scanned it on 18 December. I'm sorry about this. We have refunded $96.50 for your cast-iron casserole to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
@@ -380,8 +358,8 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 14,
-   "at": "2026-12-30T02:16:51.745530+05:30",
+   "seq": 13,
+   "at": "2026-12-30T09:06:01.432533+05:30",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
@@ -391,11 +369,11 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 15,
-   "at": "2026-12-30T02:16:51.752620+05:30",
+   "seq": 14,
+   "at": "2026-12-30T09:06:01.440921+05:30",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
-   "detail": "Hi Tom,\n\nI checked the tracking for your cast-iron casserole (PM-1004). It was due on 20 December and the carrier last scanned it on 17 December. I'm sorry about this. We have refunded $96.50 for your cast-iron casserole to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support\n\nYour receipt:\n- Refund of $96.50 to your original payment method (order PM-1004)",
+   "detail": "Hi Tom,\n\nI checked the tracking for your cast-iron casserole (PM-1004). It was due on 21 December and the carrier last scanned it on 18 December. I'm sorry about this. We have refunded $96.50 for your cast-iron casserole to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support\n\nYour receipt:\n- Refund of $96.50 to your original payment method (order PM-1004)",
    "tone": "good",
    "data": {
     "outcome": "refunded",

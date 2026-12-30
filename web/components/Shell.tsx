@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useData } from "@/lib/useData";
+import { useServerUp } from "@/lib/useServerUp";
 
 const PAGES = [
   ["/", "Live demo"],
@@ -15,7 +16,8 @@ const PAGES = [
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const { data: status } = useData(api.status);
+  const { data: status, refresh } = useData(api.status);
+  useServerUp(refresh);
   const waiting = useWaiting(path);
   return (
     <div className="mx-auto flex min-h-dvh max-w-[1240px] flex-col px-4 sm:px-6">

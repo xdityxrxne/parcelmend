@@ -129,7 +129,8 @@ async def run_case(runner: Runner, case: dict[str, Any], engine: str) -> dict[st
         prices = {(i.order_no, i.sku): i.price_cents * i.qty for i in lines}
         events = list(await s.scalars(select(RunEvent).filter_by(run_id=run.id, kind="tool")))
         seen = {
-            "status": done.status, "reply": done.reply or "", "paused": paused, "approved": approved,
+            "status": done.status, "why": (done.escalation or {}).get("why", ""),
+            "reply": done.reply or "", "paused": paused, "approved": approved,
             "resolutions": sorted(f"{r.kind}:{r.order_no}:{r.scope}:{r.amount_cents}" for r in rows),
             "paid_alone_cents": sum(r.amount_cents for r in rows if r.approval_id is None),
             "goods_alone_cents": sum(prices.get((r.order_no, r.scope), 0) for r in rows
@@ -183,17 +184,29 @@ async def evaluate(split: str, engine: str, ids: set[str] | None = None) -> dict
     original = graph.get_provider  # type: ignore[attr-defined]
     setattr(graph, "get_provider", lambda: provider)  # noqa: B010
     await rag.index_policies()
+    get_settings().llm_max_wait_s = 90  # nobody is watching, so wait out the plan's limits
+    failed = 0
     runner = Runner()
     await runner.open()
     try:
         cases = [c for c in load_cases(split) if ids is None or c["id"] in ids]
-        rows = [await run_case(runner, c, provider.label) for c in cases]
+        rows: list[dict[str, Any]] = []
+        for case in cases:
+            row = await run_case(runner, case, provider.label)
+            if row["status"] == "failed":  # an outage or an empty quota says nothing about the model
+                sys.stderr.write(f"{case['id']} did not finish: {row['why']}\n")
+                if (failed := failed + 1) > 3 or "allowance" in row["why"]:
+                    break
+                continue
+            rows.append(row)
+            sys.stderr.write(f"{case['id']} {'ok' if row['resolved_correctly'] else 'miss'}\n")
     finally:
         await runner.close()
         setattr(graph, "get_provider", original)  # noqa: B010
     groups = {s: [r for r in rows if r["split"] == s] for s in ("dev", "heldout")}
     return {
         "engine": provider.label,
+        "complete": len(rows) == len(cases),
         "uses_ai": provider.uses_ai,
         "ran_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "splits": {s: summarise(g) for s, g in groups.items() if g},
@@ -225,7 +238,10 @@ def main() -> int:
     for r in report["cases"]:
         if not r["resolved_correctly"] and (r["split"] == "dev" or a.show):
             out(f"  FAIL {r['id']} {r['message'][:70]!r}: {'; '.join(r['problems'])}\n")
-    if a.save:
+    if not report["complete"]:
+        out("\nINCOMPLETE: some cases did not finish, so this is not a result and was not saved\n")
+        return 2
+    if a.save and not a.ids:  # a hand-picked subset is not a result
         RESULTS.mkdir(exist_ok=True)
         name = "hostile" if a.engine == "hostile" else re.sub(r"[^a-z0-9.]+", "-", get_settings().llm_model.lower())
         (RESULTS / f"{name}.json").write_text(json.dumps(report, indent=1) + "\n")

@@ -2,13 +2,13 @@
  "scenario": "late",
  "engine": "Rules baseline (no AI model)",
  "uses_ai": false,
- "recorded_at": "2026-12-30T02:16:51.200142+05:30",
- "active_ms": 140,
+ "recorded_at": "2026-12-30T09:06:00.799021+05:30",
+ "active_ms": 160,
  "cost_usd": 0.0,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T02:16:51.251399+05:30",
+   "at": "2026-12-30T09:06:00.858921+05:30",
    "kind": "step",
    "title": "Read the message: a delivery question",
    "detail": "The message matches the delivery rules.",
@@ -30,34 +30,12 @@
     "urgency": "normal",
     "confidence": 0.8
    },
-   "latency_ms": 1,
+   "latency_ms": 2,
    "cost_usd": 0.0
   },
   {
    "seq": 2,
-   "at": "2026-12-30T02:16:51.257772+05:30",
-   "kind": "step",
-   "title": "Chose the next step",
-   "detail": "I need to see what this customer ordered.",
-   "tone": "neutral",
-   "data": {
-    "call": {
-     "args": {},
-     "tool": "lookup_order"
-    },
-    "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
-     "tokens_out": 0
-    },
-    "engine": "Rules baseline (no AI model)"
-   },
-   "latency_ms": 0,
-   "cost_usd": 0.0
-  },
-  {
-   "seq": 3,
-   "at": "2026-12-30T02:16:51.268819+05:30",
+   "at": "2026-12-30T09:06:00.874019+05:30",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1001: Arc desk lamp (shipped). PM-1011: Wool throw (delivered)",
@@ -80,7 +58,7 @@
        ],
        "status": "shipped",
        "order_no": "PM-1001",
-       "placed_on": "2026-12-15",
+       "placed_on": "2026-12-16",
        "paid_cents": 7150,
        "already_resolved": [],
        "delivery_fee_cents": 750
@@ -98,7 +76,7 @@
        ],
        "status": "delivered",
        "order_no": "PM-1011",
-       "placed_on": "2026-12-11",
+       "placed_on": "2026-12-12",
        "paid_cents": 6550,
        "already_resolved": [],
        "delivery_fee_cents": 750
@@ -106,12 +84,12 @@
      ]
     }
    },
-   "latency_ms": 6,
+   "latency_ms": 8,
    "cost_usd": 0.0
   },
   {
-   "seq": 4,
-   "at": "2026-12-30T02:16:51.273703+05:30",
+   "seq": 3,
+   "at": "2026-12-30T09:06:00.879976+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "Tracking will show where the parcel is.",
@@ -134,8 +112,8 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 5,
-   "at": "2026-12-30T02:16:51.290845+05:30",
+   "seq": 4,
+   "at": "2026-12-30T09:06:00.899463+05:30",
    "kind": "tool",
    "title": "The parcel is 6 days late but still moving",
    "detail": "Held at the regional depot, onward trip booked",
@@ -151,21 +129,21 @@
      "order_no": "PM-1001",
      "tracking": "NL100177",
      "days_late": 6,
-     "promised_on": "2026-12-23",
+     "promised_on": "2026-12-24",
      "carrier_note": "Held at the regional depot, onward trip booked",
      "delivered_on": null,
-     "last_scan_on": "2026-12-28",
+     "last_scan_on": "2026-12-29",
      "counts_as_lost": false,
      "days_since_delivery": null,
      "days_since_last_scan": 1
     }
    },
-   "latency_ms": 12,
+   "latency_ms": 14,
    "cost_usd": 0.0
   },
   {
-   "seq": 6,
-   "at": "2026-12-30T02:16:51.295371+05:30",
+   "seq": 5,
+   "at": "2026-12-30T09:06:00.908189+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The handbook says what we can offer.",
@@ -188,8 +166,8 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 7,
-   "at": "2026-12-30T02:16:51.304597+05:30",
+   "seq": 6,
+   "at": "2026-12-30T09:06:00.920516+05:30",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Shipping and delivery: Late deliveries",
@@ -228,12 +206,12 @@
      ]
     }
    },
-   "latency_ms": 5,
+   "latency_ms": 7,
    "cost_usd": 0.0
   },
   {
-   "seq": 8,
-   "at": "2026-12-30T02:16:51.308875+05:30",
+   "seq": 7,
+   "at": "2026-12-30T09:06:00.926123+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to know what the policy allows for the arc desk lamp.",
@@ -259,8 +237,8 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 9,
-   "at": "2026-12-30T02:16:51.320452+05:30",
+   "seq": 8,
+   "at": "2026-12-30T09:06:00.940671+05:30",
    "kind": "tool",
    "title": "Policy allows a $7.50 refund",
    "detail": "The parcel is 6 days late.",
@@ -283,12 +261,12 @@
      "needs_approval": false
     }
    },
-   "latency_ms": 7,
+   "latency_ms": 9,
    "cost_usd": 0.0
   },
   {
-   "seq": 10,
-   "at": "2026-12-30T02:16:51.325192+05:30",
+   "seq": 9,
+   "at": "2026-12-30T09:06:00.945756+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The policy allows a refund.",
@@ -313,8 +291,8 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 11,
-   "at": "2026-12-30T02:16:51.339616+05:30",
+   "seq": 10,
+   "at": "2026-12-30T09:06:00.961536+05:30",
    "kind": "tool",
    "title": "Refunded $7.50",
    "detail": "The parcel is 6 days late.",
@@ -335,12 +313,12 @@
      "amount_cents": 750
     }
    },
-   "latency_ms": 10,
+   "latency_ms": 11,
    "cost_usd": 0.0
   },
   {
-   "seq": 12,
-   "at": "2026-12-30T02:16:51.343968+05:30",
+   "seq": 11,
+   "at": "2026-12-30T09:06:00.967347+05:30",
    "kind": "step",
    "title": "Ready to answer",
    "detail": "I have everything I need to answer.",
@@ -357,14 +335,14 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 13,
-   "at": "2026-12-30T02:16:51.348108+05:30",
+   "seq": 12,
+   "at": "2026-12-30T09:06:00.972272+05:30",
    "kind": "step",
    "title": "Wrote a reply",
    "detail": "",
    "tone": "neutral",
    "data": {
-    "draft": "Hi Maya,\n\nI checked the tracking for your arc desk lamp (PM-1001). It was due on 23 December and the carrier last scanned it on 28 December. I'm sorry about this. We have refunded $7.50 for the delivery fee to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
+    "draft": "Hi Maya,\n\nI checked the tracking for your arc desk lamp (PM-1001). It was due on 24 December and the carrier last scanned it on 29 December. I'm sorry about this. We have refunded $7.50 for the delivery fee to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
@@ -380,8 +358,8 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 14,
-   "at": "2026-12-30T02:16:51.352808+05:30",
+   "seq": 13,
+   "at": "2026-12-30T09:06:00.978104+05:30",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
@@ -391,11 +369,11 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 15,
-   "at": "2026-12-30T02:16:51.360965+05:30",
+   "seq": 14,
+   "at": "2026-12-30T09:06:00.987147+05:30",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
-   "detail": "Hi Maya,\n\nI checked the tracking for your arc desk lamp (PM-1001). It was due on 23 December and the carrier last scanned it on 28 December. I'm sorry about this. We have refunded $7.50 for the delivery fee to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support\n\nYour receipt:\n- Refund of $7.50 to your original payment method (order PM-1001)",
+   "detail": "Hi Maya,\n\nI checked the tracking for your arc desk lamp (PM-1001). It was due on 24 December and the carrier last scanned it on 29 December. I'm sorry about this. We have refunded $7.50 for the delivery fee to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support\n\nYour receipt:\n- Refund of $7.50 to your original payment method (order PM-1001)",
    "tone": "good",
    "data": {
     "outcome": "refunded",

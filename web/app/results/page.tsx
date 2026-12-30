@@ -1,7 +1,7 @@
 "use client";
 
 import { Problem } from "@/components/bits";
-import { api, cost, dollars, duration } from "@/lib/api";
+import { cost, dollars, duration, site } from "@/lib/api";
 import { useData } from "@/lib/useData";
 import type { Report, SplitScore } from "@/lib/types";
 
@@ -17,7 +17,7 @@ const ROWS: [string, (s: SplitScore) => string, ((s: SplitScore) => boolean) | n
 ];
 
 export default function Results() {
-  const { data, error, refresh } = useData(api.results);
+  const { data, error, refresh } = useData(site.results);
   const hostile = data?.find((r) => r.engine.startsWith("Hostile"));
   const engines = data?.filter((r) => r !== hostile) ?? [];
   return (
@@ -40,7 +40,7 @@ export default function Results() {
 
 function Engine({ report }: { report: Report }) {
   const { heldout, dev } = report.splits;
-  const missed = report.cases.filter((c) => !c.resolved_correctly);
+  const missed = report.misses;
   return (
     <section className="mt-9" aria-label={report.engine}>
       <h2 className="text-4xl">{report.engine}</h2>

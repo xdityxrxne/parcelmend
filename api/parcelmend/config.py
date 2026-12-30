@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     llm_price_out: float | None = None  # USD per million output tokens
     llm_timeout_s: float = 25
     llm_retries: int = 2
+    llm_rpm: int = 0  # requests a minute the model plan allows, 0 for no limit
+    llm_max_wait_s: float = 20  # longest a visitor should wait for a free slot
     embedding_model: str = "local"  # or a LangChain id such as google_genai:gemini-embedding-001
 
     # Store policy limits (cents)

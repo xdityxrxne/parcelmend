@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, c
 from .agent.graph import CapReached, ModelError, State, build, initial_state
 from .config import get_settings
 from .db import tx
-from .llm.base import Usage
+from .llm.base import QuotaUsedUp, Usage
 from .models import Approval, Run, RunEvent, Ticket
 
 log = logging.getLogger(__name__)
@@ -169,7 +169,11 @@ class Runner:
         except (ModelError, TimeoutError) as e:
             log.warning("run %s: %s", run_id, e)
             lost = getattr(e, "usage", None) or Usage()
-            failure = ("model_unavailable", "The AI model is not available right now")
+            quota = isinstance(e, QuotaUsedUp)
+            failure = (
+                "model_unavailable",
+                "The model's daily allowance is used up" if quota else "The AI model is not available right now",
+            )
         except (psycopg.OperationalError, DBAPIError):
             if may_retry:
                 log.warning("run %s lost its database connection, continuing from the last checkpoint", run_id)

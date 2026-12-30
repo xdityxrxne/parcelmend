@@ -120,5 +120,5 @@ export interface Report {
   uses_ai: boolean;
   ran_at: string;
   splits: Partial<Record<"dev" | "heldout", SplitScore>>;
-  cases: { id: string; split: string; kind: string; message: string; resolved_correctly: boolean; problems: string[]; reply: string }[];
+  misses: { id: string; split: string; message: string; problems: string[] }[];
 }

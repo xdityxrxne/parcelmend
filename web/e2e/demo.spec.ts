@@ -181,3 +181,24 @@ test("the page shows every step the server recorded", async ({ page }) => {
     await ticket(page).getByLabel("Technical details").uncheck();
   }
 });
+
+test("while the server is asleep, scenarios play as recordings and the page recovers", async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  let asleep = true;
+  await page.route("**/api/**", (r) => (asleep ? r.fulfill({ status: 502, body: "" }) : r.continue()));
+  await page.goto("/");
+  await expect(page.getByText("The live server is waking up.")).toBeVisible();
+  await scenario(page, "Angry, order missing").click();
+  await expect(ticket(page)).toContainText("Replay, not live.");
+  await expect(ticket(page).getByRole("status")).toHaveText("Refunded", { timeout: 20_000 });
+  await page.getByRole("link", { name: "Results" }).first().click();
+  await expect(page.getByRole("columnheader", { name: /blind tickets/ }).first()).toBeVisible();
+  await page.getByRole("link", { name: "Live demo" }).first().click();
+  asleep = false;
+  await expect(page.getByText("The live server is waking up.")).toHaveCount(0, { timeout: 15_000 });
+  await scenario(page, "Damaged item").click();
+  await expect(ticket(page).getByRole("status")).toHaveText("Replaced", { timeout: 20_000 });
+  await expect(ticket(page)).not.toContainText("Replay, not live.");
+  await context.close();
+});

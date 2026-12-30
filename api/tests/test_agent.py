@@ -111,8 +111,10 @@ async def test_crash_after_paying_does_not_pay_again(shop, runner, model, monkey
 
     paid_out = asyncio.Event()
 
-    async def pay_then_hang(*a):
-        await real(*a)
+    async def pay_then_hang(run, tool, args):
+        out = await real(run, tool, args)
+        if tool != "issue_refund":
+            return out
         paid_out.set()
         await asyncio.sleep(60)
 
@@ -217,6 +219,23 @@ async def test_ai_reviewer_can_reject_a_draft(shop, runner, model):
     run_id = await shop("daniel")
     await runner.execute(run_id)
     assert body((await get(run_id))[0]) == "Second."
+
+
+async def test_reply_written_in_the_last_step_saves_a_call_and_is_still_checked(shop, runner, model):
+    reply = {"action": "reply", "citations": [], "confidence": 0.9}
+    p = model(ScriptedProvider([reply | {"reply": "Your refund has been issued."}], ["I need your order number."]))
+    run_id = await shop("daniel")
+    await runner.execute(run_id)
+    run, *_ = await get(run_id)
+    assert body(run) == "I need your order number."  # the false claim was caught and rewritten
+    assert len(p.views) == 2
+
+
+async def test_orders_and_policy_are_looked_up_before_the_first_decision(shop, runner, model):
+    p = model(ScriptedProvider(triage={"search_query": "damaged item"}))
+    run_id = await shop("daniel")
+    await runner.execute(run_id)
+    assert [o["tool"] for o in p.views[0].observations] == ["lookup_order", "search_policy"]
 
 
 async def test_low_confidence_reply_waits_and_can_be_edited(shop, runner, model):

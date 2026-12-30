@@ -1,6 +1,6 @@
 """The agent as a LangGraph state machine.
 
-    triage -> decide <-> act -> (approval) -> draft -> verify -> (approval) -> finish
+    triage -> gather -> decide <-> act -> (approval) -> draft -> verify -> (approval) -> finish
                  \\______________________________________________-> escalate
 
 State is checkpointed in Postgres after every node, so a run can wait for a person for
@@ -25,7 +25,7 @@ from ..budget import CapReached, metered
 from ..config import get_settings
 from ..db import tx
 from ..llm import get_provider
-from ..llm.base import CaseView, ModelError, Provider, Usage
+from ..llm.base import CaseView, Draft, ModelError, Provider, Usage
 from ..models import Approval, Customer, Run, Session, Ticket
 from ..rules import money
 from ..tools import MONEY_TOOLS, TOOLS, call_tool
@@ -48,6 +48,7 @@ class State(TypedDict, total=False):
     drafts: int
     draft: dict[str, Any]
     problems: list[str]
+    nudge: str
     escalate_why: str
     spent: float
 
@@ -83,7 +84,7 @@ async def _ask[T](
     return value, meta, s.get("spent", 0.0) + usage.cost_usd
 
 
-async def triage(s: State) -> Command[Literal["decide", "escalate"]]:
+async def triage(s: State) -> Command[Literal["gather", "escalate"]]:
     t, meta, spent = await _ask(s, lambda p: p.triage, _view(s))
     forced = must_escalate(s["message"])
     review = None
@@ -110,15 +111,38 @@ async def triage(s: State) -> Command[Literal["decide", "escalate"]]:
     if intent in ("safety", "legal"):
         why = "Possible injury or danger" if intent == "safety" else "The customer mentions legal action"
         return Command(goto="escalate", update={"triage": data, "spent": spent, "escalate_why": why})
-    return Command(goto="decide", update={"triage": data, "spent": spent})
+    return Command(goto="gather", update={"triage": data, "spent": spent})
 
 
-async def decide(s: State) -> Command[Literal["act", "draft", "escalate"]]:
+async def gather(s: State) -> Command[Literal["decide"]]:
+    """Look up what nearly every case needs, so the model doesn't spend a call on asking for it."""
+    t, run_id = s["triage"], uuid.UUID(s["run_id"])
+    calls: list[dict[str, Any]] = []
+    if t["intent"] not in ("question", "account_request", "unclear"):
+        calls.append({"tool": "lookup_order", "args": {}})
+    if t.get("search_query"):
+        calls.append({"tool": "search_policy", "args": {"query": t["search_query"][:200]}})
+    seen = []
+    for call in calls:
+        started = time.perf_counter()
+        result = await call_tool(run_id, call["tool"], call["args"])
+        title, detail, tone = _describe(call, result)
+        emit("tool", title, detail, tone, tool=call["tool"], args=call["args"], result=result,
+             latency_ms=round((time.perf_counter() - started) * 1000))  # fmt: skip
+        seen.append({**call, "result": result})
+    return Command(goto="decide", update={"observations": seen})
+
+
+async def decide(s: State) -> Command[Literal["decide", "act", "draft", "verify", "escalate"]]:
     steps = s.get("steps", 0) + 1
     if steps > get_settings().max_steps:
         return Command(goto="escalate", update={"escalate_why": "The agent reached its step limit"})
-    step, meta, spent = await _ask(s, lambda p: p.next_step, _view(s))
+    step, meta, spent = await _ask(s, lambda p: p.next_step, _view(s, note=s.get("nudge", "")))
     update: State = {"steps": steps, "spent": spent}
+    if step.action == "reply" and step.reply:
+        d = Draft(body=step.reply, citations=step.citations or [], confidence=step.confidence or 0.0)
+        emit("step", "Wrote a reply", step.why, draft=d.body, citations=d.citations, confidence=d.confidence, **meta)
+        return Command(goto="verify", update=update | {"draft": d.model_dump(), "drafts": 1})
     if step.action == "reply":
         emit("step", "Ready to answer", step.why, **meta)
         return Command(goto="draft", update=update)
@@ -128,7 +152,10 @@ async def decide(s: State) -> Command[Literal["act", "draft", "escalate"]]:
     call = {"tool": step.action, "args": step.args(set(TOOLS[step.action][0].model_fields))}
     if sum(o["tool"] == call["tool"] and o["args"] == call["args"] for o in s.get("observations", [])):
         emit("check", "Stopped a repeated step", "The agent already has this result.", "hold", call=call, **meta)
-        return Command(goto="draft", update=update)
+        if s.get("nudge"):  # told once already, so answer with what is there
+            return Command(goto="draft", update=update)
+        nudge = f"You already have the result of {call['tool']} with these arguments. Choose a different step."
+        return Command(goto="decide", update=update | {"nudge": nudge})
     emit("step", "Chose the next step", step.why, call=call, **meta)
     return Command(goto="act", update=update | {"pending": call})
 
@@ -374,7 +401,7 @@ async def initial_state(run_id: uuid.UUID) -> State:
 def build() -> StateGraph[State]:
     g = StateGraph(State)
     # Typed as Any because LangGraph's stubs don't accept async nodes that return Command.
-    nodes: list[Any] = [triage, decide, act, approval, draft, verify, finish, escalate]
+    nodes: list[Any] = [triage, gather, decide, act, approval, draft, verify, finish, escalate]
     for node in nodes:
         g.add_node(node)
     g.add_edge(START, "triage")

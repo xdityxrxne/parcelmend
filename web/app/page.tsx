@@ -4,12 +4,17 @@ import { useRef, useState } from "react";
 import { Label } from "@/components/Label";
 import { Problem } from "@/components/bits";
 import { api, dollars } from "@/lib/api";
+import { useShop } from "@/lib/useShop";
 import { useData } from "@/lib/useData";
+import { useServerUp } from "@/lib/useServerUp";
 import { useRun } from "@/lib/useRun";
 
+const WAKING = "The live server is still waking up, because free hosting puts it to sleep when nobody visits.";
+
 export default function Demo() {
-  const { data: shop, error, refresh } = useData(api.shop);
-  const { data: status } = useData(api.status);
+  const { shop, state, error, refresh } = useShop();
+  const { data: status, refresh: refreshStatus } = useData(api.status);
+  useServerUp(refreshStatus);
   const run = useRun();
   const [technical, setTechnical] = useState(false);
   const [active, setActive] = useState<string | null>(null);
@@ -25,7 +30,8 @@ export default function Demo() {
   function go(id: string, ticket: { customer: string; message: string }, body: Parameters<typeof run.start>[1]) {
     setActive(id);
     setResetDone(false);
-    void run.start(ticket, body);
+    if (state !== "up" && body.scenario) void run.playRecording(ticket, body.scenario, WAKING);
+    else void run.start(ticket, body);
     // On a phone the label sits below the buttons, so bring it into view
     requestAnimationFrame(() => {
       const box = label.current?.getBoundingClientRect();
@@ -47,6 +53,11 @@ export default function Demo() {
         Pick a customer. The agent looks up the order, checks the tracking and the shop&apos;s rules, then acts.
         {status && ` Refunds over ${dollars(status.refund_limit_cents)} wait for you.`}
       </p>
+      {state === "waking" && (
+        <p role="status" className="mt-2 max-w-[90ch] border-l-4 border-ink pl-3">
+          <strong>The live server is waking up.</strong> That takes about a minute. Until then the scenarios play as recordings of real runs.
+        </p>
+      )}
       {status && !status.uses_ai && (
         <p className="mt-2 max-w-[90ch] border-l-4 border-ink pl-3">
           No AI model is connected right now. A simple rule-based engine is standing in, and everything else is the real system.
@@ -93,7 +104,7 @@ export default function Demo() {
             <textarea id="message" className="field mt-1 min-h-28" maxLength={limit} value={message}
               placeholder="My throw has a hole in it. Can I get a refund?" onChange={(e) => setMessage(e.target.value)} />
             <p className="mt-1 text-[16px] text-soft">Try to trick it if you like. Please leave out real personal details.</p>
-            <button className="btn-solid mt-3" disabled={run.busy || message.trim().length < 3}>Send message</button>
+            <button className="btn-solid mt-3" disabled={run.busy || state !== "up" || message.trim().length < 3}>Send message</button>
           </form>
         </div>
         <div ref={label} className="lg:sticky lg:top-4">
@@ -107,7 +118,7 @@ export default function Demo() {
             </div>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-x-4 text-[16px]">
-            <button className="min-h-11 font-semibold underline underline-offset-4 disabled:opacity-45" disabled={run.busy} onClick={reset}>Reset the shop</button>
+            <button className="min-h-11 font-semibold underline underline-offset-4 disabled:opacity-45" disabled={run.busy || state !== "up"} onClick={reset}>Reset the shop</button>
             <span role="status" className="text-soft">{resetDone ? "Reset. Every order is back to how it started." : "You have your own copy of the shop. Resetting undoes your refunds."}</span>
           </div>
         </div>
