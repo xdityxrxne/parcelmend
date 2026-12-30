@@ -243,10 +243,10 @@ async def test_an_ai_model_must_ask_the_rules_before_it_refuses_a_claim(shop, ru
     run_id = await shop("daniel")
     await runner.execute(run_id)
     run, _, paid, _ = await get(run_id)
-    assert "too late" not in run.reply and "asking the shop's rules" in p.views[1].note
+    assert "too late" not in run.reply and p.views[1].claim_only and not p.views[2].claim_only
     assert [r.amount_cents for r in paid] == [3800]  # and it may cite the rule that the tool returned
 
-    model(ScriptedProvider([refusal, refusal], uses_ai=True))  # it is asked once, not forever
+    model(ScriptedProvider([refusal, {"action": "reply"}], uses_ai=True))  # nothing to claim, so its reply stands
     run_id = await shop("daniel")
     await runner.execute(run_id)
     assert body((await get(run_id))[0]) == "Sorry, that is too late."

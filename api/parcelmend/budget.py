@@ -1,6 +1,7 @@
 """Spending caps. Money is reserved before a call and settled after, so parallel runs cannot overshoot."""
 
 import asyncio
+import logging
 import time
 from collections import deque
 from collections.abc import Awaitable, Callable
@@ -13,6 +14,8 @@ from .config import get_settings
 from .db import tx
 from .llm.base import CaseView, ModelError, Provider, QuotaUsedUp, RateLimited, Usage
 from .models import DailySpend
+
+log = logging.getLogger("parcelmend")
 
 
 class CapReached(Exception):
@@ -101,6 +104,7 @@ async def metered[T](
     estimate = provider.estimate_usd(view)
     total = Usage()
     for attempts_left in reversed(range(get_settings().llm_retries + 1)):
+        started = time.monotonic()
         try:
             value, usage = await _attempt(call, view, estimate, run_spent + total.cost_usd)
             return value, total + usage
@@ -109,6 +113,7 @@ async def metered[T](
             raise
         except ModelError as e:
             total += e.usage or Usage(cost_usd=estimate)
+            log.warning("model call failed after %.1f s: %s", time.monotonic() - started, e)
             wait = 0.5 * 2 ** (get_settings().llm_retries - attempts_left) if estimate else 0
             if isinstance(e, QuotaUsedUp):
                 pace.empty_until = time.monotonic() + 3600  # look again in an hour, whatever day the plan counts by

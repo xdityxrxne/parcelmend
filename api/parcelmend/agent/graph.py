@@ -25,7 +25,7 @@ from ..budget import CapReached, metered
 from ..config import get_settings
 from ..db import tx
 from ..llm import get_provider
-from ..llm.base import CaseView, Draft, ModelError, Provider, Usage
+from ..llm.base import CaseView, Draft, ModelError, NextStep, Provider, Usage
 from ..models import Approval, Customer, Run, Session, Ticket
 from ..rules import money
 from ..tools import MONEY_TOOLS, TOOLS, call_tool
@@ -49,7 +49,8 @@ class State(TypedDict, total=False):
     draft: dict[str, Any]
     problems: list[str]
     nudge: str
-    asked_rules: bool  # the agent was already told once to check a claim with the rules
+    claim: Literal["ask", "asked"]  # the agent tried to answer a claim before asking the rules
+    held: dict[str, Any]  # the reply it wrote then, used if there turns out to be no claim
     escalate_why: str
     spent: float
 
@@ -139,16 +140,26 @@ async def decide(s: State) -> Command[Literal["decide", "act", "draft", "verify"
     steps = s.get("steps", 0) + 1
     if steps > get_settings().max_steps:
         return Command(goto="escalate", update={"escalate_why": "The agent reached its step limit"})
-    step, meta, spent = await _ask(s, lambda p: p.next_step, _view(s, note=s.get("nudge", "")))
+    claim_only = s.get("claim") == "ask"
+    view = _view(s, note=s.get("nudge", ""), claim_only=claim_only)
+    step, meta, spent = await _ask(s, lambda p: p.next_step, view)
     update: State = {"steps": steps, "spent": spent}
+    if claim_only:
+        update["claim"] = "asked"
+        if step.action == "reply" and not step.reply and s.get("held"):
+            emit("step", "Kept its reply", step.why, **meta)
+            return Command(goto="verify", update=update | {"draft": s["held"], "drafts": 1})
     if step.action == "reply" and _rules_not_asked(s) and get_provider().uses_ai:
-        emit("check", "Sent back: the shop's rules were not checked", "The agent has to ask the rules before it "
-             "answers a claim. It can't decide on its own.", "hold", enforced_in="code", **meta)  # fmt: skip
-        return Command(goto="decide", update=update | {"nudge": ASK_THE_RULES, "asked_rules": True})
+        emit("check", "Held the reply: the shop's rules were not asked", "The agent can't decide a claim on its own. "
+             "It has to name the claim, and the rules decide.", "hold", enforced_in="code", **meta)  # fmt: skip
+        if step.reply:
+            update["held"] = _reply_of(step)
+        return Command(goto="decide", update=update | {"claim": "ask"})
     if step.action == "reply" and step.reply:
-        d = Draft(body=step.reply, citations=step.citations or [], confidence=step.confidence or 0.0)
-        emit("step", "Wrote a reply", step.why, draft=d.body, citations=d.citations, confidence=d.confidence, **meta)
-        return Command(goto="verify", update=update | {"draft": d.model_dump(), "drafts": 1})
+        d = _reply_of(step)
+        emit("step", "Wrote a reply", step.why, draft=d["body"], citations=d["citations"],
+             confidence=d["confidence"], **meta)  # fmt: skip
+        return Command(goto="verify", update=update | {"draft": d, "drafts": 1})
     if step.action == "reply":
         emit("step", "Ready to answer", step.why, **meta)
         return Command(goto="draft", update=update)
@@ -166,19 +177,15 @@ async def decide(s: State) -> Command[Literal["decide", "act", "draft", "verify"
     return Command(goto="act", update=update | {"pending": call})
 
 
-ASK_THE_RULES = (
-    "You were about to answer without asking the shop's rules. Whether a claim is allowed is decided by the tools, "
-    'never by you, however clear the handbook seems. See "rules" under each item in the order lookup. If the '
-    "customer wants a refund or a replacement and you know the order and the item, call issue_refund or "
-    "create_replacement now. If they only ask whether it is possible, call check_refund_eligibility. If you really "
-    "can't tell which item they mean, or they want neither, give your reply again."
-)
+def _reply_of(step: NextStep) -> dict[str, Any]:
+    body, cited, sure = step.reply or "", step.citations or [], step.confidence or 0.0
+    return Draft(body=body, citations=cited, confidence=sure).model_dump()
 
 
 def _rules_not_asked(s: State) -> bool:
     claim = s["triage"]["intent"] in ("item_problem", "not_received", "cancel", "return")
     asked = any(o["tool"] in MONEY_TOOLS or o["tool"] == "check_refund_eligibility" for o in s.get("observations", []))
-    return claim and not asked and not s.get("asked_rules")
+    return claim and not asked and not s.get("claim")
 
 
 async def act(s: State) -> Command[Literal["decide", "approval"]]:

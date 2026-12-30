@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 from ..config import get_settings
 from ..tools import TOOLS
-from .base import CaseView, Draft, ModelError, NextStep, QuotaUsedUp, RateLimited, Review, Triage, Usage
+from .base import CaseView, Claim, Draft, ModelError, NextStep, QuotaUsedUp, RateLimited, Review, Triage, Usage
 
 MAX_OUTPUT_TOKENS = 1500
 
@@ -69,6 +69,10 @@ Guidance:
 - Never repeat a call that already has a result. Steps left: {steps_left}.
 Rules for the reply:
 {writing}"""
+
+CLAIM = """State what the customer is asking for. Only name the item, the wish and what happened.
+Do not judge whether it is allowed, too late or likely: the shop's rules decide that after you.
+If one order contains the item, that is the one they mean, even if they mention part of a set."""
 
 DRAFT = """Write the reply to the customer.
 {writing}"""
@@ -152,6 +156,9 @@ class HostedProvider:
         return await self._ask(Triage, TRIAGE, view)
 
     async def next_step(self, view: CaseView) -> tuple[NextStep, Usage]:
+        if view.claim_only:
+            claim, usage = await self._ask(Claim, CLAIM, view)
+            return claim.as_step(), usage
         tools = "\n".join(
             f"- {name}({', '.join(args.model_fields)}): {about}" for name, (args, _, about) in TOOLS.items()
         )

@@ -56,6 +56,33 @@ class NextStep(BaseModel):
         return {k: v for k, v in given.items() if k in allowed}
 
 
+class Claim(BaseModel):
+    """What the customer wants, without judging whether they can have it."""
+
+    wants: Literal["refund", "replacement", "to_know_if_possible", "neither", "cannot_tell"] = Field(
+        description="If they want the problem solved but don't say how, choose refund"
+    )
+    order_no: str | None = Field(default=None, description="The order that contains the item, from the order lookup")
+    sku: str | None = Field(default=None, description="The item's code, from the order lookup")
+    reason: Reason | None = Field(
+        default=None,
+        description="What happened. damaged: broken, cracked, torn or stained. defective: stopped working. "
+        "not_received: tracking says delivered but it isn't there. lost: missing in transit. changed_mind: no fault",
+    )
+
+    def as_step(self) -> NextStep:
+        """The tool call this claim calls for, or a plain reply if there is nothing to claim."""
+        tool = {"refund": "issue_refund", "replacement": "create_replacement",
+                "to_know_if_possible": "check_refund_eligibility"}.get(self.wants)  # fmt: skip
+        if tool is None or not (self.order_no and self.sku and self.reason):
+            return NextStep(why="There is no claim to put to the rules", action="reply")
+        return NextStep.model_validate({
+            "why": f"Ask the rules: {self.reason.replace('_', ' ')}", "action": tool, "order_no": self.order_no,
+            "sku": self.sku, "reason": self.reason,
+            "kind": "refund" if tool == "check_refund_eligibility" else None,
+        })  # fmt: skip
+
+
 class Draft(BaseModel):
     body: str = Field(description="The reply to the customer")
     citations: list[str] = Field(description="Ids of the handbook passages that back the reply")
@@ -94,6 +121,7 @@ class CaseView:
     draft: str = ""
     feedback: list[str] = field(default_factory=list)
     note: str = ""
+    claim_only: bool = False  # name the claim and nothing else: the rules decide it
 
 
 class ModelError(Exception):

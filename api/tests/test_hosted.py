@@ -152,3 +152,14 @@ async def test_requests_are_spread_to_fit_the_plan(settings, monkeypatch):
 def test_a_paid_model_without_prices_is_refused():
     with pytest.raises(ValueError, match="LLM_PRICE_IN"):
         Settings(llm_model="openai:anything", llm_price_in=None, llm_price_out=None, _env_file=None)
+
+
+async def test_a_claim_becomes_a_question_for_the_rules(server):
+    answers, _ = server
+    claim = {"wants": "replacement", "order_no": "PM-1016", "sku": "LMP-FLR", "reason": "defective"}
+    answers += [(200, answer(json.dumps(claim))), (200, answer(json.dumps(claim | {"wants": "cannot_tell"})))]
+    view = CaseView(message="My lamp died", customer_name="Omar", today="2026-06-15", claim_only=True)
+    step, _ = await HostedProvider().next_step(view)
+    assert (step.action, step.sku, step.reason) == ("create_replacement", "LMP-FLR", "defective")
+    step, _ = await HostedProvider().next_step(view)
+    assert step.action == "reply" and step.reply is None
