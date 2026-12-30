@@ -44,7 +44,7 @@ jobs:
         run: |
           args=(--split "$SPLIT" --save)
           if [ -n "$IDS" ]; then args+=(--ids "$IDS"); fi
-          uv run python -m parcelmend.evals.runner "${args[@]}" | tee /tmp/score.txt
+          uv run python -m parcelmend.evals.runner "${args[@]}" 2> >(tee /tmp/steps.txt >&2) | tee /tmp/score.txt
           exit "$(( ${PIPESTATUS[0]} == 2 ? 2 : 0 ))" # 2 means unfinished. Low scores are a result, not an error
       - name: Record replays
         if: ${{ inputs.record }}
@@ -54,6 +54,7 @@ jobs:
         run: |
           uv run python -m parcelmend.export
           cp /tmp/score.txt parcelmend/evals/last_score.txt
+          cp /tmp/steps.txt parcelmend/evals/last_steps.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "results/${{ github.run_number }}"

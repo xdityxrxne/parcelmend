@@ -72,11 +72,13 @@ class Usage:
     tokens_in: int = 0
     tokens_out: int = 0
     cost_usd: float = 0.0
+    waited_s: float = 0.0  # spent waiting for the plan's request limit, not for the model
 
     def __add__(self, other: "Usage") -> "Usage":
         return Usage(
-            self.tokens_in + other.tokens_in, self.tokens_out + other.tokens_out, self.cost_usd + other.cost_usd
-        )
+            self.tokens_in + other.tokens_in, self.tokens_out + other.tokens_out,
+            self.cost_usd + other.cost_usd, self.waited_s + other.waited_s,
+        )  # fmt: skip
 
 
 @dataclass

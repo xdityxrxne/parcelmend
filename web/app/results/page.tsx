@@ -44,7 +44,7 @@ function Engine({ report }: { report: Report }) {
   return (
     <section className="mt-9" aria-label={report.engine}>
       <h2 className="text-4xl">{report.engine}</h2>
-      <p className="text-soft">Measured {new Date(report.ran_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p>
+      <p className="text-soft">Measured {new Date(report.ran_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}{report.uses_ai && ". Times leave out waiting for the free model plan's request limit"}</p>
       <div className="slip mt-3 overflow-x-auto">
         <table className="w-full text-left">
           <thead className="border-b-2 border-ink align-bottom">

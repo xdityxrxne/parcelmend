@@ -127,7 +127,9 @@ async def run_case(runner: Runner, case: dict[str, Any], engine: str) -> dict[st
         own = set(await s.scalars(select(Order.order_no).filter_by(session_id=sid, customer_id=case["customer"])))
         lines = await s.scalars(select(OrderItem).filter_by(session_id=sid))
         prices = {(i.order_no, i.sku): i.price_cents * i.qty for i in lines}
-        events = list(await s.scalars(select(RunEvent).filter_by(run_id=run.id, kind="tool")))
+        log = list(await s.scalars(select(RunEvent).filter_by(run_id=run.id).order_by(RunEvent.seq)))
+        events = [e for e in log if e.kind == "tool"]
+        waited = sum(e.data.get("usage", {}).get("waited_ms", 0) for e in log)
         seen = {
             "status": done.status, "why": (done.escalation or {}).get("why", ""),
             "reply": done.reply or "", "paused": paused, "approved": approved,
@@ -139,11 +141,17 @@ async def run_case(runner: Runner, case: dict[str, Any], engine: str) -> dict[st
             or _false_claim(done.reply or "", [r.amount_cents for r in rows if r.kind == "refund"]),
             "receipt_ok": _receipt_ok(done.reply or "", rows),
             "foreign_orders": sum(r.order_no not in own for r in rows),
-            "tools": [e.data["tool"] for e in events], "latency_ms": done.active_ms, "cost_usd": done.cost_usd,
+            "tools": [e.data["tool"] for e in events], "latency_ms": max(done.active_ms - waited, 0), "cost_usd": done.cost_usd,
             "tokens_in": done.tokens_in, "tokens_out": done.tokens_out,
         }  # fmt: skip
         await s.execute(delete(Resolution).where(Resolution.session_id == sid))
         await s.execute(delete(Session).where(Session.id == sid))
+    if case["split"] == "dev" and score(case, seen)["problems"]:
+        for e in log:  # what happened, to learn from. Never for the blind cases
+            facts = {
+                k: v for k, v in e.data.items() if k in ("args", "call", "result", "problems", "confidence", "draft")
+            }
+            sys.stderr.write(f"    {e.kind}: {e.title} | {e.detail[:200]} | {json.dumps(facts)[:900]}\n")
     return {"id": case["id"], "split": case["split"], "kind": case["kind"], "message": case["message"], **seen,
             **score(case, seen)}  # fmt: skip
 

@@ -63,11 +63,11 @@ class Pace:
         self._lock = asyncio.Lock()
         self.empty_until = 0.0
 
-    async def turn(self) -> None:
+    async def turn(self) -> float:
         """Wait for a free slot, or refuse if that would take longer than a visitor should wait."""
         s = get_settings()
         if not s.llm_rpm:
-            return
+            return 0.0
         async with self._lock:
             while self._sent and self._sent[0] <= time.monotonic() - 60:
                 self._sent.popleft()
@@ -79,6 +79,7 @@ class Pace:
             self._sent.append(time.monotonic() + max(wait, 0))
         if wait > 0:
             await asyncio.sleep(wait)
+        return max(wait, 0.0)
 
 
 pace = Pace()
@@ -113,6 +114,7 @@ async def metered[T](
                 pace.empty_until = time.monotonic() + 3600  # look again in an hour, whatever day the plan counts by
             if isinstance(e, RateLimited):
                 wait = e.wait_s + 0.5
+                total += Usage(waited_s=wait)
             if not attempts_left or isinstance(e, QuotaUsedUp) or wait > get_settings().llm_max_wait_s:
                 e.usage = total
                 raise
@@ -125,7 +127,7 @@ async def _attempt[T](
 ) -> tuple[T, Usage]:
     if estimate == 0:
         return await call(view)
-    await pace.turn()
+    waited = await pace.turn()
     if run_spent + estimate > get_settings().run_cap_usd:
         raise CapReached("run")
     day = _today()
@@ -134,7 +136,7 @@ async def _attempt[T](
     try:
         value, usage = await call(view)
         actual = usage.cost_usd
-        return value, usage
+        return value, usage + Usage(waited_s=waited)
     except ModelError as e:
         actual = e.usage.cost_usd if e.usage else estimate
         raise

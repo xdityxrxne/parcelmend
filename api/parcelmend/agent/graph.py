@@ -78,9 +78,10 @@ async def _ask[T](
     value, usage = await metered(provider, pick(provider), view, s.get("spent", 0.0))
     meta = {
         "latency_ms": round((time.perf_counter() - started) * 1000),
-        "usage": {"tokens_in": usage.tokens_in, "tokens_out": usage.tokens_out, "cost_usd": usage.cost_usd},
+        "usage": {"tokens_in": usage.tokens_in, "tokens_out": usage.tokens_out, "cost_usd": usage.cost_usd,
+                  "waited_ms": round(usage.waited_s * 1000)},
         "engine": provider.label,
-    }
+    }  # fmt: skip
     return value, meta, s.get("spent", 0.0) + usage.cost_usd
 
 
