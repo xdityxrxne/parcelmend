@@ -15,7 +15,7 @@ const WAKING = "The live server is still waking up, because free hosting puts it
 const EXAMPLE = "angry"; // the conversation that is already there when the page opens
 
 export default function Demo() {
-  const { shop, state, error, refresh } = useShop();
+  const { shop, state, answered, error, refresh } = useShop();
   const { data: status, refresh: refreshStatus } = useData(api.status);
   useServerUp(refreshStatus);
   const run = useRun();
@@ -56,8 +56,8 @@ export default function Demo() {
     setShopper(as);
     setResetDone(false);
     const ticket = { customer: name(as), message };
-    if (state !== "up" && scenario) void run.playRecording(ticket, scenario, WAKING);
-    else void run.start(ticket, scenario ? { scenario } : { customer_id: as, message });
+    if (state === "waking" && scenario) void run.playRecording(ticket, scenario, WAKING);
+    else void run.start(ticket, scenario ? { scenario } : { customer_id: as, message }, state === "connecting" ? { up: answered(), why: WAKING } : undefined);
     // On a phone the list of situations is below the chat, so go back up to it
     requestAnimationFrame(() => {
       const top = chat.current?.getBoundingClientRect().top ?? 0;

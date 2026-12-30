@@ -101,7 +101,7 @@ export function useRun() {
   }, []);
 
   const start = useCallback(
-    async (ticket: Ticket, body: { scenario?: string; customer_id?: string; message?: string }) => {
+    async (ticket: Ticket, body: { scenario?: string; customer_id?: string; message?: string }, early?: { up: Promise<boolean>; why: string }) => {
       source.current?.close();
       setStarting(true);
       setError(null);
@@ -112,6 +112,11 @@ export function useRun() {
       const sent: Playback = { ticket, mode: "live", runId: null, replay: null, scenario: body.scenario ?? null, at: new Date().toISOString() };
       setPlayback(sent);
       try {
+        // Clicked before the server had answered: find out first whether it is awake
+        if (early && body.scenario && !(await early.up)) {
+          await playRecording(ticket, body.scenario, early.why);
+          return;
+        }
         const run = await api.start(body);
         if (run.mode === "replay") {
           await playRecording(ticket, run.scenario, run.why);

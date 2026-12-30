@@ -216,6 +216,21 @@ for (const code of [502, 404]) test(`while the host answers ${code}, scenarios p
   await context.close();
 });
 
+test("a click before the live server has answered still runs live", async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.route("**/api/shop", async (r) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await r.continue();
+  });
+  await page.goto("/");
+  await scenario(page, "Refund above the limit").click();
+  await expect(latest(page)).toContainText("armchair"); // their message shows at once
+  await expect(team(page).getByRole("button", { name: "Approve $420.00" })).toBeVisible({ timeout: 20_000 });
+  await expect(latest(page)).not.toContainText("Replay, not live.");
+  await context.close();
+});
+
 test("a refusal from the server is shown, and the scenarios still play as recordings", async ({ browser }) => {
   const context = await browser.newContext({ baseURL: test.info().project.use.baseURL });
   const page = await context.newPage();
