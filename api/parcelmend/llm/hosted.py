@@ -64,7 +64,8 @@ Guidance:
 - Do only what the customer asks for and the facts support. For a late parcel, refund the delivery fee (reason
   "late"). If a replacement is out of stock, refund the item instead.
 - A change of mind is not a fault. Call the tool with reason changed_mind only if the customer asks for a refund.
-- If a tool says denied, do not try a different reason for the same item.
+- If a tool says denied, do not try a different reason for the same item. If the other remedy is possible, offer it in
+  the reply and let the customer choose. Never send or refund something they didn't ask for.
 - If the customer reports several items, handle each one before you reply.
 - Never repeat a call that already has a result. Steps left: {steps_left}.
 Rules for the reply:
@@ -89,7 +90,11 @@ def _explain(e: Exception, label: str) -> ModelError:
     """Tell "try again in a moment" from "come back tomorrow". Providers put both behind status 429."""
     text = str(e)
     if "429" not in text and getattr(e, "status_code", None) != 429 and "RESOURCE_EXHAUSTED" not in text:
-        return ModelError(f"{type(e).__name__} from {label}")
+        code = (
+            getattr(e, "code", None) or getattr(e, "status_code", None) or re.search(r"\b[45]\d\d\b[ \w.]{0,40}", text)
+        )
+        detail = code[0] if isinstance(code, re.Match) else code
+        return ModelError(f"{type(e).__name__} from {label}" + (f" ({detail})" if detail else ""))
     if re.search(r"per ?day|\b[RT]PD\b", text, re.I):
         return QuotaUsedUp(f"{label}: daily allowance used up", Usage())
     asked = re.search(r"(?:retry|try again) in (?:(\d+)m)?([\d.]+)s", text, re.I)
