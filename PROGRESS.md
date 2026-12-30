@@ -11,6 +11,8 @@
 - [x] Second independent review: 20 findings, all fixed
 - [x] Third independent review: one serious finding, about hosting, and eight lesser ones. All fixed
 - [x] Fourth review, of the last fixes only: one serious finding and five minor ones, all fixed
+- [x] Built with the official images in GitHub Actions, with all server and browser tests passing
+- [x] Free hosting: Render blueprint, recordings while the server wakes, pacing for free model limits
 
 ## Next
 Everything left needs the owner: see NEEDS_ME.md.

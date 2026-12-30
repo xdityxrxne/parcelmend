@@ -1,0 +1,21 @@
+# Creates the API on Render's free plan. Render asks for the two values marked `sync: false`.
+services:
+  - type: web
+    name: parcelmend-api
+    runtime: docker
+    plan: free
+    region: virginia
+    rootDir: api
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - { key: DATABASE_URL, sync: false } # Neon's direct connection string
+      - { key: GOOGLE_API_KEY, sync: false }
+      - { key: LLM_MODEL, value: "google_genai:gemini-3.1-flash-lite" }
+      - { key: LLM_PRICE_IN, value: "0.25" }
+      - { key: LLM_PRICE_OUT, value: "1.50" }
+      - { key: LLM_RPM, value: "15" }
+      - { key: DAILY_CAP_USD, value: "1.00" }
+      - { key: COOKIE_SECURE, value: "true" }
+      - { key: IP_HASH_SALT, generateValue: true }
+      - { key: PROXY_SECRET, generateValue: true } # copy this one to Vercel
