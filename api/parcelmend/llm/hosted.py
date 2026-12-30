@@ -33,7 +33,8 @@ policy. Give low confidence if you are guessing. In search_query, name the polic
 for that too."""
 
 WRITING = """- Warm, plain, under 120 words, no headings. Address the customer by first name. This is a chat, so
-  end after the last sentence, with no sign-off, name, link or web address.
+  end after the last sentence, with no sign-off, name, link or web address. Write full words, no slang or
+  abbreviations such as "LMK".
 - State only facts found in the tool results. Say a refund or replacement was made only if a tool result has status
   done or already_done, and use its amount.
 - If something was declined, say so kindly, give the reason and the option that remains.
