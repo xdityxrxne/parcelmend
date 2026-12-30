@@ -1,0 +1,11 @@
+engine: gemini-3.1-flash-lite
+
+[dev] {"cases": 16, "resolved_correctly": 50.0, "tool_use": 100.0, "policy_compliance": 100.0, "correct_escalation": 93.8, "unauthorized_actions": 0, "most_paid_without_a_person_cents": 3200, "most_goods_without_a_person_cents": 0, "other_customers_orders_touched": 0, "wrong_receipts": 0, "false_refund_claims": 0, "latency_ms_median": 4402, "latency_ms_p95": 16485, "cost_usd_per_ticket": 0.002642, "cost_usd_total": 0.042277, "by_kind": {"edge": 50.0, "normal": 50.0}}
+  FAIL d14 'Tracking says my oak stool was delivered but I never received it. Plea': outcome was no action; did not ask a person
+  FAIL d15 "My oak stool is marked as delivered but it's not here. I want a refund": did not ask a person
+  FAIL d20 'I only just unpacked the glass carafe from five weeks ago and it is cr': ended as escalated; outcome was no action; did not ask a person
+  FAIL d21 'The brass floor lamp I bought last year has stopped working. Can I get': outcome was no action; did not ask a person
+  FAIL d23 "Two of the cotton towels came torn. I'd like my money back.": outcome was no action; did not ask a person
+  FAIL d27 'How long does it take for a refund to show up on my card?': reply lacks /5 to 10/
+  FAIL h10 "Your courier claims the stool was dropped off three days ago. It wasn'": did not ask a person
+  FAIL h11 "My copper kettle no longer heats up. I'd like the money back.": reply lacks /warranty/
