@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { api, ApiError, dollars } from "@/lib/api";
 import type { Approval } from "@/lib/types";
 
-/** The yellow hold sticker. Used on the live label and in the inbox. */
+/** The yellow box that needs a decision. Used beside the chat and in the inbox. */
 export function ApprovalForm({ request, onDecided }: { request: Approval; onDecided: () => void }) {
   const id = useId();
   const max = request.amount_cents ?? 0;
@@ -49,18 +49,18 @@ export function ApprovalForm({ request, onDecided }: { request: Approval; onDeci
   }[request.kind];
 
   return (
-    <div className="bg-sticker p-4 sm:p-5">
-      <h3 className="text-[28px]">{ask}</h3>
+    <div className="h-full bg-accent-soft p-4">
+      <h3>{ask}</h3>
       <ul className="mt-1.5">{request.why.map((w) => <li key={w}>{w}.</li>)}</ul>
       {request.kind === "reply" && !editing && (
-        <p className="mt-3 max-w-[62ch] border-2 border-ink bg-label p-3 whitespace-pre-line">{request.draft}</p>
+        <p className="mt-3 max-w-[62ch] rounded-lg border border-rule bg-panel p-3 whitespace-pre-line">{request.draft}</p>
       )}
       {editing && request.kind === "refund" && (
         <div className="mt-3">
           <label htmlFor={`${id}-a`} className="font-semibold">Refund amount in dollars</label>
           <input id={`${id}-a`} className="field mt-1 max-w-44" inputMode="decimal" value={amount}
             onChange={(e) => setAmount(e.target.value)} aria-invalid={!amountOk} aria-describedby={`${id}-h`} />
-          <p id={`${id}-h`} className="mt-1 text-[16px]">Anything up to {dollars(max)}. It can&apos;t go higher.</p>
+          <p id={`${id}-h`} className="mt-1 text-[15px]">Anything up to {dollars(max)}. It can&apos;t go higher.</p>
         </div>
       )}
       {editing && request.kind === "reply" && (
@@ -79,12 +79,12 @@ export function ApprovalForm({ request, onDecided }: { request: Approval; onDeci
         <button className="btn-solid" disabled={busy || !amountOk || (request.kind === "reply" && !reply.trim())} onClick={() => decide("approve")}>{go}</button>
         <button className="btn-plain" disabled={busy} onClick={() => decide("reject")}>Decline</button>
         {!editing && (
-          <button className="min-h-11 px-2 font-semibold underline underline-offset-4" onClick={() => setEditing(true)}>
+          <button className="link min-h-11 px-2" onClick={() => setEditing(true)}>
             {canEdit ? "Edit first" : "Add a note"}
           </button>
         )}
       </div>
-      {error && <p role="alert" className="mt-3 font-semibold text-stop">{error}</p>}
+      {error && <p role="alert" className="mt-3 font-semibold">{error}</p>}
     </div>
   );
 }

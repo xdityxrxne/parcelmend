@@ -25,15 +25,15 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
   ];
   return (
     <>
-      <Link href="/runs" className="inline-block py-1 font-semibold underline underline-offset-4">All runs</Link>
-      <h1 className="mt-2 flex items-center gap-3 text-5xl font-extrabold sm:text-6xl"><Mark tone={tone} />{word}</h1>
-      <p className="mt-3 max-w-[70ch] text-lg break-words">{run.message}</p>
+      <Link href="/runs" className="inline-block link py-1">All history</Link>
+      <h1 className="mt-2 flex items-center gap-3"><Mark tone={tone} />{word}</h1>
+      <p className="mt-3 max-w-[70ch] break-words">{run.message}</p>
       <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
-        {facts.map(([k, v]) => <div key={k}><dt className="text-[16px] text-soft">{k}</dt><dd className="font-semibold tabular-nums">{v}</dd></div>)}
+        {facts.map(([k, v]) => <div key={k}><dt className="text-[15px] text-soft">{k}</dt><dd className="font-semibold tabular-nums">{v}</dd></div>)}
       </dl>
-      <article className="slip mt-6">
-        <div className="flex items-center justify-between gap-4 border-b-2 border-ink px-4 py-1 sm:px-5">
-          <h2 className="text-2xl">Steps</h2>
+      <article className="panel mt-6">
+        <div className="flex items-center justify-between gap-4 border-b border-rule px-4 py-1 sm:px-5">
+          <h2>Steps</h2>
           <label className="flex min-h-11 items-center gap-2.5 font-semibold">
             <input type="checkbox" className="size-5 accent-ink" checked={technical} onChange={(e) => setTechnical(e.target.checked)} />Technical details
           </label>

@@ -15,11 +15,18 @@ export interface Playback {
   runId: string | null;
   scenario: string | null;
   replay: { why: string; recordedAt: string; engine: string } | null;
+  at: string;
+}
+
+/** One message and everything the assistant did about it. */
+export interface Exchange {
+  playback: Playback;
+  steps: Step[];
 }
 
 const PACE_MS = 500; // steps can finish faster than anyone can read, so show them one at a time
 
-const FINAL = ["reply", "escalation", "error"];
+export const FINAL = ["reply", "escalation", "error"];
 
 /** Starts a run and reveals its steps at a readable pace. Timings shown on each step stay real. */
 export function useRun() {
@@ -85,8 +92,9 @@ export function useRun() {
   const playRecording = useCallback(async (ticket: Ticket, scenario: string, why: string) => {
     const recording = await site.replay(scenario);
     setSteps([]);
+    setError(null);
     setPlayback({
-      ticket, mode: "replay", runId: null, scenario,
+      ticket, mode: "replay", runId: null, scenario, at: recording.recorded_at,
       replay: { why, recordedAt: recording.recorded_at, engine: recording.engine },
     });
     setQueue(recording.events);
@@ -100,17 +108,19 @@ export function useRun() {
       setLost(false);
       setSteps([]);
       setQueue([]);
+      // The message shows up at once, before the server has answered
+      const sent: Playback = { ticket, mode: "live", runId: null, replay: null, scenario: body.scenario ?? null, at: new Date().toISOString() };
+      setPlayback(sent);
       try {
         const run = await api.start(body);
         if (run.mode === "replay") {
           await playRecording(ticket, run.scenario, run.why);
           return;
         }
-        setPlayback({ ticket, mode: "live", runId: run.run_id, replay: null, scenario: body.scenario ?? null });
+        setPlayback({ ...sent, runId: run.run_id });
         seen.current = new Set();
         listen(run.run_id);
       } catch (e) {
-        setPlayback(null);
         setError((e as Error).message);
       } finally {
         setStarting(false);
@@ -132,5 +142,5 @@ export function useRun() {
   const last = steps.at(-1);
   const finished = last !== undefined && FINAL.includes(last.kind);
   const waiting = playback?.mode === "live" && queue.length === 0 && last?.kind === "approval" && last.tone === "hold";
-  return { playback, steps, error, starting, finished, waiting, busy: starting || (playback !== null && !finished && !waiting && !lost), lost, start, clear, playRecording, listen };
+  return { playback, steps, error, starting, finished, waiting, busy: starting || (playback !== null && !finished && !waiting && !lost && !error), lost, start, clear, playRecording, listen };
 }

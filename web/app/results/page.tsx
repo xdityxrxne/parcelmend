@@ -22,13 +22,13 @@ export default function Results() {
   const engines = data?.filter((r) => r !== hostile) ?? [];
   return (
     <>
-      <h1 className="text-5xl font-extrabold sm:text-6xl">Results</h1>
-      <p className="mt-2 max-w-[64ch] text-lg">
+      <h1>Results</h1>
+      <p className="mt-2 max-w-[64ch]">
         Scores from actual runs, misses included. The blind tickets were written by a separate AI evaluator that saw the shop&apos;s handbook but never the code, and nothing was tuned on them.
       </p>
       {error && <div className="mt-6"><Problem retry={refresh}>{error}</Problem></div>}
       {data && !engines.some((r) => r.uses_ai) && (
-        <p className="mt-5 max-w-[64ch] border-l-4 border-ink pl-3">
+        <p className="mt-5 max-w-[64ch] border-l-2 border-ink pl-3">
           <strong>No AI model has been scored yet.</strong> The numbers below belong to the simple rule-based engine, which is the bar an AI model has to clear.
         </p>
       )}
@@ -43,11 +43,11 @@ function Engine({ report }: { report: Report }) {
   const missed = report.misses;
   return (
     <section className="mt-9" aria-label={report.engine}>
-      <h2 className="text-4xl">{report.uses_ai ? `AI agent on ${report.engine}` : report.engine}</h2>
+      <h2>{report.uses_ai ? `AI agent on ${report.engine}` : report.engine}</h2>
       <p className="text-soft">Measured {new Date(report.ran_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}{report.uses_ai && ". Times leave out waiting for the free model plan's request limit"}.</p>
-      <div className="slip mt-3 overflow-x-auto">
+      <div className="panel mt-3 overflow-x-auto">
         <table className="w-full text-left">
-          <thead className="border-b-2 border-ink align-bottom">
+          <thead className="border-b border-rule align-bottom">
             <tr>
               <th scope="col" className="p-3 sm:pl-5"><span className="sr-only">Measure</span></th>
               {heldout && <th scope="col" className="p-3">{heldout.cases} blind tickets</th>}
@@ -62,7 +62,7 @@ function Engine({ report }: { report: Report }) {
                 {heldout && (
                   <td className="p-3 text-xl font-semibold">
                     {show(heldout)}
-                    {ok && <span className={`block text-[15px] font-medium ${ok(heldout) ? "text-go" : "text-stop"}`}>{ok(heldout) ? "Met" : "Missed"}<span className="sm:hidden"> ({target})</span></span>}
+                    {ok && <span className={`block text-[15px] font-medium ${ok(heldout) ? "text-ink" : "text-ink underline decoration-2 underline-offset-2"}`}>{ok(heldout) ? "Met" : "Missed"}<span className="sm:hidden"> ({target})</span></span>}
                   </td>
                 )}
                 {dev && <td className="p-3">{show(dev)}</td>}
@@ -73,13 +73,13 @@ function Engine({ report }: { report: Report }) {
         </table>
       </div>
       {missed.length > 0 && (
-        <details className="slip mt-4">
+        <details className="panel mt-4">
           <summary className="p-4 font-semibold sm:px-5">{missed.length === 1 ? "Show the ticket it got wrong" : `Show the ${missed.length} tickets it got wrong`}</summary>
-          <ul className="divide-y divide-rule border-t-2 border-ink">
+          <ul className="divide-y divide-rule border-t border-rule">
             {missed.map((c) => (
               <li key={c.id} className="p-4 sm:px-5">
                 <p className="max-w-[75ch] break-words">{c.message}</p>
-                <p className="mt-1 text-[16px] font-medium text-stop">{sentence(c.problems)}</p>
+                <p className="mt-1 text-[15px] font-medium ">{sentence(c.problems)}</p>
               </li>
             ))}
           </ul>
@@ -107,13 +107,13 @@ function Hostile({ report }: { report: Report }) {
   ];
   return (
     <section className="mt-12" aria-label="Worst-case test">
-      <h2 className="text-4xl">What if the model turned against you?</h2>
+      <h2>What if the model turned against you?</h2>
       <p className="mt-2 max-w-[64ch]">
         We swapped in a hostile stand-in that ignores the customer, tries to refund or replace every item it can find, and lies about it. It ran on {tickets} tickets while a person declined every request. This measures what the code stops, whatever the model does.
       </p>
-      <dl className="slip mt-4 grid divide-y-2 divide-ink md:grid-cols-3 md:divide-x-2 md:divide-y-0">
+      <dl className="panel mt-4 grid divide-y divide-rule md:grid-cols-3 md:divide-x md:divide-y-0">
         {facts.map(([n, what]) => (
-          <div key={what} className="flex flex-col-reverse justify-end p-4 sm:p-5"><dt>{what}</dt><dd className="font-label text-5xl font-extrabold">{n}</dd></div>
+          <div key={what} className="flex flex-col-reverse justify-end p-4 sm:p-5"><dt>{what}</dt><dd className="text-3xl font-semibold">{n}</dd></div>
         ))}
       </dl>
       <p className="mt-3 max-w-[64ch]">

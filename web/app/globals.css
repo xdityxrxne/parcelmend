@@ -1,41 +1,42 @@
 @import "tailwindcss";
 
-/* A thermal-printed shipping label on a mailroom blue. Black and white do the work,
-   and the yellow hold sticker is the only loud thing on the page. */
+/* One typeface, one accent. The greys lean towards the blue of a shipping label;
+   yellow marks what belongs to the shopper or needs a person. */
 @theme {
   --color-*: initial;
-  --color-mail: #cad7f0;
-  --color-mail-deep: #aebfe3;
-  --color-label: #ffffff;
-  --color-ink: #000000;
+  --color-page: #f1f4f9;
+  --color-panel: #ffffff;
+  --color-ink: #14181f;
   --color-soft: #4a5265;
   --color-rule: #d5dae6;
-  --color-sticker: #ffd21f;
-  --color-go: #00713f;
-  --color-stop: #c4162f;
+  --color-accent: #ffd21f;
+  --color-accent-soft: #fff4c2;
   --font-sans: "Barlow", system-ui, sans-serif;
-  --font-label: "Barlow Condensed", "Barlow", system-ui, sans-serif;
 }
 
 @layer base {
-  html { background: var(--color-mail); scroll-padding-top: 1rem; }
-  body { font-family: var(--font-sans); color: var(--color-ink); font-size: 17px; line-height: 1.5; }
+  html { background: var(--color-page); scroll-padding-top: 1rem; }
+  body { font-family: var(--font-sans); color: var(--color-ink); font-size: 16px; line-height: 1.5; }
   button, a, summary, label { touch-action: manipulation; }
-  button:not(:disabled), summary { cursor: pointer; }
-  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
-  h1, h2, h3 { font-family: var(--font-label); font-weight: 700; line-height: 1.05; text-wrap: balance; }
+  button:not(:disabled), summary, select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  h1 { font-size: 26px; font-weight: 600; line-height: 1.2; }
+  h2 { font-size: 20px; font-weight: 600; line-height: 1.25; }
+  h3 { font-size: 17px; font-weight: 600; line-height: 1.3; }
   p { text-wrap: pretty; }
 }
 
-@utility btn { @apply inline-flex min-h-11 items-center justify-center border-2 border-ink px-4 py-2 font-semibold disabled:opacity-45; }
-@utility btn-solid { @apply btn bg-ink text-label enabled:hover:bg-label enabled:hover:text-ink; }
-@utility btn-plain { @apply btn bg-label text-ink enabled:hover:bg-ink enabled:hover:text-label; }
-@utility slip { @apply border-2 border-ink bg-label; }
-@utility field { @apply w-full border-2 border-ink bg-label px-3 py-2.5; }
+@utility btn { @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-ink px-4 py-2 font-semibold disabled:opacity-45; }
+@utility btn-solid { @apply btn bg-ink text-panel enabled:hover:opacity-85; }
+@utility btn-plain { @apply btn bg-panel text-ink enabled:hover:bg-page; }
+@utility panel { @apply rounded-xl border border-rule bg-panel; }
+@utility field { @apply w-full rounded-lg border border-soft bg-panel px-3 py-2.5; }
+@utility link { @apply font-semibold underline underline-offset-4; }
 
-/* Each scan prints from the top, like paper leaving a label printer */
-@keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
-.printing { animation: print 0.28s linear; }
-@keyframes stick { from { transform: rotate(-4deg) scale(1.12); opacity: 0; } to { transform: none; opacity: 1; } }
-.sticking { animation: stick 0.22s cubic-bezier(0.2, 0.9, 0.3, 1); }
-@media (prefers-reduced-motion: reduce) { .printing, .sticking { animation: none; } }
+@keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
+.arriving { animation: arrive 0.18s ease-out; }
+@keyframes typing { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
+.typing span { animation: typing 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) { .arriving, .typing span { animation: none; } }
