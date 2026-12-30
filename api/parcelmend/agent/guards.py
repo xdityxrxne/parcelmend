@@ -184,7 +184,7 @@ def verify_reply(body: str, citations: list[str], observations: list[dict[str, A
     passages = {p["id"] for r in results for p in r.get("passages", [])}
     if unknown := set(citations) - passages:
         problems.append(f"The reply cites handbook sections that were not retrieved: {', '.join(sorted(unknown))}")
-    if passages and not citations:
+    if any(o["tool"] == "search_policy" and o["result"].get("passages") for o in observations) and not citations:
         problems.append("The reply does not cite the handbook")
 
     if any(PROMISES.search(c) and not NEGATED.search(c) for c in _clauses(body)):

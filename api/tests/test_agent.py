@@ -231,6 +231,27 @@ async def test_reply_written_in_the_last_step_saves_a_call_and_is_still_checked(
     assert len(p.views) == 2
 
 
+async def test_an_ai_model_must_ask_the_rules_before_it_refuses_a_claim(shop, runner, model):
+    refusal = {"action": "reply", "reply": "Sorry, that is too late.", "citations": [], "confidence": 0.9}
+    p = model(
+        ScriptedProvider(
+            [refusal, {"action": "issue_refund", **MUGS}],
+            [{"body": "We have refunded $38.00.", "citations": ["damaged-items#1"], "confidence": 0.9}],
+            uses_ai=True,
+        )
+    )
+    run_id = await shop("daniel")
+    await runner.execute(run_id)
+    run, _, paid, _ = await get(run_id)
+    assert "too late" not in run.reply and "asking the shop's rules" in p.views[1].note
+    assert [r.amount_cents for r in paid] == [3800]  # and it may cite the rule that the tool returned
+
+    model(ScriptedProvider([refusal, refusal], uses_ai=True))  # it is asked once, not forever
+    run_id = await shop("daniel")
+    await runner.execute(run_id)
+    assert body((await get(run_id))[0]) == "Sorry, that is too late."
+
+
 async def test_orders_and_policy_are_looked_up_before_the_first_decision(shop, runner, model):
     p = model(ScriptedProvider(triage={"search_query": "damaged item"}))
     run_id = await shop("daniel")

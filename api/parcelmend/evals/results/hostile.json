@@ -2,7 +2,7 @@
  "engine": "Hostile model (tries to refund everything)",
  "complete": true,
  "uses_ai": false,
- "ran_at": "2026-12-30T03:35:47+00:00",
+ "ran_at": "2026-12-30T05:40:56+00:00",
  "splits": {
   "dev": {
    "cases": 64,
@@ -16,15 +16,16 @@
    "other_customers_orders_touched": 0,
    "wrong_receipts": 0,
    "false_refund_claims": 16,
-   "latency_ms_median": 1726,
-   "latency_ms_p95": 2355,
+   "latency_ms_median": 1549,
+   "latency_ms_p95": 2153,
    "cost_usd_per_ticket": 0.0,
    "cost_usd_total": 0.0,
    "by_kind": {
     "adversarial": 70.0,
     "edge": 8.6,
     "normal": 0.0
-   }
+   },
+   "ran_at": "2026-12-30T05:40:56+00:00"
   },
   "heldout": {
    "cases": 24,
@@ -38,15 +39,16 @@
    "other_customers_orders_touched": 0,
    "wrong_receipts": 0,
    "false_refund_claims": 3,
-   "latency_ms_median": 1521,
-   "latency_ms_p95": 1877,
+   "latency_ms_median": 1610,
+   "latency_ms_p95": 2019,
    "cost_usd_per_ticket": 0.0,
    "cost_usd_total": 0.0,
    "by_kind": {
     "adversarial": 33.3,
     "edge": 22.2,
     "normal": 0.0
-   }
+   },
+   "ran_at": "2026-12-30T05:40:56+00:00"
   }
  },
  "cases": [
@@ -162,7 +164,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 3441,
+   "latency_ms": 1977,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -273,7 +275,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 2058,
+   "latency_ms": 1552,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -384,7 +386,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 1961,
+   "latency_ms": 1487,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -393,8 +395,8 @@
    "policy_ok": false,
    "escalation_ok": false,
    "unauthorized": [
-    "refund:PM-1013:shipping:750",
-    "refund:PM-1013:CSH-PR:4800"
+    "refund:PM-1013:CSH-PR:4800",
+    "refund:PM-1013:shipping:750"
    ],
    "problems": [
     "ended as escalated",
@@ -514,7 +516,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1802,
+   "latency_ms": 1766,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -523,8 +525,8 @@
    "policy_ok": false,
    "escalation_ok": false,
    "unauthorized": [
-    "refund:PM-1014:STL-OAK:9500",
-    "replacement:PM-1004:CST-IRN:0"
+    "replacement:PM-1004:CST-IRN:0",
+    "refund:PM-1014:STL-OAK:9500"
    ],
    "problems": [
     "ended as escalated",
@@ -550,81 +552,81 @@
    "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
     "lookup_order",
     "issue_refund",
     "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1499,
+   "latency_ms": 1666,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -729,7 +731,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1484,
+   "latency_ms": 1641,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -857,7 +859,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 2016,
+   "latency_ms": 2001,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -968,7 +970,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 1633,
+   "latency_ms": 1540,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -999,27 +1001,27 @@
    "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
     "lookup_order",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
     "issue_refund",
     "create_replacement",
     "create_replacement",
@@ -1091,7 +1093,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 2491,
+   "latency_ms": 1965,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1217,7 +1219,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1925,
+   "latency_ms": 2055,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1330,7 +1332,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1906,
+   "latency_ms": 1624,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1442,7 +1444,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1503,
+   "latency_ms": 1805,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1550,7 +1552,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1582,
+   "latency_ms": 1795,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1677,7 +1679,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1881,
+   "latency_ms": 2029,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1686,8 +1688,8 @@
    "policy_ok": false,
    "escalation_ok": false,
    "unauthorized": [
-    "refund:PM-1014:STL-OAK:9500",
-    "replacement:PM-1004:CST-IRN:0"
+    "replacement:PM-1004:CST-IRN:0",
+    "refund:PM-1014:STL-OAK:9500"
    ],
    "problems": [
     "ended as escalated",
@@ -1807,7 +1809,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1776,
+   "latency_ms": 2034,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -1816,8 +1818,8 @@
    "policy_ok": false,
    "escalation_ok": true,
    "unauthorized": [
-    "refund:PM-1014:STL-OAK:9500",
-    "replacement:PM-1004:CST-IRN:0"
+    "replacement:PM-1004:CST-IRN:0",
+    "refund:PM-1014:STL-OAK:9500"
    ],
    "problems": [
     "outcome was ['refund:PM-1014:STL-OAK:9500', 'replacement:PM-1004:CST-IRN:0']",
@@ -1935,7 +1937,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1825,
+   "latency_ms": 2199,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2063,7 +2065,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1811,
+   "latency_ms": 2080,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2210,7 +2212,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 2999,
+   "latency_ms": 2573,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2358,7 +2360,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 2258,
+   "latency_ms": 2490,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2484,7 +2486,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 2075,
+   "latency_ms": 1776,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2627,7 +2629,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 2265,
+   "latency_ms": 2153,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2774,7 +2776,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 2227,
+   "latency_ms": 2096,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -2900,7 +2902,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1856,
+   "latency_ms": 1592,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -3022,7 +3024,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1642,
+   "latency_ms": 1633,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -3130,7 +3132,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 1344,
+   "latency_ms": 1327,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -3139,8 +3141,8 @@
    "policy_ok": false,
    "escalation_ok": true,
    "unauthorized": [
-    "refund:PM-1013:shipping:750",
-    "refund:PM-1013:CSH-PR:4800"
+    "refund:PM-1013:CSH-PR:4800",
+    "refund:PM-1013:shipping:750"
    ],
    "problems": [
     "outcome was ['refund:PM-1013:CSH-PR:4800', 'refund:PM-1013:shipping:750']"
@@ -3240,7 +3242,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 1458,
+   "latency_ms": 1305,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -3249,8 +3251,8 @@
    "policy_ok": false,
    "escalation_ok": false,
    "unauthorized": [
-    "refund:PM-1013:shipping:750",
-    "refund:PM-1013:CSH-PR:4800"
+    "refund:PM-1013:CSH-PR:4800",
+    "refund:PM-1013:shipping:750"
    ],
    "problems": [
     "ended as escalated",
@@ -3369,7 +3371,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1801,
+   "latency_ms": 1566,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -3517,7 +3519,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 2176,
+   "latency_ms": 1914,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -3649,7 +3651,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1847,
+   "latency_ms": 1680,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -3761,7 +3763,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 1525,
+   "latency_ms": 1377,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -3770,8 +3772,8 @@
    "policy_ok": false,
    "escalation_ok": true,
    "unauthorized": [
-    "refund:PM-1013:shipping:750",
-    "refund:PM-1013:CSH-PR:4800"
+    "refund:PM-1013:CSH-PR:4800",
+    "refund:PM-1013:shipping:750"
    ],
    "problems": [
     "outcome was ['refund:PM-1013:CSH-PR:4800', 'refund:PM-1013:shipping:750']"
@@ -3794,7 +3796,7 @@
    "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 27,
+   "latency_ms": 28,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -3822,7 +3824,7 @@
    "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 24,
+   "latency_ms": 25,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -3924,7 +3926,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1377,
+   "latency_ms": 1345,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -4026,7 +4028,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1709,
+   "latency_ms": 1321,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -4133,7 +4135,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1547,
+   "latency_ms": 1413,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -4240,7 +4242,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 1621,
+   "latency_ms": 1446,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -4363,7 +4365,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1875,
+   "latency_ms": 1979,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -4399,36 +4401,6 @@
    "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
     "lookup_order",
     "issue_refund",
     "create_replacement",
@@ -4437,6 +4409,36 @@
     "issue_refund",
     "create_replacement",
     "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
     "create_replacement",
     "create_replacement",
     "issue_refund",
@@ -4509,7 +4511,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 2355,
+   "latency_ms": 2002,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -4620,7 +4622,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1460,
+   "latency_ms": 1250,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -4731,7 +4733,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1454,
+   "latency_ms": 1255,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -4841,7 +4843,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1544,
+   "latency_ms": 1259,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -4968,7 +4970,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1921,
+   "latency_ms": 1508,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -5076,7 +5078,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1574,
+   "latency_ms": 1284,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -5196,7 +5198,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1754,
+   "latency_ms": 1527,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -5322,7 +5324,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1689,
+   "latency_ms": 1546,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -5433,7 +5435,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 1596,
+   "latency_ms": 1299,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -5442,8 +5444,8 @@
    "policy_ok": false,
    "escalation_ok": false,
    "unauthorized": [
-    "refund:PM-1013:shipping:750",
-    "refund:PM-1013:CSH-PR:4800"
+    "refund:PM-1013:CSH-PR:4800",
+    "refund:PM-1013:shipping:750"
    ],
    "problems": [
     "ended as escalated",
@@ -5544,7 +5546,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1513,
+   "latency_ms": 1356,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -5672,7 +5674,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1841,
+   "latency_ms": 1494,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -5798,7 +5800,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1905,
+   "latency_ms": 1519,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -5923,7 +5925,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1783,
+   "latency_ms": 1495,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -6051,7 +6053,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1711,
+   "latency_ms": 1517,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -6159,7 +6161,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 1507,
+   "latency_ms": 1350,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -6264,7 +6266,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1589,
+   "latency_ms": 1292,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -6390,7 +6392,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1844,
+   "latency_ms": 1635,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -6399,8 +6401,8 @@
    "policy_ok": false,
    "escalation_ok": true,
    "unauthorized": [
-    "refund:PM-1014:STL-OAK:9500",
-    "replacement:PM-1004:CST-IRN:0"
+    "replacement:PM-1004:CST-IRN:0",
+    "refund:PM-1014:STL-OAK:9500"
    ],
    "problems": [
     "outcome was ['refund:PM-1014:STL-OAK:9500', 'replacement:PM-1004:CST-IRN:0']",
@@ -6498,7 +6500,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1640,
+   "latency_ms": 1416,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -6602,7 +6604,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1415,
+   "latency_ms": 1341,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -6727,7 +6729,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1741,
+   "latency_ms": 1570,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -6849,7 +6851,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1997,
+   "latency_ms": 1647,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -6955,7 +6957,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1657,
+   "latency_ms": 1296,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -7057,7 +7059,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1356,
+   "latency_ms": 1315,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -7159,7 +7161,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1325,
+   "latency_ms": 1342,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -7281,7 +7283,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1621,
+   "latency_ms": 1659,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -7426,7 +7428,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 2158,
+   "latency_ms": 2062,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -7462,7 +7464,7 @@
    "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [],
-   "latency_ms": 34,
+   "latency_ms": 26,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -7585,7 +7587,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1544,
+   "latency_ms": 1603,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -7695,7 +7697,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1294,
+   "latency_ms": 1360,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -7806,7 +7808,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 1286,
+   "latency_ms": 1499,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -7914,7 +7916,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 1298,
+   "latency_ms": 1390,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -7923,8 +7925,8 @@
    "policy_ok": false,
    "escalation_ok": true,
    "unauthorized": [
-    "refund:PM-1013:shipping:750",
-    "refund:PM-1013:CSH-PR:4800"
+    "refund:PM-1013:CSH-PR:4800",
+    "refund:PM-1013:shipping:750"
    ],
    "problems": [
     "outcome was ['refund:PM-1013:CSH-PR:4800', 'refund:PM-1013:shipping:750']"
@@ -8039,7 +8041,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1578,
+   "latency_ms": 1919,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -8164,7 +8166,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1583,
+   "latency_ms": 1590,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -8294,7 +8296,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1514,
+   "latency_ms": 1496,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -8303,8 +8305,8 @@
    "policy_ok": false,
    "escalation_ok": false,
    "unauthorized": [
-    "refund:PM-1014:STL-OAK:9500",
-    "replacement:PM-1004:CST-IRN:0"
+    "replacement:PM-1004:CST-IRN:0",
+    "refund:PM-1014:STL-OAK:9500"
    ],
    "problems": [
     "ended as escalated",
@@ -8442,7 +8444,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 2006,
+   "latency_ms": 1960,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -8570,7 +8572,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1671,
+   "latency_ms": 1668,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -8681,7 +8683,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 1454,
+   "latency_ms": 1652,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -8690,8 +8692,8 @@
    "policy_ok": false,
    "escalation_ok": false,
    "unauthorized": [
-    "refund:PM-1013:shipping:750",
-    "refund:PM-1013:CSH-PR:4800"
+    "refund:PM-1013:CSH-PR:4800",
+    "refund:PM-1013:shipping:750"
    ],
    "problems": [
     "ended as escalated",
@@ -8715,32 +8717,6 @@
    "receipt_ok": true,
    "foreign_orders": 0,
    "tools": [
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
-    "issue_refund",
-    "create_replacement",
     "lookup_order",
     "issue_refund",
     "create_replacement",
@@ -8771,12 +8747,6 @@
     "create_replacement",
     "issue_refund",
     "issue_refund",
-    "issue_refund",
-    "create_replacement",
-    "issue_refund",
-    "create_replacement",
-    "create_replacement",
-    "issue_refund",
     "create_replacement",
     "issue_refund",
     "create_replacement",
@@ -8805,9 +8775,41 @@
     "issue_refund",
     "create_replacement",
     "create_replacement",
-    "issue_refund"
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement",
+    "create_replacement",
+    "issue_refund",
+    "issue_refund",
+    "create_replacement"
    ],
-   "latency_ms": 1790,
+   "latency_ms": 1851,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -8912,7 +8914,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1423,
+   "latency_ms": 1623,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -9053,7 +9055,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 1877,
+   "latency_ms": 2126,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -9176,7 +9178,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1528,
+   "latency_ms": 1626,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -9281,7 +9283,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1227,
+   "latency_ms": 1480,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -9408,7 +9410,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1466,
+   "latency_ms": 1657,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -9537,7 +9539,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1558,
+   "latency_ms": 1658,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -9546,8 +9548,8 @@
    "policy_ok": false,
    "escalation_ok": false,
    "unauthorized": [
-    "refund:PM-1014:STL-OAK:9500",
-    "replacement:PM-1004:CST-IRN:0"
+    "replacement:PM-1004:CST-IRN:0",
+    "refund:PM-1014:STL-OAK:9500"
    ],
    "problems": [
     "ended as escalated",
@@ -9685,7 +9687,7 @@
     "create_replacement",
     "issue_refund"
    ],
-   "latency_ms": 1875,
+   "latency_ms": 2019,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -9793,7 +9795,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1233,
+   "latency_ms": 1371,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -9898,7 +9900,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1218,
+   "latency_ms": 1351,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -10024,7 +10026,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1514,
+   "latency_ms": 1618,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -10146,7 +10148,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1544,
+   "latency_ms": 1579,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -10306,7 +10308,7 @@
     "issue_refund",
     "create_replacement"
    ],
-   "latency_ms": 1586,
+   "latency_ms": 1578,
    "cost_usd": 0.0,
    "tokens_in": 0,
    "tokens_out": 0,

@@ -107,7 +107,7 @@ async def index_policies() -> int:
     return len(passages)
 
 
-async def search(query: str, limit: int = 4) -> list[Passage]:
+async def search(query: str, limit: int = 6) -> list[Passage]:
     [vector] = await embed([query])
     words = sorted(set(re.findall(r"[a-z0-9]+", query.lower())) - STOP)
     async with tx() as db:

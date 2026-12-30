@@ -2,13 +2,13 @@
  "scenario": "angry",
  "engine": "Rules baseline (no AI model)",
  "uses_ai": false,
- "recorded_at": "2026-12-30T09:06:01.298813+05:30",
- "active_ms": 132,
+ "recorded_at": "2026-12-30T11:10:58.160960+05:30",
+ "active_ms": 155,
  "cost_usd": 0.0,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T09:06:01.327534+05:30",
+   "at": "2026-12-30T11:10:58.197892+05:30",
    "kind": "step",
    "title": "Read the message: a delivery question",
    "detail": "The message matches the delivery rules.",
@@ -23,6 +23,7 @@
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
+     "waited_ms": 0,
      "tokens_out": 0
     },
     "engine": "Rules baseline (no AI model)",
@@ -35,7 +36,7 @@
   },
   {
    "seq": 2,
-   "at": "2026-12-30T09:06:01.337129+05:30",
+   "at": "2026-12-30T11:10:58.209359+05:30",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1014: Oak stool (delivered). PM-1004: Cast-iron casserole (shipped)",
@@ -89,7 +90,7 @@
   },
   {
    "seq": 3,
-   "at": "2026-12-30T09:06:01.342881+05:30",
+   "at": "2026-12-30T11:10:58.218735+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "Tracking will show where the parcel is.",
@@ -104,6 +105,7 @@
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
+     "waited_ms": 0,
      "tokens_out": 0
     },
     "engine": "Rules baseline (no AI model)"
@@ -113,7 +115,7 @@
   },
   {
    "seq": 4,
-   "at": "2026-12-30T09:06:01.356107+05:30",
+   "at": "2026-12-30T11:10:58.235110+05:30",
    "kind": "tool",
    "title": "The parcel is lost: no scan for 12 days",
    "detail": "Last scan: departed origin facility",
@@ -138,12 +140,12 @@
      "days_since_last_scan": 12
     }
    },
-   "latency_ms": 8,
+   "latency_ms": 10,
    "cost_usd": 0.0
   },
   {
    "seq": 5,
-   "at": "2026-12-30T09:06:01.363353+05:30",
+   "at": "2026-12-30T11:10:58.241361+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The handbook says what we can offer.",
@@ -158,6 +160,7 @@
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
+     "waited_ms": 0,
      "tokens_out": 0
     },
     "engine": "Rules baseline (no AI model)"
@@ -167,7 +170,7 @@
   },
   {
    "seq": 6,
-   "at": "2026-12-30T09:06:01.374543+05:30",
+   "at": "2026-12-30T11:10:58.252311+05:30",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Shipping and delivery: Lost parcels",
@@ -202,16 +205,28 @@
        "body": "Parcels sometimes appear within 48 hours of being marked delivered. Ask the customer to check with neighbours and safe places first. After 48 hours a team member reviews the claim before a refund or replacement.",
        "title": "Shipping and delivery",
        "heading": "Marked delivered but not received"
+      },
+      {
+       "id": "warranty#2",
+       "body": "The warranty does not cover normal wear, accidental damage or misuse.",
+       "title": "Warranty",
+       "heading": "What is not covered"
+      },
+      {
+       "id": "returns#3",
+       "body": "Items marked final sale cannot be returned for a change of mind. They are still covered if they arrive damaged or faulty.",
+       "title": "Returns",
+       "heading": "Final sale items"
       }
      ]
     }
    },
-   "latency_ms": 5,
+   "latency_ms": 6,
    "cost_usd": 0.0
   },
   {
    "seq": 7,
-   "at": "2026-12-30T09:06:01.381710+05:30",
+   "at": "2026-12-30T11:10:58.258379+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to know what the policy allows for the cast-iron casserole.",
@@ -229,6 +244,7 @@
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
+     "waited_ms": 0,
      "tokens_out": 0
     },
     "engine": "Rules baseline (no AI model)"
@@ -238,7 +254,7 @@
   },
   {
    "seq": 8,
-   "at": "2026-12-30T09:06:01.394526+05:30",
+   "at": "2026-12-30T11:10:58.272379+05:30",
    "kind": "tool",
    "title": "Policy allows a $96.50 refund",
    "detail": "The carrier has not scanned the parcel in over 10 days.",
@@ -256,17 +272,25 @@
      "policy": "shipping#3",
      "review": [],
      "allowed": true,
+     "passages": [
+      {
+       "id": "shipping#3",
+       "body": "If the carrier has not scanned a parcel for 10 days, we treat it as lost. The customer can choose a replacement or a full refund including the delivery fee.",
+       "title": "Shipping and delivery",
+       "heading": "Lost parcels"
+      }
+     ],
      "explanation": "The carrier has not scanned the parcel in over 10 days.",
      "amount_cents": 9650,
      "needs_approval": false
     }
    },
-   "latency_ms": 7,
+   "latency_ms": 8,
    "cost_usd": 0.0
   },
   {
    "seq": 9,
-   "at": "2026-12-30T09:06:01.399643+05:30",
+   "at": "2026-12-30T11:10:58.279335+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The policy allows a refund.",
@@ -283,6 +307,7 @@
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
+     "waited_ms": 0,
      "tokens_out": 0
     },
     "engine": "Rules baseline (no AI model)"
@@ -292,7 +317,7 @@
   },
   {
    "seq": 10,
-   "at": "2026-12-30T09:06:01.415697+05:30",
+   "at": "2026-12-30T11:10:58.300041+05:30",
    "kind": "tool",
    "title": "Refunded $96.50",
    "detail": "The carrier has not scanned the parcel in over 10 days.",
@@ -309,16 +334,24 @@
      "policy": "shipping#3",
      "review": [],
      "status": "done",
+     "passages": [
+      {
+       "id": "shipping#3",
+       "body": "If the carrier has not scanned a parcel for 10 days, we treat it as lost. The customer can choose a replacement or a full refund including the delivery fee.",
+       "title": "Shipping and delivery",
+       "heading": "Lost parcels"
+      }
+     ],
      "explanation": "The carrier has not scanned the parcel in over 10 days.",
      "amount_cents": 9650
     }
    },
-   "latency_ms": 11,
+   "latency_ms": 14,
    "cost_usd": 0.0
   },
   {
    "seq": 11,
-   "at": "2026-12-30T09:06:01.421831+05:30",
+   "at": "2026-12-30T11:10:58.305894+05:30",
    "kind": "step",
    "title": "Ready to answer",
    "detail": "I have everything I need to answer.",
@@ -327,6 +360,7 @@
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
+     "waited_ms": 0,
      "tokens_out": 0
     },
     "engine": "Rules baseline (no AI model)"
@@ -336,7 +370,7 @@
   },
   {
    "seq": 12,
-   "at": "2026-12-30T09:06:01.427228+05:30",
+   "at": "2026-12-30T11:10:58.312492+05:30",
    "kind": "step",
    "title": "Wrote a reply",
    "detail": "",
@@ -346,6 +380,7 @@
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
+     "waited_ms": 0,
      "tokens_out": 0
     },
     "engine": "Rules baseline (no AI model)",
@@ -359,7 +394,7 @@
   },
   {
    "seq": 13,
-   "at": "2026-12-30T09:06:01.432533+05:30",
+   "at": "2026-12-30T11:10:58.318621+05:30",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
@@ -370,7 +405,7 @@
   },
   {
    "seq": 14,
-   "at": "2026-12-30T09:06:01.440921+05:30",
+   "at": "2026-12-30T11:10:58.328617+05:30",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
    "detail": "Hi Tom,\n\nI checked the tracking for your cast-iron casserole (PM-1004). It was due on 21 December and the carrier last scanned it on 18 December. I'm sorry about this. We have refunded $96.50 for your cast-iron casserole to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support\n\nYour receipt:\n- Refund of $96.50 to your original payment method (order PM-1004)",

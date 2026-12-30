@@ -28,4 +28,4 @@ async def test_expected_section_is_retrieved(query, expected):
 
 async def test_odd_queries_do_not_break_search():
     for q in ("the of and", "'; drop table --", "!!!", "ünïcödé 🎁"):
-        assert len(await rag.search(q)) <= 4
+        assert len(await rag.search(q)) <= 6

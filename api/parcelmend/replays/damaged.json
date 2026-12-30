@@ -2,13 +2,13 @@
  "scenario": "damaged",
  "engine": "Rules baseline (no AI model)",
  "uses_ai": false,
- "recorded_at": "2026-12-30T09:06:01.003731+05:30",
- "active_ms": 105,
+ "recorded_at": "2026-12-30T11:10:57.796645+05:30",
+ "active_ms": 115,
  "cost_usd": 0.0,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T09:06:01.030821+05:30",
+   "at": "2026-12-30T11:10:57.822963+05:30",
    "kind": "step",
    "title": "Read the message: a problem with an item",
    "detail": "The message matches the item problem rules.",
@@ -22,6 +22,7 @@
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
+     "waited_ms": 0,
      "tokens_out": 0
     },
     "engine": "Rules baseline (no AI model)",
@@ -34,7 +35,7 @@
   },
   {
    "seq": 2,
-   "at": "2026-12-30T09:06:01.039982+05:30",
+   "at": "2026-12-30T11:10:57.832942+05:30",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1002: Stoneware mug set (delivered). PM-1012: Walnut tray (delivered)",
@@ -88,7 +89,7 @@
   },
   {
    "seq": 3,
-   "at": "2026-12-30T09:06:01.045418+05:30",
+   "at": "2026-12-30T11:10:57.839114+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The handbook says what we can offer.",
@@ -103,6 +104,7 @@
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
+     "waited_ms": 0,
      "tokens_out": 0
     },
     "engine": "Rules baseline (no AI model)"
@@ -112,7 +114,7 @@
   },
   {
    "seq": 4,
-   "at": "2026-12-30T09:06:01.060038+05:30",
+   "at": "2026-12-30T11:10:57.849975+05:30",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Damaged, faulty or wrong items: Reporting a problem",
@@ -147,16 +149,28 @@
        "body": "Items marked final sale cannot be returned for a change of mind. They are still covered if they arrive damaged or faulty.",
        "title": "Returns",
        "heading": "Final sale items"
+      },
+      {
+       "id": "shipping#2",
+       "body": "If a parcel arrives, or is still moving, 3 or more days after the promised date, we refund the delivery fee. The items themselves are not refunded while the parcel is still moving.",
+       "title": "Shipping and delivery",
+       "heading": "Late deliveries"
+      },
+      {
+       "id": "returns#1",
+       "body": "Unused items can be returned within 30 days of delivery if the customer changes their mind.",
+       "title": "Returns",
+       "heading": "Return window"
       }
      ]
     }
    },
-   "latency_ms": 9,
+   "latency_ms": 5,
    "cost_usd": 0.0
   },
   {
    "seq": 5,
-   "at": "2026-12-30T09:06:01.065211+05:30",
+   "at": "2026-12-30T11:10:57.855662+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to know what the policy allows for the stoneware mug set.",
@@ -174,6 +188,7 @@
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
+     "waited_ms": 0,
      "tokens_out": 0
     },
     "engine": "Rules baseline (no AI model)"
@@ -183,7 +198,7 @@
   },
   {
    "seq": 6,
-   "at": "2026-12-30T09:06:01.077063+05:30",
+   "at": "2026-12-30T11:10:57.870399+05:30",
    "kind": "tool",
    "title": "Policy allows a replacement",
    "detail": "Reported 2 days after delivery.",
@@ -201,17 +216,25 @@
      "policy": "damaged-items#1",
      "review": [],
      "allowed": true,
+     "passages": [
+      {
+       "id": "damaged-items#1",
+       "body": "If an item arrives damaged, faulty, not as described or is the wrong item, report it within 30 days of delivery. The customer can choose a replacement or a refund. The item does not need to be sent back.",
+       "title": "Damaged, faulty or wrong items",
+       "heading": "Reporting a problem"
+      }
+     ],
      "explanation": "Reported 2 days after delivery.",
      "amount_cents": 0,
      "needs_approval": false
     }
    },
-   "latency_ms": 7,
+   "latency_ms": 9,
    "cost_usd": 0.0
   },
   {
    "seq": 7,
-   "at": "2026-12-30T09:06:01.082072+05:30",
+   "at": "2026-12-30T11:10:57.875413+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The policy allows a replacement.",
@@ -228,6 +251,7 @@
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
+     "waited_ms": 0,
      "tokens_out": 0
     },
     "engine": "Rules baseline (no AI model)"
@@ -237,7 +261,7 @@
   },
   {
    "seq": 8,
-   "at": "2026-12-30T09:06:01.095988+05:30",
+   "at": "2026-12-30T11:10:57.890485+05:30",
    "kind": "tool",
    "title": "Arranged a replacement",
    "detail": "Reported 2 days after delivery.",
@@ -254,16 +278,24 @@
      "policy": "damaged-items#1",
      "review": [],
      "status": "done",
+     "passages": [
+      {
+       "id": "damaged-items#1",
+       "body": "If an item arrives damaged, faulty, not as described or is the wrong item, report it within 30 days of delivery. The customer can choose a replacement or a refund. The item does not need to be sent back.",
+       "title": "Damaged, faulty or wrong items",
+       "heading": "Reporting a problem"
+      }
+     ],
      "explanation": "Reported 2 days after delivery.",
      "amount_cents": 0
     }
    },
-   "latency_ms": 9,
+   "latency_ms": 10,
    "cost_usd": 0.0
   },
   {
    "seq": 9,
-   "at": "2026-12-30T09:06:01.100713+05:30",
+   "at": "2026-12-30T11:10:57.897897+05:30",
    "kind": "step",
    "title": "Ready to answer",
    "detail": "I have everything I need to answer.",
@@ -272,6 +304,7 @@
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
+     "waited_ms": 0,
      "tokens_out": 0
     },
     "engine": "Rules baseline (no AI model)"
@@ -281,7 +314,7 @@
   },
   {
    "seq": 10,
-   "at": "2026-12-30T09:06:01.105533+05:30",
+   "at": "2026-12-30T11:10:57.906823+05:30",
    "kind": "step",
    "title": "Wrote a reply",
    "detail": "",
@@ -291,6 +324,7 @@
     "usage": {
      "cost_usd": 0.0,
      "tokens_in": 0,
+     "waited_ms": 0,
      "tokens_out": 0
     },
     "engine": "Rules baseline (no AI model)",
@@ -304,7 +338,7 @@
   },
   {
    "seq": 11,
-   "at": "2026-12-30T09:06:01.110411+05:30",
+   "at": "2026-12-30T11:10:57.913294+05:30",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
@@ -315,7 +349,7 @@
   },
   {
    "seq": 12,
-   "at": "2026-12-30T09:06:01.117642+05:30",
+   "at": "2026-12-30T11:10:57.920923+05:30",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
    "detail": "Hi Daniel,\n\nI'm sorry about this. A replacement for your stoneware mug set has been arranged at no cost to you.\n\nLarkmoor Home support\n\nYour receipt:\n- Replacement item, free of charge (order PM-1002)",

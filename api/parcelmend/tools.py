@@ -118,20 +118,29 @@ async def search_policy(run_id: uuid.UUID, a: SearchPolicy) -> dict[str, Any]:
     return {"passages": [p.public() for p in await rag.search(a.query)]}
 
 
+def _rule(policy: str) -> dict[str, Any]:
+    """The handbook passage behind a decision, so that a reply can explain and cite it."""
+    found = [p.public() for p in rag.load_policies() if p.id == policy]
+    return {"passages": found} if found else {}
+
+
 async def check_refund_eligibility(run_id: uuid.UUID, a: Eligibility) -> dict[str, Any]:
     v = await actions.check(run_id, a.kind, a.order_no, a.sku, a.reason)
     return {
         "allowed": v.status != "deny", "needs_approval": v.status == "needs_approval", "code": v.code,
         "explanation": v.explanation, "amount_cents": v.total_cents, "policy": v.policy, "review": v.review,
+        **_rule(v.policy),
     }  # fmt: skip
 
 
 async def issue_refund(run_id: uuid.UUID, a: Resolve) -> dict[str, Any]:
-    return (await actions.resolve(run_id, "refund", a.order_no, a.sku, a.reason)).public()
+    result = (await actions.resolve(run_id, "refund", a.order_no, a.sku, a.reason)).public()
+    return result | _rule(result.get("policy", ""))
 
 
 async def create_replacement(run_id: uuid.UUID, a: Resolve) -> dict[str, Any]:
-    return (await actions.resolve(run_id, "replacement", a.order_no, a.sku, a.reason)).public()
+    result = (await actions.resolve(run_id, "replacement", a.order_no, a.sku, a.reason)).public()
+    return result | _rule(result.get("policy", ""))
 
 
 async def update_ticket(run_id: uuid.UUID, a: UpdateTicket) -> dict[str, Any]:

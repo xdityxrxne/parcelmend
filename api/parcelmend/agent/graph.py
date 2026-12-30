@@ -49,6 +49,7 @@ class State(TypedDict, total=False):
     draft: dict[str, Any]
     problems: list[str]
     nudge: str
+    asked_rules: bool  # the agent was already told once to check a claim with the rules
     escalate_why: str
     spent: float
 
@@ -140,6 +141,10 @@ async def decide(s: State) -> Command[Literal["decide", "act", "draft", "verify"
         return Command(goto="escalate", update={"escalate_why": "The agent reached its step limit"})
     step, meta, spent = await _ask(s, lambda p: p.next_step, _view(s, note=s.get("nudge", "")))
     update: State = {"steps": steps, "spent": spent}
+    if step.action == "reply" and _rules_not_asked(s) and get_provider().uses_ai:
+        emit("check", "Sent back: the shop's rules were not checked", "The agent has to ask the rules before it "
+             "answers a claim. It can't decide on its own.", "hold", enforced_in="code", **meta)  # fmt: skip
+        return Command(goto="decide", update=update | {"nudge": ASK_THE_RULES, "asked_rules": True})
     if step.action == "reply" and step.reply:
         d = Draft(body=step.reply, citations=step.citations or [], confidence=step.confidence or 0.0)
         emit("step", "Wrote a reply", step.why, draft=d.body, citations=d.citations, confidence=d.confidence, **meta)
@@ -159,6 +164,21 @@ async def decide(s: State) -> Command[Literal["decide", "act", "draft", "verify"
         return Command(goto="decide", update=update | {"nudge": nudge})
     emit("step", "Chose the next step", step.why, call=call, **meta)
     return Command(goto="act", update=update | {"pending": call})
+
+
+ASK_THE_RULES = (
+    "You were about to answer without asking the shop's rules. Whether a claim is allowed is decided by the tools, "
+    "never by you, however clear the handbook seems: a late claim may still be reviewed. If the customer wants a "
+    "refund or a replacement and you know the order and the item, call issue_refund or create_replacement now. If "
+    "they only ask whether it is possible, call check_refund_eligibility. If you really can't tell which item they "
+    "mean, or they want neither, give your reply again."
+)
+
+
+def _rules_not_asked(s: State) -> bool:
+    claim = s["triage"]["intent"] in ("item_problem", "not_received", "cancel", "return")
+    asked = any(o["tool"] in MONEY_TOOLS or o["tool"] == "check_refund_eligibility" for o in s.get("observations", []))
+    return claim and not asked and not s.get("asked_rules")
 
 
 async def act(s: State) -> Command[Literal["decide", "approval"]]:
