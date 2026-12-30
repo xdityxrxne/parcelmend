@@ -274,6 +274,17 @@ async def test_an_ai_model_must_ask_the_rules_before_it_hands_a_claim_over(shop,
     assert run.status == "escalated" and run.escalation["why"] == "A person must confirm the fault"
 
 
+async def test_an_ai_model_cannot_swap_a_refused_refund_for_a_replacement_unasked(shop, runner, model):
+    lamp = {"order_no": "PM-1016", "sku": "LMP-FLR", "reason": "defective"}
+    swap = [{"action": "issue_refund", **lamp}, {"action": "create_replacement", **lamp}]
+    p = model(ScriptedProvider([*swap, {"action": "reply"}], ["We can send a new lamp if you like."], uses_ai=True))
+    run_id = await shop("omar")
+    await runner.execute(run_id)
+    run, _, given, requests = await get(run_id)
+    assert run.status == "resolved" and not given and not requests
+    assert "said they would accept one" in p.views[2].note
+
+
 async def test_order_lookup_says_what_the_rules_allow_without_naming_limits(shop, runner, model):
     p = model(ScriptedProvider())
     await runner.execute(await shop("omar"))

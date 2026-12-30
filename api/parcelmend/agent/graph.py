@@ -179,8 +179,30 @@ async def decide(s: State) -> Command[Literal["decide", "act", "draft", "verify"
             return Command(goto="draft", update=update)
         nudge = f"You already have the result of {call['tool']} with these arguments. Choose a different step."
         return Command(goto="decide", update=update | {"nudge": nudge})
+    if _swaps_remedy(s, call) and get_provider().uses_ai and s.get("nudge") != SWAPPED:
+        emit("check", "Held a replacement: the customer asked for a refund", "The agent has to read again what the "
+             "customer wants before it sends something else.", "hold", call=call, enforced_in="code",
+             **meta)  # fmt: skip
+        return Command(goto="decide", update=update | {"nudge": SWAPPED})
     emit("step", "Chose the next step", step.why, call=call, **meta)
     return Command(goto="act", update=update | {"pending": call})
+
+
+SWAPPED = (
+    "The refund was refused and you were about to send a replacement instead. Read the customer's message again. Only "
+    "create the replacement if they said they would accept one. If they asked for money, or said they don't want "
+    "another one, choose reply: explain the refusal and offer the replacement as a choice."
+)
+
+
+def _swaps_remedy(s: State, call: dict[str, Any]) -> bool:
+    """A replacement for an item whose refund was just refused."""
+    return call["tool"] == "create_replacement" and any(
+        o["tool"] == "issue_refund"
+        and o["result"].get("status") == "denied"
+        and o["args"].get("sku") == call["args"].get("sku")
+        for o in s.get("observations", [])
+    )
 
 
 def _reply_of(step: NextStep) -> dict[str, Any]:
