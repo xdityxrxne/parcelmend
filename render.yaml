@@ -14,7 +14,7 @@ services:
       - { key: LLM_MODEL, value: "google_genai:gemini-3.5-flash-lite" }
       - { key: LLM_PRICE_IN, value: "0.30" }
       - { key: LLM_PRICE_OUT, value: "2.50" }
-      - { key: LLM_RPM, value: "15" }
+      - { key: LLM_RPM, value: "14" }
       - { key: DAILY_CAP_USD, value: "1.00" }
       - { key: COOKIE_SECURE, value: "true" }
       - { key: IP_HASH_SALT, generateValue: true }

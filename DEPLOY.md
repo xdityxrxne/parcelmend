@@ -12,7 +12,7 @@ Vercel's free plan may not cover commercial use. Read its terms if you use the d
 
 ## 2. Database: Neon
 1. Create a project called `parcelmend` with Postgres 16 in **AWS US East 1 (N. Virginia)**, next to the API.
-2. Copy the **direct** connection string: turn "Connection pooling" off first. The app uses advisory locks, which a transaction pooler breaks.
+2. Copy the **direct** connection string: turn "Connection pooling" off first. The app uses advisory locks, which a transaction pooler breaks. If you copy the pooled one by mistake, the app switches to the direct address itself.
 3. It must start with `postgresql://` and keep `?sslmode=require`.
 
 The free plan sleeps after 5 minutes without use and has a monthly allowance of compute hours. The app stays off the database when nobody is visiting, apart from one short clean-up an hour. Check the usage page in Neon after the first week.

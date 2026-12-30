@@ -1,8 +1,9 @@
 """All settings come from the environment. Limits that protect money live here, not in prompts."""
 
+import re
 from functools import lru_cache
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 RULES_MODEL = "rules"
@@ -48,6 +49,15 @@ class Settings(BaseSettings):
     langfuse_secret_key: str = ""
 
     step_delay_ms: int = Field(default=0, description="Optional pause between steps so people can follow")
+
+    @field_validator("database_url")
+    @classmethod
+    def _direct_connection(cls, url: str) -> str:
+        """Accept what a hosting dashboard gives you to copy. Neon's default address goes through a pooler, which
+        breaks the advisory locks used here, so switch to the direct one."""
+        url = url.strip().removeprefix("psql ").strip(" '\"")
+        url = re.sub(r"^postgres://", "postgresql://", url)
+        return re.sub(r"-pooler(\.[^/@]*neon\.tech)", r"\1", url)
 
     @property
     def is_rules(self) -> bool:
