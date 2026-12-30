@@ -1,13 +1,13 @@
-# Deploy
+# Deployment
 
 Three free services: Postgres (Neon), the API (Render) and the website (Vercel). Checked on 30 December 2026: Render's free web services need no payment card, sleep after 15 minutes without visitors and take about a minute to wake.
 
 The website doesn't wait for that. It carries recordings of the five scenarios and plays them, labelled as recordings, until the live server is up. An always-on Render service costs from $7 a month if you want to skip the wait.
 
-Vercel's free plan may not cover commercial use. Read its terms if you use the demo to win clients. Google may use text sent on Gemini's free tier to improve its products. The page asks visitors not to type personal details.
+Vercel's free plan may not cover commercial use, so read its terms first. Google may use text sent on Gemini's free tier to improve its products. The page asks visitors not to type personal details.
 
 ## 1. Before you start
-1. The code is in a private GitHub repository, and CI has to be green.
+1. Fork this repository and check that CI is green on your fork.
 2. Create a Gemini API key in Google AI Studio. Leave billing off and it cannot cost anything.
 
 ## 2. Database: Neon

@@ -1,7 +1,7 @@
 [project]
 name = "parcelmend"
 version = "0.1.0"
-description = "Support agent that investigates, decides, acts and asks a human when it should (simulated store)"
+description = "Agentic AI customer support chatbot that acts within limits set in code and asks a person when it should"
 requires-python = ">=3.13,<3.14"
 dependencies = [
   "langgraph>=1.3.6,<2",

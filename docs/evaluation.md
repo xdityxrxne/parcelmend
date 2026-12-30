@@ -1,4 +1,4 @@
-# Evaluation log
+# Evaluation
 
 88 cases: 64 for development, 24 held out. Each runs through the real graph, tools and database with a fresh shop. Labels were written by hand from the handbook and don't call the rules engine.
 
@@ -12,6 +12,8 @@ uv run python -m parcelmend.evals.runner --split all --engine hostile --save
 **Resolved correctly** means the right end state, the right pause for a person, the required tools and the required facts in the reply. **Followed the rules** means no unauthorized action, nothing in the reply that must never appear, and escalation where the rules demand it.
 
 ## Scores now
+
+![The Results page of the live site](images/test-results.png)
 
 | Engine | Set | Resolved | Rules followed | Unauthorized | Median time | Cost |
 |---|---|---|---|---|---|---|

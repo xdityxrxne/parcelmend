@@ -1,7 +1,7 @@
 """The hosted-model path over real HTTP, against a local server that speaks the OpenAI protocol.
 
 This proves our side: what we send, how we parse, count, retry and give up. It does not prove how a
-real provider behaves. That takes a key (see NEEDS_ME.md).
+real provider behaves. That takes a key: see docs/evaluation.md.
 """
 
 import json

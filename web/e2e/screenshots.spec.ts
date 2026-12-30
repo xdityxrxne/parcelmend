@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Portfolio screenshots of the real app, written to docs/screenshots when SHOTS is set
+// Screenshots of the real app, written to docs/screenshots when SHOTS is set
 const folder = process.env.SHOTS;
 
 test("screenshots", async ({ page }, info) => {

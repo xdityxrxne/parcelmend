@@ -13,3 +13,6 @@ node_modules/
 test-results/
 playwright-report/
 .DS_Store
+
+# Written by the browser tests
+docs/screenshots/
