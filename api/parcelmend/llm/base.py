@@ -130,6 +130,7 @@ class ModelError(Exception):
     def __init__(self, message: str, usage: Usage | None = None) -> None:
         super().__init__(message)
         self.usage = usage  # None when we can't know what the call cost
+        self.waited_s = 0.0  # how long the call waited for the plan's request limit first
 
 
 class QuotaUsedUp(ModelError):

@@ -22,7 +22,7 @@ Choices made without asking, with the reason for each.
 | Browser tests only in a container | Rule in the spec. Automated Chrome or Edge on the host locks the owner's Windows account. |
 | After a lost database connection, a run continues from its last checkpoint | Checkpoints and repeatable steps already existed for crashes, so the same path covers a database restart. |
 | The health check doesn't touch the database, and background checks stop without visitors | Otherwise the app would keep a sleeping database awake and use up a free plan before the month ends. |
-| Gemini 3.1 Flash-Lite on Google's free tier | Hugging Face gives free accounts no usable credits, and Groq's free plan allows 100 requests a day per model, too few for 88 test tickets. |
+| Gemini 3.5 Flash-Lite on Google's free tier | Hugging Face gives free accounts no usable credits, and Groq's free plan allows 100 requests a day per model, too few for 88 test tickets. |
 | The agent fetches the order and the relevant rules before the model decides, and the reply is written in the last decision | About 5 model calls per ticket instead of about 9, which matters on a plan that counts requests. |
 | A ticket that fails because the provider is down or the allowance is used up is not scored | Otherwise an outage would look like a wrong answer. An unfinished run is never saved. |
 | The website carries recordings of the five scenarios and plays them, labelled, while the free server wakes | A founder won't wait a minute for a blank page. A test fails if the recordings go stale. |

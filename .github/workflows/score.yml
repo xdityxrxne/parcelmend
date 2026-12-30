@@ -4,10 +4,10 @@ name: Score a model
 on:
   workflow_dispatch:
     inputs:
-      model: { description: "Model id", default: "google_genai:gemini-3.1-flash-lite", required: true }
-      price_in: { description: "USD per million input tokens", default: "0.25", required: true }
-      price_out: { description: "USD per million output tokens", default: "1.50", required: true }
-      rpm: { description: "Requests a minute the plan allows", default: "14", required: true }
+      model: { description: "Model id", default: "google_genai:gemini-3.5-flash-lite", required: true }
+      price_in: { description: "USD per million input tokens", default: "0.30", required: true }
+      price_out: { description: "USD per million output tokens", default: "2.50", required: true }
+      rpm: { description: "Requests a minute the plan allows", default: "13", required: true }
       split: { description: "Cases to run", type: choice, options: [dev, heldout, all], default: dev }
       ids: { description: "Only these case ids (comma separated, optional)", default: "" }
       record: { description: "Also record the five replays", type: boolean, default: false }

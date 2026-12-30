@@ -19,7 +19,7 @@ Open <http://localhost:3000> and pick a scenario.
 Without a key, tickets are answered by a **rules baseline that contains no AI**. The site says so on every page. To use an AI model:
 
 ```bash
-cp .env.example .env    # set LLM_MODEL=google_genai:gemini-3.1-flash-lite and GOOGLE_API_KEY
+cp .env.example .env    # set LLM_MODEL=google_genai:gemini-3.5-flash-lite and GOOGLE_API_KEY
 docker compose up --build
 ```
 

@@ -112,8 +112,8 @@ async def metered[T](
             e.usage = total
             raise
         except ModelError as e:
-            total += e.usage or Usage(cost_usd=estimate)
-            log.warning("model call failed after %.1f s: %s", time.monotonic() - started, e)
+            total += (e.usage or Usage(cost_usd=estimate)) + Usage(waited_s=e.waited_s)
+            log.warning("model call failed after %.1f s: %s", time.monotonic() - started - e.waited_s, e)
             wait = 0.5 * 2 ** (get_settings().llm_retries - attempts_left) if estimate else 0
             if isinstance(e, QuotaUsedUp):
                 pace.empty_until = time.monotonic() + 3600  # look again in an hour, whatever day the plan counts by
@@ -143,6 +143,7 @@ async def _attempt[T](
         actual = usage.cost_usd
         return value, usage + Usage(waited_s=waited)
     except ModelError as e:
+        e.waited_s = waited
         actual = e.usage.cost_usd if e.usage else estimate
         raise
     finally:
