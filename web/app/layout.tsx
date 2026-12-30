@@ -5,11 +5,16 @@ import "@fontsource/barlow/600.css";
 import "@fontsource/barlow/700.css";
 import "./globals.css";
 import { Shell } from "@/components/Shell";
+import { AUTHOR, SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { default: "Parcelmend: a shop assistant that solves order problems", template: "%s | Parcelmend" },
+  metadataBase: new URL(SITE),
+  title: { default: "Parcelmend: agentic AI customer support chatbot, live demo", template: "%s | Parcelmend" },
   description:
-    "Demo of an AI support assistant for online shops. It looks up orders, gives refunds within limits, and asks a person when it should. Simulated shop.",
+    "Try an agentic AI chatbot for online shops. It looks up orders, gives refunds within limits set in code, and asks a person before big ones. Built by Aditya Rane with LangGraph, FastAPI and Next.js. Simulated shop.",
+  authors: [{ name: "Aditya Rane", url: AUTHOR }],
+  openGraph: { type: "website", siteName: "Parcelmend" },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { themeColor: "#14181f" };
 

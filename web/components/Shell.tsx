@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useData } from "@/lib/useData";
+import { AUTHOR, REPO } from "@/lib/site";
 import { useServerUp } from "@/lib/useServerUp";
 
 const PAGES = [
@@ -50,6 +51,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <p>
           Larkmoor Home is a made-up shop. Its customers, orders and payments are simulated, and no real money moves.
           {status && ` Engine: ${status.engine}.`}
+        </p>
+        <p className="mt-1">
+          Parcelmend is an agentic AI customer support chatbot by <a className="link" href={AUTHOR}>Aditya Rane</a>. <a className="link" href={REPO}>See the code on GitHub</a>.
         </p>
       </footer>
     </div>

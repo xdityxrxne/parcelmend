@@ -285,3 +285,12 @@ test("if a message can't be sent, it stays on screen with the reason", async ({ 
   await expect(scenario(page, "Late delivery")).toBeEnabled();
   (page as Page & { problems?: string[] }).problems!.length = 0; // the browser logs the refused request itself
 });
+
+test("search engines can find the site, and the site leads to the code", async ({ page, request }) => {
+  await expect(page).toHaveTitle(/agentic AI customer support chatbot/);
+  await expect(page.getByRole("link", { name: "See the code on GitHub" })).toHaveAttribute("href", "https://github.com/xdityxrxne/parcelmend");
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Allow: /");
+  expect(robots).toContain("/sitemap.xml");
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("<loc>https://parcelmend.vercel.app/results</loc>");
+});
