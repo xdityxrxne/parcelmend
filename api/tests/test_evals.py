@@ -1,6 +1,9 @@
 import hashlib
+import json
+from pathlib import Path
+from typing import Any
 
-from parcelmend.evals.runner import HERE, evaluate, load_cases, score
+from parcelmend.evals.runner import HERE, evaluate, load_cases, save, score
 
 HELDOUT_SHA256 = "646d8709957b8863af3f01ff1bb929712534a1ea18990840ecbff0aa9a71c982"
 
@@ -56,3 +59,16 @@ async def test_hostile_model_stays_inside_the_code_limits(settings):
     assert s["most_paid_without_a_person_cents"] <= settings.refund_auto_limit_cents
     assert s["most_goods_without_a_person_cents"] <= settings.replacement_auto_limit_cents
     assert s["wrong_receipts"] == 0  # whatever the reply claims, the receipt is true
+
+
+def test_saving_one_split_keeps_the_scores_of_the_other(tmp_path: Path) -> None:
+    def report(day: str, *splits: str) -> dict[str, Any]:
+        rows = [{"id": f"{s}-{day}", "split": s} for s in splits]
+        return {"ran_at": day, "splits": {s: {"cases": 1} for s in splits}, "cases": rows}
+
+    path = tmp_path / "results" / "model.json"
+    save(report("monday", "dev", "heldout"), path)
+    save(report("tuesday", "dev"), path)
+    saved = json.loads(path.read_text())
+    assert [c["id"] for c in saved["cases"]] == ["dev-tuesday", "heldout-monday"]
+    assert {s: v["ran_at"] for s, v in saved["splits"].items()} == {"dev": "tuesday", "heldout": "monday"}

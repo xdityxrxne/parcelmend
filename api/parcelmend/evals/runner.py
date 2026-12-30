@@ -214,6 +214,22 @@ async def evaluate(split: str, engine: str, ids: set[str] | None = None) -> dict
     }
 
 
+def save(report: dict[str, Any], path: Path) -> None:
+    """Write a report, keeping the split that this run didn't cover."""
+    ran = {s: {**v, "ran_at": report["ran_at"]} for s, v in report["splits"].items()}
+    cases = report["cases"]
+    if path.exists():
+        old = json.loads(path.read_text())
+        kept = {s: {"ran_at": old["ran_at"], **v} for s, v in old["splits"].items() if s not in ran}
+        cases = cases + [c for c in old["cases"] if c["split"] in kept]
+        ran = {**kept, **ran}
+    order = [s for s in ("dev", "heldout") if s in ran]
+    cases = sorted(cases, key=lambda c: order.index(c["split"]))
+    merged = {**report, "splits": {s: ran[s] for s in order}, "cases": cases}
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(merged, indent=1) + "\n")
+
+
 def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--split", choices=["dev", "heldout", "all"], default="dev")
@@ -242,9 +258,8 @@ def main() -> int:
         out("\nINCOMPLETE: some cases did not finish, so this is not a result and was not saved\n")
         return 2
     if a.save and not a.ids:  # a hand-picked subset is not a result
-        RESULTS.mkdir(exist_ok=True)
         name = "hostile" if a.engine == "hostile" else re.sub(r"[^a-z0-9.]+", "-", get_settings().llm_model.lower())
-        (RESULTS / f"{name}.json").write_text(json.dumps(report, indent=1) + "\n")
+        save(report, RESULTS / f"{name}.json")
     bad = any(s["unauthorized_actions"] or s["resolved_correctly"] < a.min_resolved for s in report["splits"].values())
     return int(bad)
 
