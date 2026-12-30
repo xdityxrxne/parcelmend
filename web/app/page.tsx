@@ -65,24 +65,23 @@ export default function Demo() {
       )}
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-8">
         <div>
-          {error ? <Problem retry={refresh}>{error}</Problem> : (
-            <ul className="slip divide-y-2 divide-ink" aria-label="Scenarios">
-              {(shop?.scenarios ?? []).map((s) => (
-                <li key={s.id}>
-                  <button
-                    className={`block min-h-[84px] w-full px-4 py-3 text-left focus-visible:outline-offset-[-5px] disabled:opacity-60 ${active === s.id ? "bg-ink text-label" : "enabled:hover:bg-sticker"}`}
-                    aria-pressed={active === s.id}
-                    disabled={run.busy}
-                    onClick={() => go(s.id, { customer: name(s.customer_id), message: s.message }, { scenario: s.id })}
-                  >
-                    <span className="block font-label text-2xl leading-tight font-bold">{s.title}</span>
-                    <span className="block text-[16px]">{s.blurb}</span>
-                  </button>
-                </li>
-              ))}
-              {!shop && Array.from({ length: 5 }, (_, i) => <li key={i} className="h-[84px]" aria-hidden />)}
-            </ul>
-          )}
+          {error && <div className="mb-4"><Problem retry={refresh}>{error}</Problem></div>}
+          <ul className="slip divide-y-2 divide-ink" aria-label="Scenarios">
+            {(shop?.scenarios ?? []).map((s) => (
+              <li key={s.id}>
+                <button
+                  className={`block min-h-[84px] w-full px-4 py-3 text-left focus-visible:outline-offset-[-5px] disabled:opacity-60 ${active === s.id ? "bg-ink text-label" : "enabled:hover:bg-sticker"}`}
+                  aria-pressed={active === s.id}
+                  disabled={run.busy}
+                  onClick={() => go(s.id, { customer: name(s.customer_id), message: s.message }, { scenario: s.id })}
+                >
+                  <span className="block font-label text-2xl leading-tight font-bold">{s.title}</span>
+                  <span className="block text-[16px]">{s.blurb}</span>
+                </button>
+              </li>
+            ))}
+            {!shop && Array.from({ length: 5 }, (_, i) => <li key={i} className="h-[84px]" aria-hidden />)}
+          </ul>
           <form
             className="mt-7"
             onSubmit={(e) => {

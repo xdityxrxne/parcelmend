@@ -31,8 +31,7 @@ export function useShop() {
     const attempt = () =>
       refresh().catch((e: unknown) => {
         if (!on) return;
-        const code = e instanceof ApiError ? e.status : 0;
-        if (code >= 400 && code < 500) return setError((e as Error).message); // the server is up and said no
+        if (e instanceof ApiError && e.explained && e.status < 500) return setError(e.message); // it is up and said no
         setState("waking");
         retry = setTimeout(attempt, RETRY_MS);
       });

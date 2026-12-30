@@ -20,7 +20,7 @@ On 24 test tickets it had never seen:
 
 LangGraph, FastAPI, Postgres, Next.js. The shop and its payments are simulated.
 
-Live demo, no sign-up: [link]
+Live demo, no sign-up: https://parcelmend.vercel.app
 
 ## Skills
 AI Agent Development, LangGraph, Python, FastAPI, Next.js
@@ -50,4 +50,4 @@ Take them again once the live site runs on the AI model.
 ## Three lines for proposals
 I built a support agent that looks up orders, checks the rules and issues refunds, and stops to ask a person above a limit you set.
 Limits are enforced in code: I replaced the model with a hostile one, and in 88 test tickets it took at most $95 in cash and $89 in goods from any one, and never touched another customer's order.
-Try it in one click, no account needed: [link]. The test scores are on the site, including what it gets wrong.
+Try it in one click, no account needed: https://parcelmend.vercel.app. The test scores are on the site, including what it gets wrong.

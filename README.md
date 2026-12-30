@@ -8,6 +8,8 @@ A support agent for an online shop. It reads a ticket, investigates with tools, 
 
 ## Try it
 
+Live: <https://parcelmend.vercel.app>, no account needed. The free server sleeps when nobody visits, so the first minute may play recordings.
+
 You need Docker. This runs everything with no account and no key:
 
 ```bash

@@ -1,7 +1,8 @@
 import type { Approval, Replay, Report, Run, Shop, Status } from "./types";
 
 export class ApiError extends Error {
-  constructor(message: string, readonly status = 0) {
+  /** `explained` means our own API answered with a reason. A host's error page for a sleeping server doesn't. */
+  constructor(message: string, readonly status = 0, readonly explained = false) {
     super(message);
   }
 }
@@ -37,7 +38,8 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   }
   if (!response.ok) {
     const detail = await response.json().then((d) => d.detail, () => null);
-    throw new ApiError(typeof detail === "string" ? detail : "The demo server had a problem. Try again in a minute.", response.status);
+    const explained = typeof detail === "string";
+    throw new ApiError(explained ? detail : "The demo server had a problem. Try again in a minute.", response.status, explained);
   }
   return response.json();
 }

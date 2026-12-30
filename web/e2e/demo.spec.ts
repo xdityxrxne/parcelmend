@@ -186,11 +186,12 @@ test("the page shows every step the server recorded", async ({ page }) => {
   }
 });
 
-test("while the server is asleep, scenarios play as recordings and the page recovers", async ({ browser }) => {
+// Hosts answer for a sleeping or missing server with their own error page, sometimes a 404
+for (const code of [502, 404]) test(`while the host answers ${code}, scenarios play as recordings and the page recovers`, async ({ browser }) => {
   const context = await browser.newContext({ baseURL: test.info().project.use.baseURL });
   const page = await context.newPage();
   let asleep = true;
-  await page.route("**/api/**", (r) => (asleep ? r.fulfill({ status: 502, body: "" }) : r.continue()));
+  await page.route("**/api/**", (r) => (asleep ? r.fulfill({ status: code, body: "Not Found" }) : r.continue()));
   await page.goto("/");
   await expect(page.getByText("The live server is waking up.")).toBeVisible();
   await scenario(page, "Angry, order missing").click();
@@ -204,5 +205,16 @@ test("while the server is asleep, scenarios play as recordings and the page reco
   await scenario(page, "Damaged item").click();
   await expect(ticket(page).getByRole("status")).toHaveText("Replaced", { timeout: 20_000 });
   await expect(ticket(page)).not.toContainText("Replay, not live.");
+  await context.close();
+});
+
+test("a refusal from the server is shown, and the scenarios still play as recordings", async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.route("**/api/**", (r) => r.fulfill({ status: 429, json: { detail: "Too many visits from this network." } }));
+  await page.goto("/");
+  await expect(page.getByText("Too many visits from this network.").first()).toBeVisible();
+  await scenario(page, "Angry, order missing").click();
+  await expect(ticket(page).getByRole("status")).toHaveText("Refunded", { timeout: 20_000 });
   await context.close();
 });
