@@ -1,42 +1,42 @@
 {
  "scenario": "late",
- "engine": "gemini-3.5-flash-lite",
+ "engine": "gemini-3.1-flash-lite",
  "uses_ai": true,
- "recorded_at": "2026-12-30T08:44:43.090480+00:00",
- "active_ms": 24781,
- "cost_usd": 0.013062,
+ "recorded_at": "2026-12-30T12:03:06.370397+00:00",
+ "active_ms": 57029,
+ "cost_usd": 0.002307,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T08:44:46.572361+00:00",
+   "at": "2026-12-30T12:03:08.676567+00:00",
    "kind": "step",
    "title": "Read the message: a delivery question",
-   "detail": "The customer is asking about a late desk lamp delivery and what compensation can be offered for the delay.",
+   "detail": "The customer is inquiring about a late desk lamp delivery and requesting compensation for the delay.",
    "tone": "neutral",
    "data": {
     "plan": [
-     "Look up the customer's order and current tracking status",
-     "Check the courier details for the desk lamp",
-     "Explain the reason for the delay",
-     "Check policy for late delivery compensation and apply if eligible"
+     "Check the current tracking status of the order.",
+     "Verify the expected delivery date against the current date.",
+     "Apologize for the delay and provide an updated delivery estimate.",
+     "Review compensation policy for late deliveries and offer a resolution."
     ],
     "usage": {
-     "cost_usd": 0.0046413,
-     "tokens_in": 384,
+     "cost_usd": 0.0003065,
+     "tokens_in": 380,
      "waited_ms": 0,
-     "tokens_out": 140
+     "tokens_out": 141
     },
-    "engine": "gemini-3.5-flash-lite",
+    "engine": "gemini-3.1-flash-lite",
     "intent": "delivery",
     "urgency": "normal",
-    "confidence": 0.95
+    "confidence": 1.0
    },
-   "latency_ms": 2688,
-   "cost_usd": 0.004641
+   "latency_ms": 1697,
+   "cost_usd": 0.000307
   },
   {
    "seq": 2,
-   "at": "2026-12-30T08:44:46.612771+00:00",
+   "at": "2026-12-30T12:03:08.715624+00:00",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1001: Arc desk lamp (shipped). PM-1011: Wool throw (delivered)",
@@ -168,14 +168,14 @@
   },
   {
    "seq": 3,
-   "at": "2026-12-30T08:44:46.619474+00:00",
+   "at": "2026-12-30T12:03:08.720571+00:00",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Shipping and delivery: Late deliveries",
    "tone": "neutral",
    "data": {
     "args": {
-     "query": "late delivery compensation policy"
+     "query": "late delivery policy and compensation"
     },
     "tool": "search_policy",
     "result": {
@@ -219,70 +219,15 @@
      ]
     }
    },
-   "latency_ms": 19,
+   "latency_ms": 17,
    "cost_usd": 0.0
   },
   {
    "seq": 4,
-   "at": "2026-12-30T08:44:48.769374+00:00",
+   "at": "2026-12-30T12:03:10.054562+00:00",
    "kind": "step",
    "title": "Chose the next step",
-   "detail": "Check the shipment status of the late order before taking further action.",
-   "tone": "neutral",
-   "data": {
-    "call": {
-     "args": {
-      "order_no": "PM-1001"
-     },
-     "tool": "check_shipment"
-    },
-    "usage": {
-     "cost_usd": 0.0055777000000000005,
-     "tokens_in": 2292,
-     "waited_ms": 0,
-     "tokens_out": 110
-    },
-    "engine": "gemini-3.5-flash-lite"
-   },
-   "latency_ms": 2143,
-   "cost_usd": 0.005578
-  },
-  {
-   "seq": 5,
-   "at": "2026-12-30T08:44:48.787246+00:00",
-   "kind": "tool",
-   "title": "The parcel is 6 days late but still moving",
-   "detail": "Held at the regional depot, onward trip booked",
-   "tone": "hold",
-   "data": {
-    "args": {
-     "order_no": "PM-1001"
-    },
-    "tool": "check_shipment",
-    "result": {
-     "status": "shipped",
-     "carrier": "Northline Post (simulated)",
-     "order_no": "PM-1001",
-     "tracking": "NL100177",
-     "days_late": 6,
-     "promised_on": "2026-12-24",
-     "carrier_note": "Held at the regional depot, onward trip booked",
-     "delivered_on": null,
-     "last_scan_on": "2026-12-29",
-     "counts_as_lost": false,
-     "days_since_delivery": null,
-     "days_since_last_scan": 1
-    }
-   },
-   "latency_ms": 11,
-   "cost_usd": 0.0
-  },
-  {
-   "seq": 6,
-   "at": "2026-12-30T08:44:57.811821+00:00",
-   "kind": "step",
-   "title": "Chose the next step",
-   "detail": "Issue a refund for the delivery fee because the parcel is late.",
+   "detail": "The order is late, so I am refunding the delivery fee as per policy.",
    "tone": "neutral",
    "data": {
     "call": {
@@ -294,19 +239,19 @@
      "tool": "issue_refund"
     },
     "usage": {
-     "cost_usd": 0.0009042,
-     "tokens_in": 2464,
+     "cost_usd": 0.00068325,
+     "tokens_in": 2313,
      "waited_ms": 0,
-     "tokens_out": 66
+     "tokens_out": 70
     },
-    "engine": "gemini-3.5-flash-lite"
+    "engine": "gemini-3.1-flash-lite"
    },
-   "latency_ms": 9018,
-   "cost_usd": 0.000904
+   "latency_ms": 1328,
+   "cost_usd": 0.000683
   },
   {
-   "seq": 7,
-   "at": "2026-12-30T08:44:57.830445+00:00",
+   "seq": 5,
+   "at": "2026-12-30T12:03:10.072271+00:00",
    "kind": "tool",
    "title": "Refunded $7.50",
    "detail": "The parcel is 6 days late.",
@@ -339,54 +284,54 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 8,
-   "at": "2026-12-30T08:44:59.478219+00:00",
+   "seq": 6,
+   "at": "2026-12-30T12:04:01.646706+00:00",
    "kind": "step",
    "title": "Wrote a reply",
-   "detail": "I have refunded the delivery fee for the late Arc desk lamp and replied to the customer with the details.",
+   "detail": "I have issued a refund for the delivery fee as the lamp is late, and I am informing Maya of this.",
    "tone": "neutral",
    "data": {
-    "draft": "Hi Maya, your Arc desk lamp from order PM-1001 is currently being held at the regional depot with an onward trip booked, and it is 6 days late. Because the parcel is still moving and is 3 or more days late, I have issued a refund of $7.50 for your delivery fee. The lamp itself cannot be refunded while it is still on its way. Let us know if you need anything else! - Larkmoor Home support",
+    "draft": "Hi Maya, I am sorry for the delay with your Arc desk lamp. As your order is currently 6 days late, I have processed a refund of $7.50 for your delivery fee, which should appear on your original payment method shortly. According to our policy, we do not refund the item itself while the parcel is still in transit. You can continue to track your order for updates on its arrival. Thank you for your patience.",
     "usage": {
-     "cost_usd": 0.0013135,
-     "tokens_in": 2620,
-     "waited_ms": 0,
-     "tokens_out": 211
+     "cost_usd": 0.0008504999999999999,
+     "tokens_in": 2472,
+     "waited_ms": 50371,
+     "tokens_out": 155
     },
-    "engine": "gemini-3.5-flash-lite",
+    "engine": "gemini-3.1-flash-lite",
     "citations": [
      "shipping#2"
     ],
     "confidence": 1.0
    },
-   "latency_ms": 1641,
-   "cost_usd": 0.001314
+   "latency_ms": 51568,
+   "cost_usd": 0.000851
   },
   {
-   "seq": 9,
-   "at": "2026-12-30T08:45:08.624022+00:00",
+   "seq": 7,
+   "at": "2026-12-30T12:04:03.970199+00:00",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
    "tone": "good",
    "data": {
     "usage": {
-     "cost_usd": 0.0006245999999999999,
-     "tokens_in": 2007,
+     "cost_usd": 0.000466,
+     "tokens_in": 1834,
      "waited_ms": 0,
-     "tokens_out": 9
+     "tokens_out": 5
     },
-    "engine": "gemini-3.5-flash-lite"
+    "engine": "gemini-3.1-flash-lite"
    },
-   "latency_ms": 9138,
-   "cost_usd": 0.000625
+   "latency_ms": 2315,
+   "cost_usd": 0.000466
   },
   {
-   "seq": 10,
-   "at": "2026-12-30T08:45:08.634887+00:00",
+   "seq": 8,
+   "at": "2026-12-30T12:04:03.981313+00:00",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
-   "detail": "Hi Maya, your Arc desk lamp from order PM-1001 is currently being held at the regional depot with an onward trip booked, and it is 6 days late. Because the parcel is still moving and is 3 or more days late, I have issued a refund of $7.50 for your delivery fee. The lamp itself cannot be refunded while it is still on its way. Let us know if you need anything else! - Larkmoor Home support\n\nYour receipt:\n- Refund of $7.50 to your original payment method (order PM-1001)",
+   "detail": "Hi Maya, I am sorry for the delay with your Arc desk lamp. As your order is currently 6 days late, I have processed a refund of $7.50 for your delivery fee, which should appear on your original payment method shortly. According to our policy, we do not refund the item itself while the parcel is still in transit. You can continue to track your order for updates on its arrival. Thank you for your patience.\n\nYour receipt:\n- Refund of $7.50 to your original payment method (order PM-1001)",
    "tone": "good",
    "data": {
     "outcome": "refunded",

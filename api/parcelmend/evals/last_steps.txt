@@ -1,0 +1,11 @@
+model call failed after 20.0 s: GoogleAPIError from gemini-3.1-flash-lite (504)
+d01 ok
+model call failed after 20.0 s: TimeoutError from gemini-3.1-flash-lite
+model call failed after 20.0 s: TimeoutError from gemini-3.1-flash-lite
+d02 ok
+d05 ok
+d10 ok
+d14 ok
+d20 ok
+model call failed after 2.4 s: GoogleAPIError from gemini-3.1-flash-lite (503)
+d30 ok

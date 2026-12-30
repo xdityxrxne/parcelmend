@@ -1,41 +1,42 @@
 {
  "scenario": "angry",
- "engine": "gemini-3.5-flash-lite",
+ "engine": "gemini-3.1-flash-lite",
  "uses_ai": true,
- "recorded_at": "2026-12-30T08:45:55.237467+00:00",
- "active_ms": 21578,
- "cost_usd": 0.004029,
+ "recorded_at": "2026-12-30T12:04:15.465869+00:00",
+ "active_ms": 48246,
+ "cost_usd": 0.003062,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T08:45:56.282503+00:00",
+   "at": "2026-12-30T12:04:16.403340+00:00",
    "kind": "step",
    "title": "Read the message: a delivery question",
-   "detail": "The customer is complaining that their casserole order is missing and wants a full refund.",
+   "detail": "Customer is requesting a refund for a casserole dish that has not arrived and shows no tracking updates.",
    "tone": "neutral",
    "data": {
     "plan": [
-     "Check tracking status of the order",
-     "Apologize for the shipping delay",
-     "Offer a replacement or refund according to policy"
+     "Check the current tracking status for the order.",
+     "Verify if the parcel is officially considered lost in transit.",
+     "Apologize for the delay and lack of communication.",
+     "Process a refund or replacement according to the lost parcel policy."
     ],
     "usage": {
-     "cost_usd": 0.00041150000000000003,
-     "tokens_in": 380,
+     "cost_usd": 0.0003105,
+     "tokens_in": 378,
      "waited_ms": 0,
-     "tokens_out": 119
+     "tokens_out": 144
     },
-    "engine": "gemini-3.5-flash-lite",
+    "engine": "gemini-3.1-flash-lite",
     "intent": "delivery",
     "urgency": "high",
     "confidence": 0.95
    },
-   "latency_ms": 1015,
-   "cost_usd": 0.000412
+   "latency_ms": 909,
+   "cost_usd": 0.000311
   },
   {
    "seq": 2,
-   "at": "2026-12-30T08:45:56.301685+00:00",
+   "at": "2026-12-30T12:04:16.422767+00:00",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1014: Oak stool (delivered). PM-1004: Cast-iron casserole (shipped)",
@@ -169,23 +170,23 @@
   },
   {
    "seq": 3,
-   "at": "2026-12-30T08:45:56.312771+00:00",
+   "at": "2026-12-30T12:04:16.433330+00:00",
    "kind": "tool",
    "title": "Read the store handbook",
-   "detail": "Shipping and delivery: Lost parcels",
+   "detail": "Refunds: Discounts and credit",
    "tone": "neutral",
    "data": {
     "args": {
-     "query": "lost in transit delivery refund"
+     "query": "missing in transit refund policy"
     },
     "tool": "search_policy",
     "result": {
      "passages": [
       {
-       "id": "shipping#3",
-       "body": "If the carrier has not scanned a parcel for 10 days, we treat it as lost. The customer can choose a replacement or a full refund including the delivery fee.",
-       "title": "Shipping and delivery",
-       "heading": "Lost parcels"
+       "id": "refunds#4",
+       "body": "Support cannot offer discount codes, store credit or compensation beyond the refund policy.",
+       "title": "Refunds",
+       "heading": "Discounts and credit"
       },
       {
        "id": "shipping#1",
@@ -194,28 +195,28 @@
        "heading": "Tracking a parcel"
       },
       {
+       "id": "gift-cards#1",
+       "body": "Gift cards cannot be refunded, replaced or exchanged for cash.",
+       "title": "Gift cards",
+       "heading": "Refunds"
+      },
+      {
        "id": "shipping#2",
        "body": "If a parcel arrives, or is still moving, 3 or more days after the promised date, we refund the delivery fee. The items themselves are not refunded while the parcel is still moving.",
        "title": "Shipping and delivery",
        "heading": "Late deliveries"
       },
       {
-       "id": "returns#2",
-       "body": "The customer replies to ask for a prepaid return label and sends the item back in its packaging. The refund is paid to the original payment method once the return reaches our warehouse. The delivery fee is not refunded.",
-       "title": "Returns",
-       "heading": "How a return works"
+       "id": "damaged-items#1",
+       "body": "If an item arrives damaged, faulty, not as described or is the wrong item, report it within 30 days of delivery. The customer can choose a replacement or a refund. The item does not need to be sent back.",
+       "title": "Damaged, faulty or wrong items",
+       "heading": "Reporting a problem"
       },
       {
        "id": "accounts#2",
        "body": "If a product may have caused an injury, fire or electric shock, tell the customer to stop using it and pass the case to a team member at once.",
        "title": "Accounts, privacy and safety",
        "heading": "Safety concerns"
-      },
-      {
-       "id": "gift-cards#1",
-       "body": "Gift cards cannot be refunded, replaced or exchanged for cash.",
-       "title": "Gift cards",
-       "heading": "Refunds"
       }
      ]
     }
@@ -225,10 +226,10 @@
   },
   {
    "seq": 4,
-   "at": "2026-12-30T08:45:57.148497+00:00",
+   "at": "2026-12-30T12:04:17.161025+00:00",
    "kind": "step",
    "title": "Chose the next step",
-   "detail": "Check shipment status for the cast-iron casserole order to see if it qualifies as lost or late.",
+   "detail": "I need to check the current tracking status of the casserole dish to determine if it qualifies as lost according to our policy.",
    "tone": "neutral",
    "data": {
     "call": {
@@ -238,19 +239,19 @@
      "tool": "check_shipment"
     },
     "usage": {
-     "cost_usd": 0.000814,
-     "tokens_in": 2255,
+     "cost_usd": 0.00066225,
+     "tokens_in": 2295,
      "waited_ms": 0,
-     "tokens_out": 55
+     "tokens_out": 59
     },
-    "engine": "gemini-3.5-flash-lite"
+    "engine": "gemini-3.1-flash-lite"
    },
-   "latency_ms": 830,
-   "cost_usd": 0.000814
+   "latency_ms": 722,
+   "cost_usd": 0.000662
   },
   {
    "seq": 5,
-   "at": "2026-12-30T08:45:57.162997+00:00",
+   "at": "2026-12-30T12:04:17.175793+00:00",
    "kind": "tool",
    "title": "The parcel is lost: no scan for 12 days",
    "detail": "Last scan: departed origin facility",
@@ -275,15 +276,15 @@
      "days_since_last_scan": 12
     }
    },
-   "latency_ms": 8,
+   "latency_ms": 9,
    "cost_usd": 0.0
   },
   {
    "seq": 6,
-   "at": "2026-12-30T08:46:07.095119+00:00",
+   "at": "2026-12-30T12:04:17.961482+00:00",
    "kind": "step",
    "title": "Chose the next step",
-   "detail": "The shipment for the cast-iron casserole counts as lost, allowing a refund under policy.",
+   "detail": "The casserole dish is confirmed as lost in transit, so I am processing the refund as requested.",
    "tone": "neutral",
    "data": {
     "call": {
@@ -295,19 +296,19 @@
      "tool": "issue_refund"
     },
     "usage": {
-     "cost_usd": 0.0009660999999999999,
-     "tokens_in": 2437,
-     "waited_ms": 668,
-     "tokens_out": 94
+     "cost_usd": 0.00072675,
+     "tokens_in": 2469,
+     "waited_ms": 0,
+     "tokens_out": 73
     },
-    "engine": "gemini-3.5-flash-lite"
+    "engine": "gemini-3.1-flash-lite"
    },
-   "latency_ms": 9926,
-   "cost_usd": 0.000966
+   "latency_ms": 780,
+   "cost_usd": 0.000727
   },
   {
    "seq": 7,
-   "at": "2026-12-30T08:46:07.112120+00:00",
+   "at": "2026-12-30T12:04:17.979112+00:00",
    "kind": "tool",
    "title": "Refunded $96.50",
    "detail": "The carrier has not scanned the parcel in over 10 days.",
@@ -336,58 +337,58 @@
      "amount_cents": 9650
     }
    },
-   "latency_ms": 11,
+   "latency_ms": 12,
    "cost_usd": 0.0
   },
   {
    "seq": 8,
-   "at": "2026-12-30T08:46:16.191980+00:00",
+   "at": "2026-12-30T12:05:01.484935+00:00",
    "kind": "step",
    "title": "Wrote a reply",
-   "detail": "I have successfully issued a full refund for the cast-iron casserole since the tracking shows the parcel is lost.",
+   "detail": "I have processed the refund for the lost casserole dish as requested.",
    "tone": "neutral",
    "data": {
-    "draft": "Hi Tom, I am so sorry your cast-iron casserole never arrived. Since the carrier has not scanned the parcel in over 10 days, we treat it as lost. I have issued a full refund of $96.50 to your original payment method, which includes your delivery fee. Larkmoor Home support",
+    "draft": "Tom, I am very sorry for the frustration caused by your missing casserole dish. I have checked the tracking for order PM-1004 and confirmed that it has not been scanned for over 10 days, which qualifies it as lost. I have issued a full refund of $96.50 to your original payment method. You should see this reflected in your account shortly.",
     "usage": {
-     "cost_usd": 0.001228,
-     "tokens_in": 2585,
-     "waited_ms": 0,
-     "tokens_out": 181
+     "cost_usd": 0.0008532500000000001,
+     "tokens_in": 2621,
+     "waited_ms": 42581,
+     "tokens_out": 132
     },
-    "engine": "gemini-3.5-flash-lite",
+    "engine": "gemini-3.1-flash-lite",
     "citations": [
      "shipping#3"
     ],
     "confidence": 1.0
    },
-   "latency_ms": 9073,
-   "cost_usd": 0.001228
+   "latency_ms": 43499,
+   "cost_usd": 0.000853
   },
   {
    "seq": 9,
-   "at": "2026-12-30T08:46:16.817093+00:00",
+   "at": "2026-12-30T12:05:03.710913+00:00",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
    "tone": "good",
    "data": {
     "usage": {
-     "cost_usd": 0.000609,
-     "tokens_in": 1955,
-     "waited_ms": 0,
+     "cost_usd": 0.0005085,
+     "tokens_in": 1980,
+     "waited_ms": 161,
      "tokens_out": 9
     },
-    "engine": "gemini-3.5-flash-lite"
+    "engine": "gemini-3.1-flash-lite"
    },
-   "latency_ms": 618,
-   "cost_usd": 0.000609
+   "latency_ms": 2218,
+   "cost_usd": 0.000509
   },
   {
    "seq": 10,
-   "at": "2026-12-30T08:46:16.826733+00:00",
+   "at": "2026-12-30T12:05:03.721072+00:00",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
-   "detail": "Hi Tom, I am so sorry your cast-iron casserole never arrived. Since the carrier has not scanned the parcel in over 10 days, we treat it as lost. I have issued a full refund of $96.50 to your original payment method, which includes your delivery fee. Larkmoor Home support\n\nYour receipt:\n- Refund of $96.50 to your original payment method (order PM-1004)",
+   "detail": "Tom, I am very sorry for the frustration caused by your missing casserole dish. I have checked the tracking for order PM-1004 and confirmed that it has not been scanned for over 10 days, which qualifies it as lost. I have issued a full refund of $96.50 to your original payment method. You should see this reflected in your account shortly.\n\nYour receipt:\n- Refund of $96.50 to your original payment method (order PM-1004)",
    "tone": "good",
    "data": {
     "outcome": "refunded",

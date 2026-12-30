@@ -1,41 +1,42 @@
 {
  "scenario": "damaged",
- "engine": "gemini-3.5-flash-lite",
+ "engine": "gemini-3.1-flash-lite",
  "uses_ai": true,
- "recorded_at": "2026-12-30T08:45:08.653333+00:00",
- "active_ms": 14509,
- "cost_usd": 0.003081,
+ "recorded_at": "2026-12-30T12:04:03.999435+00:00",
+ "active_ms": 5824,
+ "cost_usd": 0.002221,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T08:45:09.573180+00:00",
+   "at": "2026-12-30T12:04:05.224541+00:00",
    "kind": "step",
    "title": "Read the message: a problem with an item",
-   "detail": "The customer received a stoneware mug set where two of the mugs are cracked and is requesting replacements.",
+   "detail": "The customer received a stoneware mug set with two cracked mugs and is requesting replacements.",
    "tone": "neutral",
    "data": {
     "plan": [
-     "Verify the customer's order and delivery details.",
-     "Request photos of the damaged mugs.",
-     "Arrange for replacements for the cracked items."
+     "Verify the order details for the stoneware mug set.",
+     "Request photographic evidence of the damaged mugs from the customer.",
+     "Process a replacement order for the two damaged mugs.",
+     "Confirm the shipment details for the replacement items."
     ],
     "usage": {
-     "cost_usd": 0.00042040000000000003,
-     "tokens_in": 368,
+     "cost_usd": 0.00030000000000000003,
+     "tokens_in": 372,
      "waited_ms": 0,
-     "tokens_out": 124
+     "tokens_out": 138
     },
-    "engine": "gemini-3.5-flash-lite",
+    "engine": "gemini-3.1-flash-lite",
     "intent": "item_problem",
     "urgency": "normal",
-    "confidence": 0.95
+    "confidence": 1.0
    },
-   "latency_ms": 888,
-   "cost_usd": 0.00042
+   "latency_ms": 1195,
+   "cost_usd": 0.0003
   },
   {
    "seq": 2,
-   "at": "2026-12-30T08:45:09.594357+00:00",
+   "at": "2026-12-30T12:04:05.246830+00:00",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1002: Stoneware mug set (delivered). PM-1012: Walnut tray (delivered)",
@@ -164,12 +165,12 @@
      ]
     }
    },
-   "latency_ms": 14,
+   "latency_ms": 15,
    "cost_usd": 0.0
   },
   {
    "seq": 3,
-   "at": "2026-12-30T08:45:09.604418+00:00",
+   "at": "2026-12-30T12:04:05.256384+00:00",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Damaged, faulty or wrong items: When a replacement is not possible",
@@ -225,10 +226,10 @@
   },
   {
    "seq": 4,
-   "at": "2026-12-30T08:45:20.808593+00:00",
+   "at": "2026-12-30T12:04:06.239934+00:00",
    "kind": "step",
    "title": "Chose the next step",
-   "detail": "Create a replacement for the damaged stoneware mug set from order PM-1002.",
+   "detail": "The customer reported damaged items from order PM-1002 and requested a replacement, which is supported by the policy.",
    "tone": "neutral",
    "data": {
     "call": {
@@ -240,19 +241,19 @@
      "tool": "create_replacement"
     },
     "usage": {
-     "cost_usd": 0.0009684,
-     "tokens_in": 2228,
+     "cost_usd": 0.00068225,
+     "tokens_in": 2255,
      "waited_ms": 0,
-     "tokens_out": 120
+     "tokens_out": 79
     },
-    "engine": "gemini-3.5-flash-lite"
+    "engine": "gemini-3.1-flash-lite"
    },
-   "latency_ms": 11198,
-   "cost_usd": 0.000968
+   "latency_ms": 977,
+   "cost_usd": 0.000682
   },
   {
    "seq": 5,
-   "at": "2026-12-30T08:45:20.825625+00:00",
+   "at": "2026-12-30T12:04:06.256356+00:00",
    "kind": "tool",
    "title": "Arranged a replacement",
    "detail": "Reported 2 days after delivery.",
@@ -286,53 +287,53 @@
   },
   {
    "seq": 6,
-   "at": "2026-12-30T08:45:22.001957+00:00",
+   "at": "2026-12-30T12:04:07.864522+00:00",
    "kind": "step",
    "title": "Wrote a reply",
-   "detail": "I have created the replacement for the damaged mugs and am letting Daniel know.",
+   "detail": "I have processed the replacement for the damaged stoneware mug set as requested.",
    "tone": "neutral",
    "data": {
-    "draft": "Hi Daniel,\n\nI am sorry to hear that two of the mugs in your stoneware mug set arrived cracked. I have arranged a free replacement for your set, and you do not need to send the damaged ones back.\n\nLarkmoor Home support",
+    "draft": "Hi Daniel, I am very sorry to hear that two of your mugs arrived cracked. I have arranged for a replacement stoneware mug set to be sent to you free of charge. You do not need to return the damaged items. Thank you for reporting this within 30 days of delivery.",
     "usage": {
-     "cost_usd": 0.0011484,
-     "tokens_in": 2403,
+     "cost_usd": 0.0007815,
+     "tokens_in": 2430,
      "waited_ms": 0,
-     "tokens_out": 171
+     "tokens_out": 116
     },
-    "engine": "gemini-3.5-flash-lite",
+    "engine": "gemini-3.1-flash-lite",
     "citations": [
      "damaged-items#1"
     ],
     "confidence": 1.0
    },
-   "latency_ms": 1170,
-   "cost_usd": 0.001148
+   "latency_ms": 1602,
+   "cost_usd": 0.000782
   },
   {
    "seq": 7,
-   "at": "2026-12-30T08:45:23.161302+00:00",
+   "at": "2026-12-30T12:04:09.825198+00:00",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
    "tone": "good",
    "data": {
     "usage": {
-     "cost_usd": 0.0005451,
-     "tokens_in": 1742,
+     "cost_usd": 0.000457,
+     "tokens_in": 1774,
      "waited_ms": 0,
      "tokens_out": 9
     },
-    "engine": "gemini-3.5-flash-lite"
+    "engine": "gemini-3.1-flash-lite"
    },
-   "latency_ms": 1150,
-   "cost_usd": 0.000545
+   "latency_ms": 1954,
+   "cost_usd": 0.000457
   },
   {
    "seq": 8,
-   "at": "2026-12-30T08:45:23.175277+00:00",
+   "at": "2026-12-30T12:04:09.835530+00:00",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
-   "detail": "Hi Daniel,\n\nI am sorry to hear that two of the mugs in your stoneware mug set arrived cracked. I have arranged a free replacement for your set, and you do not need to send the damaged ones back.\n\nLarkmoor Home support\n\nYour receipt:\n- Replacement item, free of charge (order PM-1002)",
+   "detail": "Hi Daniel, I am very sorry to hear that two of your mugs arrived cracked. I have arranged for a replacement stoneware mug set to be sent to you free of charge. You do not need to return the damaged items. Thank you for reporting this within 30 days of delivery.\n\nYour receipt:\n- Replacement item, free of charge (order PM-1002)",
    "tone": "good",
    "data": {
     "outcome": "replaced",
