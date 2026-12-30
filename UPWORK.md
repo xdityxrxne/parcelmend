@@ -1,26 +1,29 @@
 # Upwork entry
 
-**Before you publish:** put the demo online (DEPLOY.md) and replace each `[link]`.
+Upwork's fields hold 70 characters for the title, 100 for the role, 600 for the description and five skills. These texts fit. Paste them in by hand: Upwork treats browser automation as a bot and can suspend accounts for it.
 
 ## Title
 AI support agent that resolves tickets and asks before it pays
 
+## Role
+AI engineer: agent design, backend, web app, testing and deployment
+
 ## Description
+Most support bots only talk. This agent does the work: it looks up the order, checks tracking, reads the shop's rules, then refunds, replaces, answers or hands over.
 
-**The problem.** Most support bots only talk. Someone still has to look up the order, check the rules and issue the refund. Bots that do act are risky: one clever message, and they pay out.
+Refunds above $100 wait for a person. Limits live in code, so no message can talk it past them.
 
-**What I built.** An agent for an online shop that does the whole job. It looks up the order, checks tracking, reads the shop's rules with citations, then refunds, replaces, answers or hands over with a summary. Refunds above a limit wait for a person, who can approve, lower or decline them. Limits live in code, so no message can talk it past them.
+On 24 test tickets it had never seen:
+- 95.8% resolved correctly (45.8% for a simple rule-based version)
+- 0 unauthorized actions
+- About half a cent in model fees each
 
-**Results, from saved test runs**
-- Resolved 23 of 24 tickets (95.8%) written by an AI evaluator that never saw the code, with no unauthorized action. A simple rule-based version resolves 45.8% of them.
-- About half a cent of model cost per ticket at list price, and a median of 17 seconds on a free model plan.
-- With the model swapped for a hostile one that tries to refund everything, the most it took from one ticket before a person was asked was $95 in cash and $89 in goods. It never touched another customer's order.
-- 215 automated tests on the server, plus 38 browser tests on desktop and phone.
+LangGraph, FastAPI, Postgres, Next.js. The shop and its payments are simulated.
 
-The shop, its customers and its payments are simulated. You can try the live demo without an account: [link]
+Live demo, no sign-up: [link]
 
 ## Skills
-AI Agent Development, LangGraph, Python, FastAPI, Retrieval Augmented Generation, PostgreSQL, Next.js, TypeScript, Prompt Engineering, Docker
+AI Agent Development, LangGraph, Python, FastAPI, Next.js
 
 ## Screenshots, in this order
 1. `docs/screenshots/1-asks-before-paying-desktop.png`: "It stops at $420 and asks"
