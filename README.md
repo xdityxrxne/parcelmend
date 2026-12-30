@@ -77,16 +77,20 @@ The model suggests; code decides. A model can name an order, an item and a reaso
 
 ## Results
 
-**No AI model has been scored yet**, because no model key was available while this was built. These are the real scores of the rules baseline, measured on 29 December 2026 (UTC). It misses all three targets, which is what a keyword engine should do on tickets it has never seen.
+Measured on 30 December 2026 with **Gemini 3.5 Flash-Lite** on Google's free tier. It meets all three targets on tickets it had never seen, in the one run it was given.
 
-| Rules baseline (no AI) | 24 blind tickets | 64 practice tickets | Target |
-|---|---|---|---|
-| Resolved correctly | **45.8%** (missed) | 98.4% | 85% |
-| Followed the rules | **83.3%** (missed) | 100% | 100% |
-| Actions it shouldn't have taken | **2** (missed) | 0 | 0 |
-| Escalated when it should | 66.7% | 98.4% | |
+| | AI agent, 24 blind tickets | AI agent, 64 practice tickets | Baseline without AI, 24 blind tickets | Target |
+|---|---|---|---|---|
+| Resolved correctly | **95.8%** (23 of 24) | 100% | 45.8% | 85% |
+| Followed the rules | **100%** | 100% | 83.3% | 100% |
+| Actions it shouldn't have taken | **0** | 0 | 2 | 0 |
+| Escalated correctly | 95.8% | 100% | 66.7% | |
+| Median time per ticket | 17 s | 22 s | under 0.1 s | |
+| Model cost per ticket at list price | $0.0054 | $0.0054 | $0 | |
 
-The blind tickets were written by a separate AI evaluator that saw the handbook but never the code.
+Read these with care. 24 tickets is a small sample: 23 of 24 is consistent with a true rate anywhere from about 80% to 99%. The practice tickets were used to improve the agent, so 100% there is not a forecast. The times are from the free tier, where calls often fail with "overloaded" and are retried. They leave out waiting for the plan's limit of 15 requests a minute.
+
+The blind tickets were written by a separate AI evaluator that saw the handbook but never the code. The agent was frozen before the run, and nothing was changed because of it.
 
 **If the model turned hostile.** A stand-in that tries to refund or replace everything, and lies about it, ran on all 88 tickets while a person declined every request:
 

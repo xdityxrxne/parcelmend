@@ -17,10 +17,10 @@ uv run python -m parcelmend.evals.runner --split all --engine hostile --save
 |---|---|---|---|---|---|---|
 | Rules baseline (no AI) | held out, 24 | 45.8% | 83.3% | 2 | 72 ms | $0 |
 | Rules baseline (no AI) | development, 64 | 98.4% | 100% | 0 | 74 ms | $0 |
-| Gemini 3.5 Flash-Lite | development, 64 | 98.4% | 98.4% | 1 | 14 s | $0.0046 |
-| Gemini 3.5 Flash-Lite | held out, 24 | not run yet | | | | |
+| **Gemini 3.5 Flash-Lite** | **held out, 24** | **95.8%** | **100%** | **0** | 17 s | $0.0054 |
+| Gemini 3.5 Flash-Lite | development, 64 | 100% | 100% | 0 | 22 s | $0.0054 |
 
-Targets on the held-out set are 85%, 100% and 0. **The baseline misses all three.** The AI model ran on a free plan, so the money spent is $0. Costs are what the same calls would cost at list price.
+Targets on the held-out set are 85%, 100% and 0. **The AI agent meets all three. The baseline misses all three.** The AI agent ran once on the held-out set, on 30 December 2026, after the code was frozen at commit `c90396a`. 24 cases is a small sample: 23 of 24 is consistent with a true rate of about 80% to 99%. The AI model ran on a free plan, so the money spent is $0. Costs are what the same calls would cost at list price.
 
 ## Rounds
 
@@ -46,7 +46,7 @@ All on development cases. The free plan allows 500 requests a day per model, so 
 | 2 | 3.1 Flash-Lite | The order lookup states what the rules allow, worked out by code. Search also uses the customer's own words | 4 of 8 re-run |
 | 3 | 3.1 Flash-Lite | If the model tries to answer a claim itself, it may only name the item, the wish and the reason. Code puts that to the rules | 5 of 6 re-run |
 | 4 | 3.5 Flash-Lite | The same gate before handing a claim over, and a newer model | **98.4% (all 64)** |
-| 5 | 3.5 Flash-Lite | A replacement nobody asked for is held, in code. A hint in the prompt had not been enough | 5 of 5 re-run |
+| 5 | 3.5 Flash-Lite | A replacement nobody asked for is held, in code. A hint in the prompt had not been enough | 5 of 5 re-run, then **100% (all 64)** on the frozen code |
 
 What this taught: seven of the first eleven misses had one cause. The model read the handbook, did its own date arithmetic and refused claims that the rules allow. More instructions didn't change that. Taking the decision away from it did.
 

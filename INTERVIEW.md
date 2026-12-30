@@ -9,7 +9,7 @@ Say it in your own words. If you can't explain an answer below without reading i
 - The shop, its orders and its payments are simulated.
 - It is a portfolio project, not a client's system.
 - If they ask how it was built, say it was built with an AI coding agent under your direction. The answers below are written so that you can own them once you understand the code.
-- Say which engine is live and which scores belong to it. The baseline's scores are not AI scores.
+- Say which engine is live and which scores belong to it: 95.8% on blind tickets is Gemini 3.5 Flash-Lite, 45.8% is the baseline without AI. Add that 24 tickets is a small sample.
 
 ## Design decisions
 
@@ -35,7 +35,7 @@ What the rules allow anyway: a refund within the automatic limit on the attacker
 Code compares it with the tool results: amounts, order numbers, claims that a refund was made, and citations. With an AI model, a second call also reviews it. After three failed drafts a person takes over. That check has blind spots: in the hostile test, 19 of 88 tickets got a false promise past it. So code also writes a receipt under every reply from the payment records, and that was right every time. *(agent/guards.py, agent/graph.py)*
 
 **Why is your held-out score so much lower than the development score?**
-Because the first held-out set was too easy. The same author wrote both the cases and the keyword rules, and it scored 100%. That wasn't believable, so a separate AI evaluator that never saw the code wrote new cases. That is the honest number for the baseline.
+Because the first held-out set was too easy. The same author wrote both the cases and the keyword rules, and it scored 100%. That wasn't believable, so a separate AI evaluator that never saw the code wrote new cases. On that set the baseline scores 45.8% and the AI agent 95.8%.
 
 **Why pgvector for 25 sections?**
 It isn't needed for speed at this size. It keeps policy, orders and approvals in one database, and hybrid search is ready for a larger handbook. I skipped an approximate index because exact search is instant here.

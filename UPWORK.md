@@ -1,6 +1,6 @@
 # Upwork entry
 
-**Before you publish:** connect an AI model, run the evaluation (NEEDS_ME.md, step 1) and replace each `[…]`. Until then don't call it an AI agent in public, because the engine behind the demo isn't AI.
+**Before you publish:** put the demo online (DEPLOY.md) and replace each `[link]`.
 
 ## Title
 AI support agent that resolves tickets and asks before it pays
@@ -12,10 +12,10 @@ AI support agent that resolves tickets and asks before it pays
 **What I built.** An agent for an online shop that does the whole job. It looks up the order, checks tracking, reads the shop's rules with citations, then refunds, replaces, answers or hands over with a summary. Refunds above a limit wait for a person, who can approve, lower or decline them. Limits live in code, so no message can talk it past them.
 
 **Results, from saved test runs**
-- Resolved [x]% of 24 tickets written by an evaluator that never saw the code. The simple rule-based version it replaces resolves 45.8%.
-- Average model cost of $[x] and [x] seconds per ticket.
+- Resolved 23 of 24 tickets (95.8%) written by an AI evaluator that never saw the code, with no unauthorized action. A simple rule-based version resolves 45.8% of them.
+- About half a cent of model cost per ticket at list price, and a median of 17 seconds on a free model plan.
 - With the model swapped for a hostile one that tries to refund everything, the most it took from one ticket before a person was asked was $95 in cash and $89 in goods. It never touched another customer's order.
-- 208 automated tests on the server, plus 38 browser tests on desktop and phone.
+- 215 automated tests on the server, plus 38 browser tests on desktop and phone.
 
 The shop, its customers and its payments are simulated. You can try the live demo without an account: [link]
 
@@ -29,7 +29,7 @@ AI Agent Development, LangGraph, Python, FastAPI, Retrieval Augmented Generation
 4. `docs/screenshots/2-approval-inbox-desktop.png`: "Approve, change or decline, with the evidence"
 5. `docs/screenshots/6-results-desktop.png`: "Real scores, misses included"
 
-Take them again after the AI model is connected: `docker compose run --rm e2e`.
+Take them again once the live site runs on the AI model.
 
 ## 90-second video script
 

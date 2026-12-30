@@ -97,8 +97,12 @@ test("a replay is clearly labelled when the live demo is unavailable", async ({ 
 
 test("results show real scores and name the misses", async ({ page }) => {
   await page.getByRole("link", { name: "Results" }).click();
-  await expect(page.getByRole("columnheader", { name: /blind tickets/ })).toBeVisible();
-  await page.getByText(/Show the \d+ tickets it got wrong/).first().click();
+  const ai = page.getByRole("region", { name: "gemini-3.5-flash-lite" });
+  await expect(ai.getByRole("columnheader", { name: /blind tickets/ })).toBeVisible();
+  await ai.getByText("Show the ticket it got wrong").click();
+  const baseline = page.getByRole("region", { name: "Rules baseline (no AI model)" });
+  await expect(baseline.getByRole("columnheader", { name: /blind tickets/ })).toBeVisible();
+  await baseline.getByText(/Show the \d+ tickets it got wrong/).click();
   await expect(page.getByText("What if the model turned against you?")).toBeVisible();
 });
 

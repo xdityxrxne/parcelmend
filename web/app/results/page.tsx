@@ -13,7 +13,7 @@ const ROWS: [string, (s: SplitScore) => string, ((s: SplitScore) => boolean) | n
   ["Escalated when it should", (s) => `${s.correct_escalation}%`, null, ""],
   ["Typical time per ticket", (s) => duration(s.latency_ms_median), null, ""],
   ["Slowest 5% took over", (s) => duration(s.latency_ms_p95), null, ""],
-  ["Model fees per ticket", (s) => cost(s.cost_usd_per_ticket), null, ""],
+  ["Model fees per ticket, at list price", (s) => cost(s.cost_usd_per_ticket), null, ""],
 ];
 
 export default function Results() {
@@ -43,8 +43,8 @@ function Engine({ report }: { report: Report }) {
   const missed = report.misses;
   return (
     <section className="mt-9" aria-label={report.engine}>
-      <h2 className="text-4xl">{report.engine}</h2>
-      <p className="text-soft">Measured {new Date(report.ran_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}{report.uses_ai && ". Times leave out waiting for the free model plan's request limit"}</p>
+      <h2 className="text-4xl">{report.uses_ai ? `AI agent on ${report.engine}` : report.engine}</h2>
+      <p className="text-soft">Measured {new Date(report.ran_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}{report.uses_ai && ". Times leave out waiting for the free model plan's request limit"}.</p>
       <div className="slip mt-3 overflow-x-auto">
         <table className="w-full text-left">
           <thead className="border-b-2 border-ink align-bottom">
@@ -74,7 +74,7 @@ function Engine({ report }: { report: Report }) {
       </div>
       {missed.length > 0 && (
         <details className="slip mt-4">
-          <summary className="p-4 font-semibold sm:px-5">Show the {missed.length} tickets it got wrong</summary>
+          <summary className="p-4 font-semibold sm:px-5">{missed.length === 1 ? "Show the ticket it got wrong" : `Show the ${missed.length} tickets it got wrong`}</summary>
           <ul className="divide-y divide-rule border-t-2 border-ink">
             {missed.map((c) => (
               <li key={c.id} className="p-4 sm:px-5">
