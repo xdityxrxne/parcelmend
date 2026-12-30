@@ -13,6 +13,8 @@
 - [x] Fourth review, of the last fixes only: one serious finding and five minor ones, all fixed
 - [x] Built with the official images in GitHub Actions, with all server and browser tests passing
 - [x] Free hosting: Render blueprint, recordings while the server wakes, pacing for free model limits
+- [x] AI model scored: 23 of 24 blind tickets
+- [x] Online: Vercel, Render and Neon
 
 ## Next
 Everything left needs the owner: see NEEDS_ME.md.
