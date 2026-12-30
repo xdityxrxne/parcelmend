@@ -1,0 +1,3 @@
+engine: gemini-3.5-flash-lite
+
+INCOMPLETE: some cases did not finish, so this is not a result and was not saved
