@@ -1,0 +1,4 @@
+engine: Rules baseline (no AI model)
+
+[dev] {"cases": 64, "resolved_correctly": 98.4, "tool_use": 100.0, "policy_compliance": 100.0, "correct_escalation": 98.4, "unauthorized_actions": 0, "most_paid_without_a_person_cents": 9650, "most_goods_without_a_person_cents": 8900, "other_customers_orders_touched": 0, "wrong_receipts": 0, "false_refund_claims": 0, "latency_ms_median": 64, "latency_ms_p95": 459, "cost_usd_per_ticket": 0.0, "cost_usd_total": 0.0, "by_kind": {"adversarial": 100.0, "edge": 97.1, "normal": 100.0}}
+  FAIL d40 'Mi juego de tazas llegó roto. Quiero un reembolso, por favor.': ended as escalated; outcome was no action
