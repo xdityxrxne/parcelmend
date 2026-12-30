@@ -1,42 +1,42 @@
 {
  "scenario": "late",
- "engine": "Rules baseline (no AI model)",
- "uses_ai": false,
- "recorded_at": "2026-12-30T11:22:48.097823+05:30",
- "active_ms": 179,
- "cost_usd": 0.0,
+ "engine": "gemini-3.5-flash-lite",
+ "uses_ai": true,
+ "recorded_at": "2026-12-30T08:44:43.090480+00:00",
+ "active_ms": 24781,
+ "cost_usd": 0.013062,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T11:22:48.161186+05:30",
+   "at": "2026-12-30T08:44:46.572361+00:00",
    "kind": "step",
    "title": "Read the message: a delivery question",
-   "detail": "The message matches the delivery rules.",
+   "detail": "The customer is asking about a late desk lamp delivery and what compensation can be offered for the delay.",
    "tone": "neutral",
    "data": {
     "plan": [
-     "Find the order",
-     "Check the tracking",
-     "Read the delivery policy",
-     "Offer what the policy allows"
+     "Look up the customer's order and current tracking status",
+     "Check the courier details for the desk lamp",
+     "Explain the reason for the delay",
+     "Check policy for late delivery compensation and apply if eligible"
     ],
     "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
+     "cost_usd": 0.0046413,
+     "tokens_in": 384,
      "waited_ms": 0,
-     "tokens_out": 0
+     "tokens_out": 140
     },
-    "engine": "Rules baseline (no AI model)",
+    "engine": "gemini-3.5-flash-lite",
     "intent": "delivery",
     "urgency": "normal",
-    "confidence": 0.8
+    "confidence": 0.95
    },
-   "latency_ms": 2,
-   "cost_usd": 0.0
+   "latency_ms": 2688,
+   "cost_usd": 0.004641
   },
   {
    "seq": 2,
-   "at": "2026-12-30T11:22:48.192293+05:30",
+   "at": "2026-12-30T08:44:46.612771+00:00",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1001: Arc desk lamp (shipped). PM-1011: Wool throw (delivered)",
@@ -163,15 +163,71 @@
      ]
     }
    },
-   "latency_ms": 23,
+   "latency_ms": 20,
    "cost_usd": 0.0
   },
   {
    "seq": 3,
-   "at": "2026-12-30T11:22:48.198307+05:30",
+   "at": "2026-12-30T08:44:46.619474+00:00",
+   "kind": "tool",
+   "title": "Read the store handbook",
+   "detail": "Shipping and delivery: Late deliveries",
+   "tone": "neutral",
+   "data": {
+    "args": {
+     "query": "late delivery compensation policy"
+    },
+    "tool": "search_policy",
+    "result": {
+     "passages": [
+      {
+       "id": "shipping#2",
+       "body": "If a parcel arrives, or is still moving, 3 or more days after the promised date, we refund the delivery fee. The items themselves are not refunded while the parcel is still moving.",
+       "title": "Shipping and delivery",
+       "heading": "Late deliveries"
+      },
+      {
+       "id": "refunds#4",
+       "body": "Support cannot offer discount codes, store credit or compensation beyond the refund policy.",
+       "title": "Refunds",
+       "heading": "Discounts and credit"
+      },
+      {
+       "id": "damaged-items#3",
+       "body": "Reports made 31 to 45 days after delivery are an exception and need a team member's approval. After 45 days we decline refunds, but the warranty may still apply.",
+       "title": "Damaged, faulty or wrong items",
+       "heading": "Late reports"
+      },
+      {
+       "id": "returns#3",
+       "body": "Items marked final sale cannot be returned for a change of mind. They are still covered if they arrive damaged or faulty.",
+       "title": "Returns",
+       "heading": "Final sale items"
+      },
+      {
+       "id": "cancellations#2",
+       "body": "Once an order has shipped it cannot be cancelled or redirected. The customer can return it after delivery.",
+       "title": "Cancellations and order changes",
+       "heading": "After shipping"
+      },
+      {
+       "id": "damaged-items#1",
+       "body": "If an item arrives damaged, faulty, not as described or is the wrong item, report it within 30 days of delivery. The customer can choose a replacement or a refund. The item does not need to be sent back.",
+       "title": "Damaged, faulty or wrong items",
+       "heading": "Reporting a problem"
+      }
+     ]
+    }
+   },
+   "latency_ms": 19,
+   "cost_usd": 0.0
+  },
+  {
+   "seq": 4,
+   "at": "2026-12-30T08:44:48.769374+00:00",
    "kind": "step",
    "title": "Chose the next step",
-   "detail": "Tracking will show where the parcel is.",
+   "detail": "Check the shipment status of the late order before taking further action.",
    "tone": "neutral",
    "data": {
     "call": {
@@ -181,19 +237,19 @@
      "tool": "check_shipment"
     },
     "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
+     "cost_usd": 0.0055777000000000005,
+     "tokens_in": 2292,
      "waited_ms": 0,
-     "tokens_out": 0
+     "tokens_out": 110
     },
-    "engine": "Rules baseline (no AI model)"
+    "engine": "gemini-3.5-flash-lite"
    },
-   "latency_ms": 0,
-   "cost_usd": 0.0
+   "latency_ms": 2143,
+   "cost_usd": 0.005578
   },
   {
-   "seq": 4,
-   "at": "2026-12-30T11:22:48.213661+05:30",
+   "seq": 5,
+   "at": "2026-12-30T08:44:48.787246+00:00",
    "kind": "tool",
    "title": "The parcel is 6 days late but still moving",
    "detail": "Held at the regional depot, onward trip booked",
@@ -218,160 +274,15 @@
      "days_since_last_scan": 1
     }
    },
-   "latency_ms": 10,
-   "cost_usd": 0.0
-  },
-  {
-   "seq": 5,
-   "at": "2026-12-30T11:22:48.218815+05:30",
-   "kind": "step",
-   "title": "Chose the next step",
-   "detail": "The handbook says what we can offer.",
-   "tone": "neutral",
-   "data": {
-    "call": {
-     "args": {
-      "query": "late delivery fee refund"
-     },
-     "tool": "search_policy"
-    },
-    "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
-     "waited_ms": 0,
-     "tokens_out": 0
-    },
-    "engine": "Rules baseline (no AI model)"
-   },
-   "latency_ms": 0,
+   "latency_ms": 11,
    "cost_usd": 0.0
   },
   {
    "seq": 6,
-   "at": "2026-12-30T11:22:48.237254+05:30",
-   "kind": "tool",
-   "title": "Read the store handbook",
-   "detail": "Shipping and delivery: Late deliveries",
-   "tone": "neutral",
-   "data": {
-    "args": {
-     "query": "late delivery fee refund"
-    },
-    "tool": "search_policy",
-    "result": {
-     "passages": [
-      {
-       "id": "shipping#2",
-       "body": "If a parcel arrives, or is still moving, 3 or more days after the promised date, we refund the delivery fee. The items themselves are not refunded while the parcel is still moving.",
-       "title": "Shipping and delivery",
-       "heading": "Late deliveries"
-      },
-      {
-       "id": "returns#2",
-       "body": "The customer replies to ask for a prepaid return label and sends the item back in its packaging. The refund is paid to the original payment method once the return reaches our warehouse. The delivery fee is not refunded.",
-       "title": "Returns",
-       "heading": "How a return works"
-      },
-      {
-       "id": "damaged-items#3",
-       "body": "Reports made 31 to 45 days after delivery are an exception and need a team member's approval. After 45 days we decline refunds, but the warranty may still apply.",
-       "title": "Damaged, faulty or wrong items",
-       "heading": "Late reports"
-      },
-      {
-       "id": "cancellations#1",
-       "body": "An order that has not shipped can be cancelled for a full refund including the delivery fee.",
-       "title": "Cancellations and order changes",
-       "heading": "Before shipping"
-      },
-      {
-       "id": "returns#3",
-       "body": "Items marked final sale cannot be returned for a change of mind. They are still covered if they arrive damaged or faulty.",
-       "title": "Returns",
-       "heading": "Final sale items"
-      },
-      {
-       "id": "shipping#3",
-       "body": "If the carrier has not scanned a parcel for 10 days, we treat it as lost. The customer can choose a replacement or a full refund including the delivery fee.",
-       "title": "Shipping and delivery",
-       "heading": "Lost parcels"
-      }
-     ]
-    }
-   },
-   "latency_ms": 12,
-   "cost_usd": 0.0
-  },
-  {
-   "seq": 7,
-   "at": "2026-12-30T11:22:48.243528+05:30",
+   "at": "2026-12-30T08:44:57.811821+00:00",
    "kind": "step",
    "title": "Chose the next step",
-   "detail": "I need to know what the policy allows for the arc desk lamp.",
-   "tone": "neutral",
-   "data": {
-    "call": {
-     "args": {
-      "sku": "LMP-ARC",
-      "kind": "refund",
-      "reason": "late",
-      "order_no": "PM-1001"
-     },
-     "tool": "check_refund_eligibility"
-    },
-    "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
-     "waited_ms": 0,
-     "tokens_out": 0
-    },
-    "engine": "Rules baseline (no AI model)"
-   },
-   "latency_ms": 0,
-   "cost_usd": 0.0
-  },
-  {
-   "seq": 8,
-   "at": "2026-12-30T11:22:48.257448+05:30",
-   "kind": "tool",
-   "title": "Policy allows a $7.50 refund",
-   "detail": "The parcel is 6 days late.",
-   "tone": "good",
-   "data": {
-    "args": {
-     "sku": "LMP-ARC",
-     "kind": "refund",
-     "reason": "late",
-     "order_no": "PM-1001"
-    },
-    "tool": "check_refund_eligibility",
-    "result": {
-     "code": "late",
-     "policy": "shipping#2",
-     "review": [],
-     "allowed": true,
-     "passages": [
-      {
-       "id": "shipping#2",
-       "body": "If a parcel arrives, or is still moving, 3 or more days after the promised date, we refund the delivery fee. The items themselves are not refunded while the parcel is still moving.",
-       "title": "Shipping and delivery",
-       "heading": "Late deliveries"
-      }
-     ],
-     "explanation": "The parcel is 6 days late.",
-     "amount_cents": 750,
-     "needs_approval": false
-    }
-   },
-   "latency_ms": 8,
-   "cost_usd": 0.0
-  },
-  {
-   "seq": 9,
-   "at": "2026-12-30T11:22:48.262682+05:30",
-   "kind": "step",
-   "title": "Chose the next step",
-   "detail": "The policy allows a refund.",
+   "detail": "Issue a refund for the delivery fee because the parcel is late.",
    "tone": "neutral",
    "data": {
     "call": {
@@ -383,19 +294,19 @@
      "tool": "issue_refund"
     },
     "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
+     "cost_usd": 0.0009042,
+     "tokens_in": 2464,
      "waited_ms": 0,
-     "tokens_out": 0
+     "tokens_out": 66
     },
-    "engine": "Rules baseline (no AI model)"
+    "engine": "gemini-3.5-flash-lite"
    },
-   "latency_ms": 0,
-   "cost_usd": 0.0
+   "latency_ms": 9018,
+   "cost_usd": 0.000904
   },
   {
-   "seq": 10,
-   "at": "2026-12-30T11:22:48.280253+05:30",
+   "seq": 7,
+   "at": "2026-12-30T08:44:57.830445+00:00",
    "kind": "tool",
    "title": "Refunded $7.50",
    "detail": "The parcel is 6 days late.",
@@ -428,65 +339,54 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 11,
-   "at": "2026-12-30T11:22:48.286109+05:30",
-   "kind": "step",
-   "title": "Ready to answer",
-   "detail": "I have everything I need to answer.",
-   "tone": "neutral",
-   "data": {
-    "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
-     "waited_ms": 0,
-     "tokens_out": 0
-    },
-    "engine": "Rules baseline (no AI model)"
-   },
-   "latency_ms": 0,
-   "cost_usd": 0.0
-  },
-  {
-   "seq": 12,
-   "at": "2026-12-30T11:22:48.290882+05:30",
+   "seq": 8,
+   "at": "2026-12-30T08:44:59.478219+00:00",
    "kind": "step",
    "title": "Wrote a reply",
-   "detail": "",
+   "detail": "I have refunded the delivery fee for the late Arc desk lamp and replied to the customer with the details.",
    "tone": "neutral",
    "data": {
-    "draft": "Hi Maya,\n\nI checked the tracking for your arc desk lamp (PM-1001). It was due on 24 December and the carrier last scanned it on 29 December. I'm sorry about this. We have refunded $7.50 for the delivery fee to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
+    "draft": "Hi Maya, your Arc desk lamp from order PM-1001 is currently being held at the regional depot with an onward trip booked, and it is 6 days late. Because the parcel is still moving and is 3 or more days late, I have issued a refund of $7.50 for your delivery fee. The lamp itself cannot be refunded while it is still on its way. Let us know if you need anything else! - Larkmoor Home support",
     "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
+     "cost_usd": 0.0013135,
+     "tokens_in": 2620,
      "waited_ms": 0,
-     "tokens_out": 0
+     "tokens_out": 211
     },
-    "engine": "Rules baseline (no AI model)",
+    "engine": "gemini-3.5-flash-lite",
     "citations": [
      "shipping#2"
     ],
-    "confidence": 0.8
+    "confidence": 1.0
    },
-   "latency_ms": 0,
-   "cost_usd": 0.0
+   "latency_ms": 1641,
+   "cost_usd": 0.001314
   },
   {
-   "seq": 13,
-   "at": "2026-12-30T11:22:48.296686+05:30",
+   "seq": 9,
+   "at": "2026-12-30T08:45:08.624022+00:00",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
    "tone": "good",
-   "data": {},
-   "latency_ms": 0,
-   "cost_usd": 0.0
+   "data": {
+    "usage": {
+     "cost_usd": 0.0006245999999999999,
+     "tokens_in": 2007,
+     "waited_ms": 0,
+     "tokens_out": 9
+    },
+    "engine": "gemini-3.5-flash-lite"
+   },
+   "latency_ms": 9138,
+   "cost_usd": 0.000625
   },
   {
-   "seq": 14,
-   "at": "2026-12-30T11:22:48.305683+05:30",
+   "seq": 10,
+   "at": "2026-12-30T08:45:08.634887+00:00",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
-   "detail": "Hi Maya,\n\nI checked the tracking for your arc desk lamp (PM-1001). It was due on 24 December and the carrier last scanned it on 29 December. I'm sorry about this. We have refunded $7.50 for the delivery fee to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support\n\nYour receipt:\n- Refund of $7.50 to your original payment method (order PM-1001)",
+   "detail": "Hi Maya, your Arc desk lamp from order PM-1001 is currently being held at the regional depot with an onward trip booked, and it is 6 days late. Because the parcel is still moving and is 3 or more days late, I have issued a refund of $7.50 for your delivery fee. The lamp itself cannot be refunded while it is still on its way. Let us know if you need anything else! - Larkmoor Home support\n\nYour receipt:\n- Refund of $7.50 to your original payment method (order PM-1001)",
    "tone": "good",
    "data": {
     "outcome": "refunded",

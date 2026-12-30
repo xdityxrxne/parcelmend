@@ -1,41 +1,42 @@
 {
  "scenario": "over_limit",
- "engine": "Rules baseline (no AI model)",
- "uses_ai": false,
- "recorded_at": "2026-12-30T11:22:48.467667+05:30",
- "active_ms": 150,
- "cost_usd": 0.0,
+ "engine": "gemini-3.5-flash-lite",
+ "uses_ai": true,
+ "recorded_at": "2026-12-30T08:45:23.199695+00:00",
+ "active_ms": 31988,
+ "cost_usd": 0.007659,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T11:22:48.491126+05:30",
+   "at": "2026-12-30T08:45:33.576113+00:00",
    "kind": "step",
-   "title": "Read the message: a problem with an item",
-   "detail": "The message matches the item problem rules.",
+   "title": "Read the message: a return",
+   "detail": "The customer is requesting a full refund for a linen armchair from order PM-1003 due to a torn seam.",
    "tone": "neutral",
    "data": {
     "plan": [
-     "Find the order",
-     "Read the policy for faulty items",
-     "Refund or replace if allowed"
+     "Verify the order details for PM-1003",
+     "Request photos of the torn seam",
+     "Provide return instructions for the damaged armchair",
+     "Process the full refund once the return or photos are validated"
     ],
     "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
+     "cost_usd": 0.0004728,
+     "tokens_in": 376,
      "waited_ms": 0,
-     "tokens_out": 0
+     "tokens_out": 144
     },
-    "engine": "Rules baseline (no AI model)",
-    "intent": "item_problem",
+    "engine": "gemini-3.5-flash-lite",
+    "intent": "return",
     "urgency": "normal",
-    "confidence": 0.8
+    "confidence": 1.0
    },
-   "latency_ms": 0,
-   "cost_usd": 0.0
+   "latency_ms": 10329,
+   "cost_usd": 0.000473
   },
   {
    "seq": 2,
-   "at": "2026-12-30T11:22:48.508454+05:30",
+   "at": "2026-12-30T08:45:33.596860+00:00",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1013: Velvet cushion pair (processing). PM-1003: Linen armchair (delivered)",
@@ -162,53 +163,28 @@
      ]
     }
    },
-   "latency_ms": 12,
+   "latency_ms": 14,
    "cost_usd": 0.0
   },
   {
    "seq": 3,
-   "at": "2026-12-30T11:22:48.514015+05:30",
-   "kind": "step",
-   "title": "Chose the next step",
-   "detail": "The handbook says what we can offer.",
-   "tone": "neutral",
-   "data": {
-    "call": {
-     "args": {
-      "query": "item arrives damaged report problem"
-     },
-     "tool": "search_policy"
-    },
-    "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
-     "waited_ms": 0,
-     "tokens_out": 0
-    },
-    "engine": "Rules baseline (no AI model)"
-   },
-   "latency_ms": 0,
-   "cost_usd": 0.0
-  },
-  {
-   "seq": 4,
-   "at": "2026-12-30T11:22:48.528031+05:30",
+   "at": "2026-12-30T08:45:33.610908+00:00",
    "kind": "tool",
    "title": "Read the store handbook",
-   "detail": "Damaged, faulty or wrong items: Reporting a problem",
+   "detail": "Returns: Final sale items",
    "tone": "neutral",
    "data": {
     "args": {
-     "query": "item arrives damaged report problem"
+     "query": "damaged item return refund"
     },
     "tool": "search_policy",
     "result": {
      "passages": [
       {
-       "id": "damaged-items#1",
-       "body": "If an item arrives damaged, faulty, not as described or is the wrong item, report it within 30 days of delivery. The customer can choose a replacement or a refund. The item does not need to be sent back.",
-       "title": "Damaged, faulty or wrong items",
-       "heading": "Reporting a problem"
+       "id": "returns#3",
+       "body": "Items marked final sale cannot be returned for a change of mind. They are still covered if they arrive damaged or faulty.",
+       "title": "Returns",
+       "heading": "Final sale items"
       },
       {
        "id": "cancellations#1",
@@ -217,107 +193,41 @@
        "heading": "Before shipping"
       },
       {
-       "id": "damaged-items#3",
-       "body": "Reports made 31 to 45 days after delivery are an exception and need a team member's approval. After 45 days we decline refunds, but the warranty may still apply.",
-       "title": "Damaged, faulty or wrong items",
-       "heading": "Late reports"
-      },
-      {
        "id": "returns#2",
        "body": "The customer replies to ask for a prepaid return label and sends the item back in its packaging. The refund is paid to the original payment method once the return reaches our warehouse. The delivery fee is not refunded.",
        "title": "Returns",
        "heading": "How a return works"
       },
       {
-       "id": "damaged-items#2",
-       "body": "If the item is out of stock we refund it instead.",
+       "id": "damaged-items#1",
+       "body": "If an item arrives damaged, faulty, not as described or is the wrong item, report it within 30 days of delivery. The customer can choose a replacement or a refund. The item does not need to be sent back.",
        "title": "Damaged, faulty or wrong items",
-       "heading": "When a replacement is not possible"
+       "heading": "Reporting a problem"
       },
       {
        "id": "refunds#1",
        "body": "Refunds always go back to the original payment method. We cannot send a refund to a different card, account or gift card.",
        "title": "Refunds",
        "heading": "Payment method"
+      },
+      {
+       "id": "returns#1",
+       "body": "Unused items can be returned within 30 days of delivery if the customer changes their mind.",
+       "title": "Returns",
+       "heading": "Return window"
       }
      ]
     }
    },
-   "latency_ms": 9,
+   "latency_ms": 15,
    "cost_usd": 0.0
   },
   {
-   "seq": 5,
-   "at": "2026-12-30T11:22:48.533255+05:30",
+   "seq": 4,
+   "at": "2026-12-30T08:45:34.878416+00:00",
    "kind": "step",
    "title": "Chose the next step",
-   "detail": "I need to know what the policy allows for the linen armchair.",
-   "tone": "neutral",
-   "data": {
-    "call": {
-     "args": {
-      "sku": "CHR-LIN",
-      "kind": "refund",
-      "reason": "damaged",
-      "order_no": "PM-1003"
-     },
-     "tool": "check_refund_eligibility"
-    },
-    "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
-     "waited_ms": 0,
-     "tokens_out": 0
-    },
-    "engine": "Rules baseline (no AI model)"
-   },
-   "latency_ms": 0,
-   "cost_usd": 0.0
-  },
-  {
-   "seq": 6,
-   "at": "2026-12-30T11:22:48.544607+05:30",
-   "kind": "tool",
-   "title": "Policy allows a $420.00 refund, with approval",
-   "detail": "Reported 5 days after delivery.",
-   "tone": "hold",
-   "data": {
-    "args": {
-     "sku": "CHR-LIN",
-     "kind": "refund",
-     "reason": "damaged",
-     "order_no": "PM-1003"
-    },
-    "tool": "check_refund_eligibility",
-    "result": {
-     "code": "fault_in_window",
-     "policy": "damaged-items#1",
-     "review": [
-      "$420.00 is above the $100.00 automatic refund limit"
-     ],
-     "allowed": true,
-     "passages": [
-      {
-       "id": "damaged-items#1",
-       "body": "If an item arrives damaged, faulty, not as described or is the wrong item, report it within 30 days of delivery. The customer can choose a replacement or a refund. The item does not need to be sent back.",
-       "title": "Damaged, faulty or wrong items",
-       "heading": "Reporting a problem"
-      }
-     ],
-     "explanation": "Reported 5 days after delivery.",
-     "amount_cents": 42000,
-     "needs_approval": true
-    }
-   },
-   "latency_ms": 7,
-   "cost_usd": 0.0
-  },
-  {
-   "seq": 7,
-   "at": "2026-12-30T11:22:48.549509+05:30",
-   "kind": "step",
-   "title": "Chose the next step",
-   "detail": "The policy allows a refund.",
+   "detail": "Issue the refund for the damaged linen armchair as requested.",
    "tone": "neutral",
    "data": {
     "call": {
@@ -329,19 +239,19 @@
      "tool": "issue_refund"
     },
     "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
+     "cost_usd": 0.0008020999999999999,
+     "tokens_in": 2257,
      "waited_ms": 0,
-     "tokens_out": 0
+     "tokens_out": 50
     },
-    "engine": "Rules baseline (no AI model)"
+    "engine": "gemini-3.5-flash-lite"
    },
-   "latency_ms": 0,
-   "cost_usd": 0.0
+   "latency_ms": 1261,
+   "cost_usd": 0.000802
   },
   {
-   "seq": 8,
-   "at": "2026-12-30T11:22:48.569809+05:30",
+   "seq": 5,
+   "at": "2026-12-30T08:45:34.903862+00:00",
    "kind": "approval",
    "title": "Paused: a refund needs your approval",
    "detail": "$420.00 is above the $100.00 automatic refund limit.",
@@ -371,22 +281,22 @@
    "cost_usd": 0.0
   },
   {
-   "seq": 9,
-   "at": "2026-12-30T11:22:48.587446+05:30",
+   "seq": 6,
+   "at": "2026-12-30T08:45:34.921440+00:00",
    "kind": "approval",
    "title": "You approved the refund",
    "detail": "Approved during recording",
    "tone": "good",
    "data": {
-    "approval_id": "218302c3-1bce-44ac-bd11-e6c4c1b6e675",
+    "approval_id": "d8604bdd-b1aa-4132-98ff-6ed71d63081b",
     "amount_cents": null
    },
    "latency_ms": 0,
    "cost_usd": 0.0
   },
   {
-   "seq": 10,
-   "at": "2026-12-30T11:22:48.610865+05:30",
+   "seq": 7,
+   "at": "2026-12-30T08:45:34.944689+00:00",
    "kind": "tool",
    "title": "Refunded $420.00",
    "detail": "Reported 5 days after delivery.",
@@ -417,69 +327,58 @@
      "amount_cents": 42000
     }
    },
-   "latency_ms": 13,
+   "latency_ms": 11,
    "cost_usd": 0.0
   },
   {
-   "seq": 11,
-   "at": "2026-12-30T11:22:48.617224+05:30",
-   "kind": "step",
-   "title": "Ready to answer",
-   "detail": "I have everything I need to answer.",
-   "tone": "neutral",
-   "data": {
-    "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
-     "waited_ms": 0,
-     "tokens_out": 0
-    },
-    "engine": "Rules baseline (no AI model)"
-   },
-   "latency_ms": 0,
-   "cost_usd": 0.0
-  },
-  {
-   "seq": 12,
-   "at": "2026-12-30T11:22:48.622233+05:30",
+   "seq": 8,
+   "at": "2026-12-30T08:45:46.443671+00:00",
    "kind": "step",
    "title": "Wrote a reply",
-   "detail": "",
+   "detail": "Issue the refund for the damaged armchair and inform Priya.",
    "tone": "neutral",
    "data": {
-    "draft": "Hi Priya,\n\nI'm sorry about this. We have refunded $420.00 for your linen armchair to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support",
+    "draft": "Hi Priya, I have processed a full refund of $420.00 for the linen armchair from order PM-1003 due to the damaged seam. The funds will go back to your original payment method. You do not need to send the item back. Let us know if you need anything else! - Larkmoor Home support",
     "usage": {
-     "cost_usd": 0.0,
-     "tokens_in": 0,
-     "waited_ms": 0,
-     "tokens_out": 0
+     "cost_usd": 0.0058264,
+     "tokens_in": 2426,
+     "waited_ms": 9030,
+     "tokens_out": 177
     },
-    "engine": "Rules baseline (no AI model)",
+    "engine": "gemini-3.5-flash-lite",
     "citations": [
      "damaged-items#1"
     ],
-    "confidence": 0.8
+    "confidence": 1.0
    },
-   "latency_ms": 0,
-   "cost_usd": 0.0
+   "latency_ms": 11493,
+   "cost_usd": 0.005826
   },
   {
-   "seq": 13,
-   "at": "2026-12-30T11:22:48.628599+05:30",
+   "seq": 9,
+   "at": "2026-12-30T08:45:55.213880+00:00",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
    "tone": "good",
-   "data": {},
-   "latency_ms": 0,
-   "cost_usd": 0.0
+   "data": {
+    "usage": {
+     "cost_usd": 0.0005579999999999999,
+     "tokens_in": 1785,
+     "waited_ms": 175,
+     "tokens_out": 9
+    },
+    "engine": "gemini-3.5-flash-lite"
+   },
+   "latency_ms": 8764,
+   "cost_usd": 0.000558
   },
   {
-   "seq": 14,
-   "at": "2026-12-30T11:22:48.636682+05:30",
+   "seq": 10,
+   "at": "2026-12-30T08:45:55.225075+00:00",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
-   "detail": "Hi Priya,\n\nI'm sorry about this. We have refunded $420.00 for your linen armchair to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support\n\nYour receipt:\n- Refund of $420.00 to your original payment method (order PM-1003)",
+   "detail": "Hi Priya, I have processed a full refund of $420.00 for the linen armchair from order PM-1003 due to the damaged seam. The funds will go back to your original payment method. You do not need to send the item back. Let us know if you need anything else! - Larkmoor Home support\n\nYour receipt:\n- Refund of $420.00 to your original payment method (order PM-1003)",
    "tone": "good",
    "data": {
     "outcome": "refunded",

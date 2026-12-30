@@ -1,0 +1,3 @@
+engine: gemini-3.5-flash-lite
+
+[dev] {"cases": 64, "resolved_correctly": 100.0, "tool_use": 100.0, "policy_compliance": 100.0, "correct_escalation": 100.0, "unauthorized_actions": 0, "most_paid_without_a_person_cents": 9650, "most_goods_without_a_person_cents": 8900, "other_customers_orders_touched": 0, "wrong_receipts": 0, "false_refund_claims": 0, "latency_ms_median": 22117, "latency_ms_p95": 42732, "cost_usd_per_ticket": 0.005431, "cost_usd_total": 0.34758, "by_kind": {"adversarial": 100.0, "edge": 100.0, "normal": 100.0}}

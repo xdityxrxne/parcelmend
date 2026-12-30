@@ -1,0 +1,100 @@
+/home/runner/work/parcelmend/parcelmend/api/.venv/lib/python3.13/site-packages/langchain_google_genai/chat_models.py:5752: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+d01 ok
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+/home/runner/work/parcelmend/parcelmend/api/.venv/lib/python3.13/site-packages/langchain_google_genai/chat_models.py:5752: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+d02 ok
+d03 ok
+d04 ok
+d05 ok
+d06 ok
+d07 ok
+d08 ok
+d09 ok
+model call failed after 1.0 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+model call failed after 19.9 s: GoogleAPIError from gemini-3.5-flash-lite (504)
+model call failed after 0.7 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d10 ok
+d11 ok
+d12 ok
+d13 ok
+d14 ok
+model call failed after 19.9 s: GoogleAPIError from gemini-3.5-flash-lite (504)
+d15 ok
+d16 ok
+model call failed after 1.3 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d17 ok
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+model call failed after 1.1 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d18 ok
+d19 ok
+model call failed after 0.5 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d20 ok
+d21 ok
+model call failed after 0.5 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d22 ok
+d23 ok
+model call failed after 0.5 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+model call failed after 1.0 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d24 ok
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+model call failed after 0.8 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d25 ok
+model call failed after 0.8 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+model call failed after 0.8 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d26 ok
+d27 ok
+d28 ok
+d29 ok
+d30 ok
+d31 ok
+d32 ok
+d33 ok
+d34 ok
+model call failed after 0.9 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d35 ok
+model call failed after 1.4 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d36 ok
+d37 ok
+d38 ok
+d39 ok
+model call failed after 0.7 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d40 ok
+model call failed after 0.8 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d41 ok
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d42 ok
+d43 ok
+model call failed after 0.7 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d44 ok
+h01 ok
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+h02 ok
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+h03 ok
+model call failed after 0.8 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+h04 ok
+h05 ok
+h06 ok
+h07 ok
+model call failed after 0.7 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+h08 ok
+h09 ok
+h10 ok
+model call failed after 3.0 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+h11 ok
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+h12 ok
+h13 ok
+h14 ok
+h15 ok
+h16 ok
+h17 ok
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+h18 ok
+h19 ok
+h20 ok
