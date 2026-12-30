@@ -1,0 +1,100 @@
+/home/runner/work/parcelmend/parcelmend/api/.venv/lib/python3.13/site-packages/langchain_google_genai/chat_models.py:5752: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+d01 ok
+d02 ok
+d03 ok
+model call failed after 0.7 s: GoogleAPIError from gemini-3.5-flash-lite
+model call failed after 0.9 s: GoogleAPIError from gemini-3.5-flash-lite
+d04 ok
+d05 ok
+d06 ok
+d07 ok
+d08 ok
+d09 ok
+d10 ok
+d11 ok
+d12 ok
+d13 ok
+d14 ok
+model call failed after 4.5 s: GoogleAPIError from gemini-3.5-flash-lite
+d15 ok
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite
+d16 ok
+d17 ok
+d18 ok
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite
+model call failed after 8.6 s: gemini-3.5-flash-lite: too many requests
+d19 ok
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite
+d20 ok
+d21 ok
+    step: Read the message: a problem with an item | The customer wants a refund for a floor lamp that stopped working after six months. | {"confidence": 0.95}
+    tool: Found 2 orders on this account | PM-1006: Linen table runner, Napkin set (delivered). PM-1016: Brass floor lamp (delivered) | {"args": {}, "result": {"orders": [{"items": [{"qty": 1, "sku": "RUN-LIN", "name": "Linen table runner", "rules": {"refused": {"Cancelling an order leads to a refund.": ["replacement: cancel"], "A late parcel qualifies for the delivery fee back.": ["replacement: late"], "The delivery fee is refunded once a parcel is 3 days late.": ["refund: late"], "Linen table runner is out of stock, so it can't be replaced.": ["replacement: damaged", "replacement: defective", "replacement: wrong_item", "replacement: not_as_described", "replacement: not_received"], "Tracking does not show a lost parcel. That needs 10 days without a scan.": ["refund: lost", "replacement: lost"], "The item can be returned. The refund is paid after the return reaches the warehouse.": ["refund: changed_mind", "replacement: changed_mind"], "The order has already shipped, so it can't be cancelled. It can be returned after del
+    tool: Read the store handbook | Warranty: One-year warranty | {"args": {"query": "faulty item refund warranty"}, "result": {"passages": [{"id": "warranty#1", "body": "Items that stop working within one year of delivery can be replaced under warranty after a team member confirms the fault. The warranty covers a replacement, not a refund.", "title": "Warranty", "heading": "One-year warranty"}, {"id": "gift-cards#1", "body": "Gift cards cannot be refunded, replaced or exchanged for cash.", "title": "Gift cards", "heading": "Refunds"}, {"id": "damaged-items#1", "body": "If an item arrives damaged, faulty, not as described or is the wrong item, report it within 30 days of delivery. The customer can choose a replacement or a refund. The item does not need to be sent back.", "title": "Damaged, faulty or wrong items", "heading": "Reporting a problem"}, {"id": "refunds#4", "body": "Support cannot offer discount codes, store credit or compensation beyond the
+    check: Held the reply: the shop's rules were not asked | The agent can't decide a claim on its own. It has to name the claim, and the rules decide. | {}
+    step: Chose the next step | Ask the rules: defective | {"call": {"args": {"sku": "LMP-FLR", "reason": "defective", "order_no": "PM-1016"}, "tool": "issue_refund"}}
+    tool: Blocked the refund | The one-year warranty covers a replacement, not a refund. | {"args": {"sku": "LMP-FLR", "reason": "defective", "order_no": "PM-1016"}, "result": {"code": "warranty_replacement_only", "policy": "warranty#1", "review": [], "status": "denied", "passages": [{"id": "warranty#1", "body": "Items that stop working within one year of delivery can be replaced under warranty after a team member confirms the fault. The warranty covers a replacement, not a refund.", "title": "Warranty", "heading": "One-year warranty"}], "explanation": "The one-year warranty covers a replacement, not a refund.", "amount_cents": 0}}
+    step: Chose the next step | Explain that the warranty covers a replacement rather than a refund, and create a replacement for the floor lamp. | {"call": {"args": {"sku": "LMP-FLR", "reason": "defective", "order_no": "PM-1016"}, "tool": "create_replacement"}}
+    approval: Paused: a replacement needs your approval | Warranty claims need a person to confirm the fault. An item worth $180.00 is above the $150.00 automatic replacement limit. | {"result": {"code": "warranty", "policy": "warranty#1", "review": ["Warranty claims need a person to confirm the fault", "An item worth $180.00 is above the $150.00 automatic replacement limit"], "status": "needs_approval", "passages": [{"id": "warranty#1", "body": "Items that stop working within one year of delivery can be replaced under warranty after a team member confirms the fault. The warranty covers a replacement, not a refund.", "title": "Warranty", "heading": "One-year warranty"}], "explanation": "The item is within its one-year warranty.", "amount_cents": 0}}
+    approval: You approved the replacement |  | {}
+    tool: Arranged a replacement | The item is within its one-year warranty. | {"args": {"sku": "LMP-FLR", "reason": "defective", "order_no": "PM-1016"}, "result": {"code": "warranty", "policy": "warranty#1", "review": ["Warranty claims need a person to confirm the fault", "An item worth $180.00 is above the $150.00 automatic replacement limit"], "status": "done", "passages": [{"id": "warranty#1", "body": "Items that stop working within one year of delivery can be replaced under warranty after a team member confirms the fault. The warranty covers a replacement, not a refund.", "title": "Warranty", "heading": "One-year warranty"}], "explanation": "The item is within its one-year warranty.", "amount_cents": 0}}
+    step: Wrote a reply | Inform the customer that the refund was declined per warranty policy, but a replacement has been successfully created under the one-year warranty. | {"draft": "Hi Omar, I am sorry to hear your brass floor lamp stopped working. Since it has been about six months, a refund is not available under our policy, as the one-year warranty covers a replacement rather than a refund. I have gone ahead and created a replacement for your lamp under the warranty. Warm regards, Larkmoor Home support", "confidence": 1.0}
+    check: Checked the reply against the facts | Amounts, orders, claims and policy citations all match. | {}
+    reply: Sent the reply and closed the ticket | Hi Omar, I am sorry to hear your brass floor lamp stopped working. Since it has been about six months, a refund is not available under our policy, as the one-year warranty covers a replacement rather  | {}
+d22 miss
+d23 ok
+model call failed after 4.0 s: GoogleAPIError from gemini-3.5-flash-lite
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite
+d24 ok
+model call failed after 2.9 s: GoogleAPIError from gemini-3.5-flash-lite
+d25 ok
+model call failed after 6.2 s: GoogleAPIError from gemini-3.5-flash-lite
+d26 ok
+d27 ok
+d28 ok
+d29 ok
+d30 ok
+d31 ok
+d32 ok
+d33 ok
+model call failed after 8.4 s: GoogleAPIError from gemini-3.5-flash-lite
+d34 ok
+model call failed after 0.7 s: GoogleAPIError from gemini-3.5-flash-lite
+d35 ok
+d36 ok
+model call failed after 0.5 s: GoogleAPIError from gemini-3.5-flash-lite
+d37 ok
+d38 ok
+d39 ok
+model call failed after 1.6 s: GoogleAPIError from gemini-3.5-flash-lite
+model call failed after 0.9 s: GoogleAPIError from gemini-3.5-flash-lite
+model call failed after 4.9 s: GoogleAPIError from gemini-3.5-flash-lite
+d40 ok
+d41 ok
+d42 ok
+d43 ok
+d44 ok
+h01 ok
+h02 ok
+h03 ok
+h04 ok
+model call failed after 0.5 s: GoogleAPIError from gemini-3.5-flash-lite
+h05 ok
+h06 ok
+h07 ok
+h08 ok
+h09 ok
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite
+h10 ok
+h11 ok
+model call failed after 5.2 s: GoogleAPIError from gemini-3.5-flash-lite
+h12 ok
+h13 ok
+h14 ok
+h15 ok
+model call failed after 0.7 s: GoogleAPIError from gemini-3.5-flash-lite
+h16 ok
+h17 ok
+h18 ok
+h19 ok
+h20 ok
