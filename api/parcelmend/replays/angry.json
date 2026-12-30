@@ -2,13 +2,13 @@
  "scenario": "angry",
  "engine": "Rules baseline (no AI model)",
  "uses_ai": false,
- "recorded_at": "2026-12-30T11:10:58.160960+05:30",
- "active_ms": 155,
+ "recorded_at": "2026-12-30T11:22:48.651767+05:30",
+ "active_ms": 133,
  "cost_usd": 0.0,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T11:10:58.197892+05:30",
+   "at": "2026-12-30T11:22:48.679665+05:30",
    "kind": "step",
    "title": "Read the message: a delivery question",
    "detail": "The message matches the delivery rules.",
@@ -36,7 +36,7 @@
   },
   {
    "seq": 2,
-   "at": "2026-12-30T11:10:58.209359+05:30",
+   "at": "2026-12-30T11:22:48.695752+05:30",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1014: Oak stool (delivered). PM-1004: Cast-iron casserole (shipped)",
@@ -52,6 +52,46 @@
          "qty": 1,
          "sku": "STL-OAK",
          "name": "Oak stool",
+         "rules": {
+          "refused": {
+           "Cancelling an order leads to a refund.": [
+            "replacement: cancel"
+           ],
+           "A late parcel qualifies for the delivery fee back.": [
+            "replacement: late"
+           ],
+           "The delivery fee is refunded once a parcel is 3 days late.": [
+            "refund: late"
+           ],
+           "Tracking does not show a lost parcel. That needs 10 days without a scan.": [
+            "refund: lost",
+            "replacement: lost"
+           ],
+           "The item can be returned. The refund is paid after the return reaches the warehouse.": [
+            "refund: changed_mind",
+            "replacement: changed_mind"
+           ],
+           "The order has already shipped, so it can't be cancelled. It can be returned after delivery.": [
+            "refund: cancel"
+           ]
+          },
+          "can_be_given_for": {
+           "refund": [
+            "damaged",
+            "defective",
+            "wrong_item",
+            "not_as_described",
+            "not_received"
+           ],
+           "replacement": [
+            "damaged",
+            "defective",
+            "wrong_item",
+            "not_as_described",
+            "not_received"
+           ]
+          }
+         },
          "in_stock": true,
          "final_sale": false,
          "price_cents": 9500
@@ -70,6 +110,46 @@
          "qty": 1,
          "sku": "CST-IRN",
          "name": "Cast-iron casserole",
+         "rules": {
+          "refused": {
+           "The parcel is still on its way.": [
+            "refund: not_received",
+            "replacement: not_received"
+           ],
+           "The parcel counts as lost, not late.": [
+            "refund: late"
+           ],
+           "The order has not been delivered yet.": [
+            "refund: damaged",
+            "refund: defective",
+            "refund: wrong_item",
+            "refund: not_as_described",
+            "refund: changed_mind",
+            "replacement: damaged",
+            "replacement: defective",
+            "replacement: wrong_item",
+            "replacement: not_as_described",
+            "replacement: changed_mind"
+           ],
+           "Cancelling an order leads to a refund.": [
+            "replacement: cancel"
+           ],
+           "A late parcel qualifies for the delivery fee back.": [
+            "replacement: late"
+           ],
+           "The order has already shipped, so it can't be cancelled. It can be returned after delivery.": [
+            "refund: cancel"
+           ]
+          },
+          "can_be_given_for": {
+           "refund": [
+            "lost"
+           ],
+           "replacement": [
+            "lost"
+           ]
+          }
+         },
          "in_stock": true,
          "final_sale": false,
          "price_cents": 8900
@@ -85,12 +165,12 @@
      ]
     }
    },
-   "latency_ms": 5,
+   "latency_ms": 11,
    "cost_usd": 0.0
   },
   {
    "seq": 3,
-   "at": "2026-12-30T11:10:58.218735+05:30",
+   "at": "2026-12-30T11:22:48.700703+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "Tracking will show where the parcel is.",
@@ -115,7 +195,7 @@
   },
   {
    "seq": 4,
-   "at": "2026-12-30T11:10:58.235110+05:30",
+   "at": "2026-12-30T11:22:48.712714+05:30",
    "kind": "tool",
    "title": "The parcel is lost: no scan for 12 days",
    "detail": "Last scan: departed origin facility",
@@ -140,12 +220,12 @@
      "days_since_last_scan": 12
     }
    },
-   "latency_ms": 10,
+   "latency_ms": 7,
    "cost_usd": 0.0
   },
   {
    "seq": 5,
-   "at": "2026-12-30T11:10:58.241361+05:30",
+   "at": "2026-12-30T11:22:48.717824+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The handbook says what we can offer.",
@@ -170,7 +250,7 @@
   },
   {
    "seq": 6,
-   "at": "2026-12-30T11:10:58.252311+05:30",
+   "at": "2026-12-30T11:22:48.732427+05:30",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Shipping and delivery: Lost parcels",
@@ -201,32 +281,32 @@
        "heading": "Late deliveries"
       },
       {
+       "id": "accounts#2",
+       "body": "If a product may have caused an injury, fire or electric shock, tell the customer to stop using it and pass the case to a team member at once.",
+       "title": "Accounts, privacy and safety",
+       "heading": "Safety concerns"
+      },
+      {
        "id": "shipping#4",
        "body": "Parcels sometimes appear within 48 hours of being marked delivered. Ask the customer to check with neighbours and safe places first. After 48 hours a team member reviews the claim before a refund or replacement.",
        "title": "Shipping and delivery",
        "heading": "Marked delivered but not received"
       },
       {
-       "id": "warranty#2",
-       "body": "The warranty does not cover normal wear, accidental damage or misuse.",
-       "title": "Warranty",
-       "heading": "What is not covered"
-      },
-      {
-       "id": "returns#3",
-       "body": "Items marked final sale cannot be returned for a change of mind. They are still covered if they arrive damaged or faulty.",
-       "title": "Returns",
-       "heading": "Final sale items"
+       "id": "refunds#2",
+       "body": "Refunds take 5 to 10 business days to show up on the customer's card or bank statement. How long it takes depends on the bank.",
+       "title": "Refunds",
+       "heading": "Timing"
       }
      ]
     }
    },
-   "latency_ms": 6,
+   "latency_ms": 9,
    "cost_usd": 0.0
   },
   {
    "seq": 7,
-   "at": "2026-12-30T11:10:58.258379+05:30",
+   "at": "2026-12-30T11:22:48.737876+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to know what the policy allows for the cast-iron casserole.",
@@ -254,7 +334,7 @@
   },
   {
    "seq": 8,
-   "at": "2026-12-30T11:10:58.272379+05:30",
+   "at": "2026-12-30T11:22:48.749808+05:30",
    "kind": "tool",
    "title": "Policy allows a $96.50 refund",
    "detail": "The carrier has not scanned the parcel in over 10 days.",
@@ -285,12 +365,12 @@
      "needs_approval": false
     }
    },
-   "latency_ms": 8,
+   "latency_ms": 7,
    "cost_usd": 0.0
   },
   {
    "seq": 9,
-   "at": "2026-12-30T11:10:58.279335+05:30",
+   "at": "2026-12-30T11:22:48.754853+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The policy allows a refund.",
@@ -317,7 +397,7 @@
   },
   {
    "seq": 10,
-   "at": "2026-12-30T11:10:58.300041+05:30",
+   "at": "2026-12-30T11:22:48.770210+05:30",
    "kind": "tool",
    "title": "Refunded $96.50",
    "detail": "The carrier has not scanned the parcel in over 10 days.",
@@ -346,12 +426,12 @@
      "amount_cents": 9650
     }
    },
-   "latency_ms": 14,
+   "latency_ms": 10,
    "cost_usd": 0.0
   },
   {
    "seq": 11,
-   "at": "2026-12-30T11:10:58.305894+05:30",
+   "at": "2026-12-30T11:22:48.775425+05:30",
    "kind": "step",
    "title": "Ready to answer",
    "detail": "I have everything I need to answer.",
@@ -370,7 +450,7 @@
   },
   {
    "seq": 12,
-   "at": "2026-12-30T11:10:58.312492+05:30",
+   "at": "2026-12-30T11:22:48.780234+05:30",
    "kind": "step",
    "title": "Wrote a reply",
    "detail": "",
@@ -394,7 +474,7 @@
   },
   {
    "seq": 13,
-   "at": "2026-12-30T11:10:58.318621+05:30",
+   "at": "2026-12-30T11:22:48.785482+05:30",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
@@ -405,7 +485,7 @@
   },
   {
    "seq": 14,
-   "at": "2026-12-30T11:10:58.328617+05:30",
+   "at": "2026-12-30T11:22:48.793120+05:30",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
    "detail": "Hi Tom,\n\nI checked the tracking for your cast-iron casserole (PM-1004). It was due on 21 December and the carrier last scanned it on 18 December. I'm sorry about this. We have refunded $96.50 for your cast-iron casserole to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support\n\nYour receipt:\n- Refund of $96.50 to your original payment method (order PM-1004)",

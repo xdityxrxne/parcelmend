@@ -2,13 +2,13 @@
  "scenario": "late",
  "engine": "Rules baseline (no AI model)",
  "uses_ai": false,
- "recorded_at": "2026-12-30T11:10:57.559255+05:30",
- "active_ms": 184,
+ "recorded_at": "2026-12-30T11:22:48.097823+05:30",
+ "active_ms": 179,
  "cost_usd": 0.0,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T11:10:57.631307+05:30",
+   "at": "2026-12-30T11:22:48.161186+05:30",
    "kind": "step",
    "title": "Read the message: a delivery question",
    "detail": "The message matches the delivery rules.",
@@ -36,7 +36,7 @@
   },
   {
    "seq": 2,
-   "at": "2026-12-30T11:10:57.647077+05:30",
+   "at": "2026-12-30T11:22:48.192293+05:30",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1001: Arc desk lamp (shipped). PM-1011: Wool throw (delivered)",
@@ -52,6 +52,44 @@
          "qty": 1,
          "sku": "LMP-ARC",
          "name": "Arc desk lamp",
+         "rules": {
+          "refused": {
+           "The parcel is still on its way.": [
+            "refund: not_received",
+            "replacement: not_received"
+           ],
+           "The order has not been delivered yet.": [
+            "refund: damaged",
+            "refund: defective",
+            "refund: wrong_item",
+            "refund: not_as_described",
+            "refund: changed_mind",
+            "replacement: damaged",
+            "replacement: defective",
+            "replacement: wrong_item",
+            "replacement: not_as_described",
+            "replacement: changed_mind"
+           ],
+           "Cancelling an order leads to a refund.": [
+            "replacement: cancel"
+           ],
+           "A late parcel qualifies for the delivery fee back.": [
+            "replacement: late"
+           ],
+           "Tracking does not show a lost parcel. That needs 10 days without a scan.": [
+            "refund: lost",
+            "replacement: lost"
+           ],
+           "The order has already shipped, so it can't be cancelled. It can be returned after delivery.": [
+            "refund: cancel"
+           ]
+          },
+          "can_be_given_for": {
+           "refund": [
+            "late"
+           ]
+          }
+         },
          "in_stock": true,
          "final_sale": false,
          "price_cents": 6400
@@ -70,6 +108,46 @@
          "qty": 1,
          "sku": "THR-WOL",
          "name": "Wool throw",
+         "rules": {
+          "refused": {
+           "Cancelling an order leads to a refund.": [
+            "replacement: cancel"
+           ],
+           "A late parcel qualifies for the delivery fee back.": [
+            "replacement: late"
+           ],
+           "The delivery fee is refunded once a parcel is 3 days late.": [
+            "refund: late"
+           ],
+           "Tracking does not show a lost parcel. That needs 10 days without a scan.": [
+            "refund: lost",
+            "replacement: lost"
+           ],
+           "The item can be returned. The refund is paid after the return reaches the warehouse.": [
+            "refund: changed_mind",
+            "replacement: changed_mind"
+           ],
+           "The order has already shipped, so it can't be cancelled. It can be returned after delivery.": [
+            "refund: cancel"
+           ]
+          },
+          "can_be_given_for": {
+           "refund": [
+            "damaged",
+            "defective",
+            "wrong_item",
+            "not_as_described",
+            "not_received"
+           ],
+           "replacement": [
+            "damaged",
+            "defective",
+            "wrong_item",
+            "not_as_described",
+            "not_received"
+           ]
+          }
+         },
          "in_stock": true,
          "final_sale": false,
          "price_cents": 5800
@@ -85,12 +163,12 @@
      ]
     }
    },
-   "latency_ms": 8,
+   "latency_ms": 23,
    "cost_usd": 0.0
   },
   {
    "seq": 3,
-   "at": "2026-12-30T11:10:57.653674+05:30",
+   "at": "2026-12-30T11:22:48.198307+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "Tracking will show where the parcel is.",
@@ -115,7 +193,7 @@
   },
   {
    "seq": 4,
-   "at": "2026-12-30T11:10:57.675900+05:30",
+   "at": "2026-12-30T11:22:48.213661+05:30",
    "kind": "tool",
    "title": "The parcel is 6 days late but still moving",
    "detail": "Held at the regional depot, onward trip booked",
@@ -140,12 +218,12 @@
      "days_since_last_scan": 1
     }
    },
-   "latency_ms": 16,
+   "latency_ms": 10,
    "cost_usd": 0.0
   },
   {
    "seq": 5,
-   "at": "2026-12-30T11:10:57.682706+05:30",
+   "at": "2026-12-30T11:22:48.218815+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The handbook says what we can offer.",
@@ -170,7 +248,7 @@
   },
   {
    "seq": 6,
-   "at": "2026-12-30T11:10:57.697601+05:30",
+   "at": "2026-12-30T11:22:48.237254+05:30",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Shipping and delivery: Late deliveries",
@@ -195,38 +273,38 @@
        "heading": "How a return works"
       },
       {
-       "id": "cancellations#1",
-       "body": "An order that has not shipped can be cancelled for a full refund including the delivery fee.",
-       "title": "Cancellations and order changes",
-       "heading": "Before shipping"
-      },
-      {
-       "id": "shipping#3",
-       "body": "If the carrier has not scanned a parcel for 10 days, we treat it as lost. The customer can choose a replacement or a full refund including the delivery fee.",
-       "title": "Shipping and delivery",
-       "heading": "Lost parcels"
-      },
-      {
        "id": "damaged-items#3",
        "body": "Reports made 31 to 45 days after delivery are an exception and need a team member's approval. After 45 days we decline refunds, but the warranty may still apply.",
        "title": "Damaged, faulty or wrong items",
        "heading": "Late reports"
       },
       {
-       "id": "refunds#1",
-       "body": "Refunds always go back to the original payment method. We cannot send a refund to a different card, account or gift card.",
-       "title": "Refunds",
-       "heading": "Payment method"
+       "id": "cancellations#1",
+       "body": "An order that has not shipped can be cancelled for a full refund including the delivery fee.",
+       "title": "Cancellations and order changes",
+       "heading": "Before shipping"
+      },
+      {
+       "id": "returns#3",
+       "body": "Items marked final sale cannot be returned for a change of mind. They are still covered if they arrive damaged or faulty.",
+       "title": "Returns",
+       "heading": "Final sale items"
+      },
+      {
+       "id": "shipping#3",
+       "body": "If the carrier has not scanned a parcel for 10 days, we treat it as lost. The customer can choose a replacement or a full refund including the delivery fee.",
+       "title": "Shipping and delivery",
+       "heading": "Lost parcels"
       }
      ]
     }
    },
-   "latency_ms": 8,
+   "latency_ms": 12,
    "cost_usd": 0.0
   },
   {
    "seq": 7,
-   "at": "2026-12-30T11:10:57.704317+05:30",
+   "at": "2026-12-30T11:22:48.243528+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to know what the policy allows for the arc desk lamp.",
@@ -254,7 +332,7 @@
   },
   {
    "seq": 8,
-   "at": "2026-12-30T11:10:57.722576+05:30",
+   "at": "2026-12-30T11:22:48.257448+05:30",
    "kind": "tool",
    "title": "Policy allows a $7.50 refund",
    "detail": "The parcel is 6 days late.",
@@ -285,12 +363,12 @@
      "needs_approval": false
     }
    },
-   "latency_ms": 12,
+   "latency_ms": 8,
    "cost_usd": 0.0
   },
   {
    "seq": 9,
-   "at": "2026-12-30T11:10:57.729393+05:30",
+   "at": "2026-12-30T11:22:48.262682+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The policy allows a refund.",
@@ -317,7 +395,7 @@
   },
   {
    "seq": 10,
-   "at": "2026-12-30T11:10:57.750863+05:30",
+   "at": "2026-12-30T11:22:48.280253+05:30",
    "kind": "tool",
    "title": "Refunded $7.50",
    "detail": "The parcel is 6 days late.",
@@ -346,12 +424,12 @@
      "amount_cents": 750
     }
    },
-   "latency_ms": 13,
+   "latency_ms": 12,
    "cost_usd": 0.0
   },
   {
    "seq": 11,
-   "at": "2026-12-30T11:10:57.756518+05:30",
+   "at": "2026-12-30T11:22:48.286109+05:30",
    "kind": "step",
    "title": "Ready to answer",
    "detail": "I have everything I need to answer.",
@@ -370,7 +448,7 @@
   },
   {
    "seq": 12,
-   "at": "2026-12-30T11:10:57.761968+05:30",
+   "at": "2026-12-30T11:22:48.290882+05:30",
    "kind": "step",
    "title": "Wrote a reply",
    "detail": "",
@@ -394,7 +472,7 @@
   },
   {
    "seq": 13,
-   "at": "2026-12-30T11:10:57.767941+05:30",
+   "at": "2026-12-30T11:22:48.296686+05:30",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
@@ -405,7 +483,7 @@
   },
   {
    "seq": 14,
-   "at": "2026-12-30T11:10:57.778287+05:30",
+   "at": "2026-12-30T11:22:48.305683+05:30",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
    "detail": "Hi Maya,\n\nI checked the tracking for your arc desk lamp (PM-1001). It was due on 24 December and the carrier last scanned it on 29 December. I'm sorry about this. We have refunded $7.50 for the delivery fee to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support\n\nYour receipt:\n- Refund of $7.50 to your original payment method (order PM-1001)",

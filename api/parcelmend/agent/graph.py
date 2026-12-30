@@ -168,10 +168,10 @@ async def decide(s: State) -> Command[Literal["decide", "act", "draft", "verify"
 
 ASK_THE_RULES = (
     "You were about to answer without asking the shop's rules. Whether a claim is allowed is decided by the tools, "
-    "never by you, however clear the handbook seems: a late claim may still be reviewed. If the customer wants a "
-    "refund or a replacement and you know the order and the item, call issue_refund or create_replacement now. If "
-    "they only ask whether it is possible, call check_refund_eligibility. If you really can't tell which item they "
-    "mean, or they want neither, give your reply again."
+    'never by you, however clear the handbook seems. See "rules" under each item in the order lookup. If the '
+    "customer wants a refund or a replacement and you know the order and the item, call issue_refund or "
+    "create_replacement now. If they only ask whether it is possible, call check_refund_eligibility. If you really "
+    "can't tell which item they mean, or they want neither, give your reply again."
 )
 
 

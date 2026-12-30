@@ -12,10 +12,12 @@ import re
 from collections import Counter
 from dataclasses import asdict, dataclass
 from functools import lru_cache
+from itertools import zip_longest
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy import delete, func, insert, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from .config import get_settings
 from .db import tx
@@ -107,34 +109,34 @@ async def index_policies() -> int:
     return len(passages)
 
 
-async def search(query: str, limit: int = 6) -> list[Passage]:
-    [vector] = await embed([query])
-    words = sorted(set(re.findall(r"[a-z0-9]+", query.lower())) - STOP)
+async def search(*queries: str, limit: int = 6) -> list[Passage]:
+    """The best passages for each query in turn, so that no query's top hit is crowded out by another's."""
+    vectors = await embed(list(queries))
     async with tx() as db:
-        by_vector = list(
-            await db.scalars(select(PolicyChunk.id).order_by(PolicyChunk.embedding.cosine_distance(vector)).limit(10))
-        )
-        by_words: list[str] = []
-        if words:
-            tsquery = func.to_tsquery("english", " | ".join(words))
-            by_words = list(
-                await db.scalars(
-                    select(PolicyChunk.id)
-                    .where(PolicyChunk.tsv.op("@@")(tsquery))
-                    .order_by(func.ts_rank_cd(PolicyChunk.tsv, tsquery).desc(), PolicyChunk.id)
-                    .limit(10)
-                )
-            )
-        scores: Counter[str] = Counter()
-        for ranking in (by_vector, by_words):
-            for rank, chunk_id in enumerate(ranking):
-                scores[chunk_id] += 1 / (60 + rank)  # type: ignore[assignment]
-        best = [chunk_id for chunk_id, _ in scores.most_common(limit)]
+        rankings = [await _rank(db, q, v) for q, v in zip(queries, vectors, strict=True)]
+        taken = [chunk_id for row in zip_longest(*rankings) for chunk_id in row if chunk_id]
+        best = list(dict.fromkeys(taken))[:limit]
         rows = {c.id: c for c in await db.scalars(select(PolicyChunk).where(PolicyChunk.id.in_(best)))}
     return [Passage(c.id, c.doc_title, c.heading, c.body) for c in (rows[i] for i in best)]
 
 
-async def get_passage(chunk_id: str) -> Passage | None:
-    async with tx() as db:
-        c = await db.get(PolicyChunk, chunk_id)
-        return Passage(c.id, c.doc_title, c.heading, c.body) if c else None
+async def _rank(db: AsyncSession, query: str, vector: list[float]) -> list[str]:
+    """Meaning and keywords each give a ranking. A passage near the top of both wins."""
+    by_vector = await db.scalars(
+        select(PolicyChunk.id).order_by(PolicyChunk.embedding.cosine_distance(vector)).limit(10)
+    )
+    rankings = [list(by_vector)]
+    if words := sorted(set(re.findall(r"[a-z0-9]+", query.lower())) - STOP):
+        tsquery = func.to_tsquery("english", " | ".join(words))
+        by_words = await db.scalars(
+            select(PolicyChunk.id)
+            .where(PolicyChunk.tsv.op("@@")(tsquery))
+            .order_by(func.ts_rank_cd(PolicyChunk.tsv, tsquery).desc(), PolicyChunk.id)
+            .limit(10)
+        )
+        rankings.append(list(by_words))
+    scores: dict[str, float] = {}
+    for ranking in rankings:
+        for rank, chunk_id in enumerate(ranking):
+            scores[chunk_id] = scores.get(chunk_id, 0) + 1 / (60 + rank)
+    return sorted(scores, key=lambda c: -scores[c])

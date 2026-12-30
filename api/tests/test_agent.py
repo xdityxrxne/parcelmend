@@ -259,6 +259,26 @@ async def test_orders_and_policy_are_looked_up_before_the_first_decision(shop, r
     assert [o["tool"] for o in p.views[0].observations] == ["lookup_order", "search_policy"]
 
 
+async def test_order_lookup_says_what_the_rules_allow_without_naming_limits(shop, runner, model):
+    p = model(ScriptedProvider())
+    await runner.execute(await shop("omar"))
+    orders = p.views[0].observations[0]["result"]["orders"]
+    [lamp] = [i for o in orders for i in o["items"] if i["sku"] == "LMP-FLR"]  # bought about seven months earlier
+    given = lamp["rules"]["can_be_given_for"]
+    assert "defective" in given["replacement"] and "defective" not in given["refund"]
+    assert lamp["rules"]["refused"]["The one-year warranty covers a replacement, not a refund."] == [
+        "refund: defective"
+    ]
+    assert "limit" not in str(orders) and "approv" not in str(orders)
+
+
+async def test_policy_search_also_uses_the_customers_own_words(shop, runner, model):
+    p = model(ScriptedProvider(triage={"intent": "question", "search_query": "refund processing time"}))
+    await runner.execute(await shop("sara", message="How long does it take for a refund to show up on my card?"))
+    [found] = p.views[0].observations
+    assert "refunds#2" in [x["id"] for x in found["result"]["passages"]]
+
+
 async def test_low_confidence_reply_waits_and_can_be_edited(shop, runner, model):
     model(ScriptedProvider(triage={"confidence": 0.3}, drafts=["Draft."]))
     run_id = await shop("maya")

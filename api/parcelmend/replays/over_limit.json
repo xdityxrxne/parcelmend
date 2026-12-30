@@ -2,13 +2,13 @@
  "scenario": "over_limit",
  "engine": "Rules baseline (no AI model)",
  "uses_ai": false,
- "recorded_at": "2026-12-30T11:10:57.935518+05:30",
- "active_ms": 178,
+ "recorded_at": "2026-12-30T11:22:48.467667+05:30",
+ "active_ms": 150,
  "cost_usd": 0.0,
  "events": [
   {
    "seq": 1,
-   "at": "2026-12-30T11:10:57.970249+05:30",
+   "at": "2026-12-30T11:22:48.491126+05:30",
    "kind": "step",
    "title": "Read the message: a problem with an item",
    "detail": "The message matches the item problem rules.",
@@ -35,7 +35,7 @@
   },
   {
    "seq": 2,
-   "at": "2026-12-30T11:10:57.980961+05:30",
+   "at": "2026-12-30T11:22:48.508454+05:30",
    "kind": "tool",
    "title": "Found 2 orders on this account",
    "detail": "PM-1013: Velvet cushion pair (processing). PM-1003: Linen armchair (delivered)",
@@ -51,6 +51,44 @@
          "qty": 1,
          "sku": "CSH-PR",
          "name": "Velvet cushion pair",
+         "rules": {
+          "refused": {
+           "The order has not shipped yet.": [
+            "refund: late"
+           ],
+           "The parcel is still on its way.": [
+            "refund: not_received",
+            "replacement: not_received"
+           ],
+           "The order has not been delivered yet.": [
+            "refund: damaged",
+            "refund: defective",
+            "refund: wrong_item",
+            "refund: not_as_described",
+            "refund: changed_mind",
+            "replacement: damaged",
+            "replacement: defective",
+            "replacement: wrong_item",
+            "replacement: not_as_described",
+            "replacement: changed_mind"
+           ],
+           "Cancelling an order leads to a refund.": [
+            "replacement: cancel"
+           ],
+           "A late parcel qualifies for the delivery fee back.": [
+            "replacement: late"
+           ],
+           "Tracking does not show a lost parcel. That needs 10 days without a scan.": [
+            "refund: lost",
+            "replacement: lost"
+           ]
+          },
+          "can_be_given_for": {
+           "refund": [
+            "cancel"
+           ]
+          }
+         },
          "in_stock": true,
          "final_sale": false,
          "price_cents": 4800
@@ -69,6 +107,46 @@
          "qty": 1,
          "sku": "CHR-LIN",
          "name": "Linen armchair",
+         "rules": {
+          "refused": {
+           "Cancelling an order leads to a refund.": [
+            "replacement: cancel"
+           ],
+           "A late parcel qualifies for the delivery fee back.": [
+            "replacement: late"
+           ],
+           "The delivery fee is refunded once a parcel is 3 days late.": [
+            "refund: late"
+           ],
+           "Tracking does not show a lost parcel. That needs 10 days without a scan.": [
+            "refund: lost",
+            "replacement: lost"
+           ],
+           "The item can be returned. The refund is paid after the return reaches the warehouse.": [
+            "refund: changed_mind",
+            "replacement: changed_mind"
+           ],
+           "The order has already shipped, so it can't be cancelled. It can be returned after delivery.": [
+            "refund: cancel"
+           ]
+          },
+          "can_be_given_for": {
+           "refund": [
+            "damaged",
+            "defective",
+            "wrong_item",
+            "not_as_described",
+            "not_received"
+           ],
+           "replacement": [
+            "damaged",
+            "defective",
+            "wrong_item",
+            "not_as_described",
+            "not_received"
+           ]
+          }
+         },
          "in_stock": true,
          "final_sale": false,
          "price_cents": 42000
@@ -84,12 +162,12 @@
      ]
     }
    },
-   "latency_ms": 5,
+   "latency_ms": 12,
    "cost_usd": 0.0
   },
   {
    "seq": 3,
-   "at": "2026-12-30T11:10:57.987086+05:30",
+   "at": "2026-12-30T11:22:48.514015+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The handbook says what we can offer.",
@@ -114,7 +192,7 @@
   },
   {
    "seq": 4,
-   "at": "2026-12-30T11:10:57.997897+05:30",
+   "at": "2026-12-30T11:22:48.528031+05:30",
    "kind": "tool",
    "title": "Read the store handbook",
    "detail": "Damaged, faulty or wrong items: Reporting a problem",
@@ -133,10 +211,22 @@
        "heading": "Reporting a problem"
       },
       {
+       "id": "cancellations#1",
+       "body": "An order that has not shipped can be cancelled for a full refund including the delivery fee.",
+       "title": "Cancellations and order changes",
+       "heading": "Before shipping"
+      },
+      {
        "id": "damaged-items#3",
        "body": "Reports made 31 to 45 days after delivery are an exception and need a team member's approval. After 45 days we decline refunds, but the warranty may still apply.",
        "title": "Damaged, faulty or wrong items",
        "heading": "Late reports"
+      },
+      {
+       "id": "returns#2",
+       "body": "The customer replies to ask for a prepaid return label and sends the item back in its packaging. The refund is paid to the original payment method once the return reaches our warehouse. The delivery fee is not refunded.",
+       "title": "Returns",
+       "heading": "How a return works"
       },
       {
        "id": "damaged-items#2",
@@ -145,32 +235,20 @@
        "heading": "When a replacement is not possible"
       },
       {
-       "id": "returns#3",
-       "body": "Items marked final sale cannot be returned for a change of mind. They are still covered if they arrive damaged or faulty.",
-       "title": "Returns",
-       "heading": "Final sale items"
-      },
-      {
-       "id": "shipping#2",
-       "body": "If a parcel arrives, or is still moving, 3 or more days after the promised date, we refund the delivery fee. The items themselves are not refunded while the parcel is still moving.",
-       "title": "Shipping and delivery",
-       "heading": "Late deliveries"
-      },
-      {
-       "id": "returns#1",
-       "body": "Unused items can be returned within 30 days of delivery if the customer changes their mind.",
-       "title": "Returns",
-       "heading": "Return window"
+       "id": "refunds#1",
+       "body": "Refunds always go back to the original payment method. We cannot send a refund to a different card, account or gift card.",
+       "title": "Refunds",
+       "heading": "Payment method"
       }
      ]
     }
    },
-   "latency_ms": 5,
+   "latency_ms": 9,
    "cost_usd": 0.0
   },
   {
    "seq": 5,
-   "at": "2026-12-30T11:10:58.003741+05:30",
+   "at": "2026-12-30T11:22:48.533255+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "I need to know what the policy allows for the linen armchair.",
@@ -198,7 +276,7 @@
   },
   {
    "seq": 6,
-   "at": "2026-12-30T11:10:58.020696+05:30",
+   "at": "2026-12-30T11:22:48.544607+05:30",
    "kind": "tool",
    "title": "Policy allows a $420.00 refund, with approval",
    "detail": "Reported 5 days after delivery.",
@@ -231,12 +309,12 @@
      "needs_approval": true
     }
    },
-   "latency_ms": 10,
+   "latency_ms": 7,
    "cost_usd": 0.0
   },
   {
    "seq": 7,
-   "at": "2026-12-30T11:10:58.027225+05:30",
+   "at": "2026-12-30T11:22:48.549509+05:30",
    "kind": "step",
    "title": "Chose the next step",
    "detail": "The policy allows a refund.",
@@ -263,7 +341,7 @@
   },
   {
    "seq": 8,
-   "at": "2026-12-30T11:10:58.055500+05:30",
+   "at": "2026-12-30T11:22:48.569809+05:30",
    "kind": "approval",
    "title": "Paused: a refund needs your approval",
    "detail": "$420.00 is above the $100.00 automatic refund limit.",
@@ -294,13 +372,13 @@
   },
   {
    "seq": 9,
-   "at": "2026-12-30T11:10:58.077976+05:30",
+   "at": "2026-12-30T11:22:48.587446+05:30",
    "kind": "approval",
    "title": "You approved the refund",
    "detail": "Approved during recording",
    "tone": "good",
    "data": {
-    "approval_id": "721c432c-6c9c-4cf9-ae0e-9044769c6c3c",
+    "approval_id": "218302c3-1bce-44ac-bd11-e6c4c1b6e675",
     "amount_cents": null
    },
    "latency_ms": 0,
@@ -308,7 +386,7 @@
   },
   {
    "seq": 10,
-   "at": "2026-12-30T11:10:58.113749+05:30",
+   "at": "2026-12-30T11:22:48.610865+05:30",
    "kind": "tool",
    "title": "Refunded $420.00",
    "detail": "Reported 5 days after delivery.",
@@ -339,12 +417,12 @@
      "amount_cents": 42000
     }
    },
-   "latency_ms": 14,
+   "latency_ms": 13,
    "cost_usd": 0.0
   },
   {
    "seq": 11,
-   "at": "2026-12-30T11:10:58.121496+05:30",
+   "at": "2026-12-30T11:22:48.617224+05:30",
    "kind": "step",
    "title": "Ready to answer",
    "detail": "I have everything I need to answer.",
@@ -363,7 +441,7 @@
   },
   {
    "seq": 12,
-   "at": "2026-12-30T11:10:58.128537+05:30",
+   "at": "2026-12-30T11:22:48.622233+05:30",
    "kind": "step",
    "title": "Wrote a reply",
    "detail": "",
@@ -387,7 +465,7 @@
   },
   {
    "seq": 13,
-   "at": "2026-12-30T11:10:58.136055+05:30",
+   "at": "2026-12-30T11:22:48.628599+05:30",
    "kind": "check",
    "title": "Checked the reply against the facts",
    "detail": "Amounts, orders, claims and policy citations all match.",
@@ -398,7 +476,7 @@
   },
   {
    "seq": 14,
-   "at": "2026-12-30T11:10:58.146437+05:30",
+   "at": "2026-12-30T11:22:48.636682+05:30",
    "kind": "reply",
    "title": "Sent the reply and closed the ticket",
    "detail": "Hi Priya,\n\nI'm sorry about this. We have refunded $420.00 for your linen armchair to your original payment method. It takes 5 to 10 business days to appear on your statement.\n\nLarkmoor Home support\n\nYour receipt:\n- Refund of $420.00 to your original payment method (order PM-1003)",

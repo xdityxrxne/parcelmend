@@ -74,6 +74,8 @@ async def lookup_order(run_id: uuid.UUID, a: LookupOrder) -> dict[str, Any]:
             OrderItem.session_id == run.session_id, OrderItem.order_no.in_(numbers))))  # fmt: skip
         done = list(await db.scalars(select(Resolution).where(
             Resolution.session_id == run.session_id, Resolution.order_no.in_(numbers))))  # fmt: skip
+        by_number = {o.order_no: o for o in orders}
+        rules = {(i.order_no, i.sku): await actions.options(db, run, by_number[i.order_no], i.sku) for i in items}
     return {
         "orders": [
             {
@@ -81,7 +83,7 @@ async def lookup_order(run_id: uuid.UUID, a: LookupOrder) -> dict[str, Any]:
                 "paid_cents": o.paid_cents, "delivery_fee_cents": o.shipping_cents,
                 "items": [
                     {"sku": i.sku, "name": i.name, "qty": i.qty, "price_cents": i.price_cents,
-                     "final_sale": i.final_sale, "in_stock": i.in_stock}
+                     "final_sale": i.final_sale, "in_stock": i.in_stock, "rules": rules[(i.order_no, i.sku)]}
                     for i in items if i.order_no == o.order_no
                 ],
                 "already_resolved": [
@@ -115,7 +117,10 @@ async def check_shipment(run_id: uuid.UUID, a: CheckShipment) -> dict[str, Any]:
 
 
 async def search_policy(run_id: uuid.UUID, a: SearchPolicy) -> dict[str, Any]:
-    return {"passages": [p.public() for p in await rag.search(a.query)]}
+    async with tx() as db:
+        message = (await db.get_one(Run, run_id)).message
+    # The customer's own words often match the handbook better than a rewording, so look for both
+    return {"passages": [p.public() for p in await rag.search(a.query, message[:300])]}
 
 
 def _rule(policy: str) -> dict[str, Any]:

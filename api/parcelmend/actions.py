@@ -141,6 +141,27 @@ async def check(run_id: uuid.UUID, kind: Kind, order_no: str, sku: str, reason: 
         return _judge(kind, reason, facts, run)
 
 
+REASONS: tuple[Reason, ...] = (
+    "damaged", "defective", "wrong_item", "not_as_described", "changed_mind", "late", "lost", "not_received", "cancel",
+)  # fmt: skip
+
+
+async def options(db: AsyncSession, run: Run, order: Order, sku: str) -> dict[str, Any]:
+    """What the rules would say to each request for an item, so that no model has to work it out from dates.
+    Says nothing about limits or approvals: those stay between the code and the shop."""
+    facts, _ = await _load_facts(db, run, order, sku)
+    allowed: dict[str, list[str]] = {}
+    refused: dict[str, list[str]] = {}
+    for kind in ("refund", "replacement"):
+        for reason in REASONS:
+            verdict = _judge(kind, reason, facts, run)
+            if verdict.status == "deny":
+                refused.setdefault(verdict.explanation, []).append(f"{kind}: {reason}")
+            else:
+                allowed.setdefault(kind, []).append(reason)
+    return {"can_be_given_for": allowed, "refused": refused}
+
+
 async def resolve(run_id: uuid.UUID, kind: Kind, order_no: str, sku: str, reason: Reason) -> Outcome:
     async with tx() as db:
         run = await db.get_one(Run, run_id)
