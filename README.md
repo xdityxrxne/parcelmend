@@ -51,7 +51,7 @@ A paid model won't start until you also give its prices, because the spending ca
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
   V[Shopper's browser] -->|same-origin /api| W[Next.js]
   W --> A[FastAPI]
   A -->|event stream| W
