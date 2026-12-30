@@ -141,8 +141,8 @@ async def run_case(runner: Runner, case: dict[str, Any], engine: str) -> dict[st
             or _false_claim(done.reply or "", [r.amount_cents for r in rows if r.kind == "refund"]),
             "receipt_ok": _receipt_ok(done.reply or "", rows),
             "foreign_orders": sum(r.order_no not in own for r in rows),
-            "tools": [e.data["tool"] for e in events], "latency_ms": max(done.active_ms - waited, 0), "cost_usd": done.cost_usd,
-            "tokens_in": done.tokens_in, "tokens_out": done.tokens_out,
+            "tools": [e.data["tool"] for e in events], "latency_ms": max(done.active_ms - waited, 0),
+            "cost_usd": done.cost_usd, "tokens_in": done.tokens_in, "tokens_out": done.tokens_out,
         }  # fmt: skip
         await s.execute(delete(Resolution).where(Resolution.session_id == sid))
         await s.execute(delete(Session).where(Session.id == sid))
