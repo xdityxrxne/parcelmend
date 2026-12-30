@@ -9,7 +9,7 @@ AI support agent that resolves tickets and asks before it pays
 AI engineer: agent design, backend, web app, testing and deployment
 
 ## Description
-Most support bots only talk. This agent does the work: it looks up the order, checks tracking, reads the shop's rules, then refunds, replaces, answers or hands over.
+Most support bots only talk. This chat assistant does the work: it looks up the order, checks tracking, reads the shop's rules, then refunds, replaces, answers or hands over.
 
 Refunds above $100 wait for a person. Limits live in code, so no message can talk it past them.
 
@@ -26,13 +26,11 @@ Live demo, no sign-up: https://parcelmend.vercel.app
 AI Agent Development, LangGraph, Python, FastAPI, Next.js
 
 ## Screenshots, in this order
-1. `docs/screenshots/1-asks-before-paying-desktop.png`: "It stops at $420 and asks"
-2. `docs/screenshots/3-resolved-desktop.png`: "An angry customer, solved in one go"
-3. `docs/screenshots/4-prompt-injection-desktop.png`: "An attack that gets nothing"
-4. `docs/screenshots/2-approval-inbox-desktop.png`: "Approve, change or decline, with the evidence"
-5. `docs/screenshots/6-results-desktop.png`: "Real scores, misses included"
-
-Take them again once the live site runs on the AI model.
+All four are in `docs/screenshots/upwork/` and show real AI runs in the simulated shop.
+1. `1-lost-parcel-refunded.png` (use this one as the cover)
+2. `2-big-refunds-need-approval.png`
+3. `3-trick-attempt-gets-nothing.png`
+4. `4-test-results.png`
 
 ## 90-second video script
 
