@@ -1,0 +1,13 @@
+/home/runner/work/parcelmend/parcelmend/api/.venv/lib/python3.13/site-packages/langchain_google_genai/chat_models.py:5752: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+d01 ok
+d02 ok
+d05 ok
+model call failed after 0.6 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d10 ok
+model call failed after 3.1 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d14 ok
+model call failed after 3.3 s: GoogleAPIError from gemini-3.5-flash-lite (503)
+d20 ok
+d22 ok
+d30 ok
